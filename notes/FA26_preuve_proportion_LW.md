@@ -33,4 +33,4 @@ Remarques (hors théorème ; dues à la relecture de Grok, vérifiées par Claud
   (exhaustif : 1/3 mod 9, 1/9 mod 27). La preuve casse à l'étape 0 (p | τ) et à l'étape 2 (α = β).
 - p = 2 (Q impair) : τ = 2 si P pair (4 | P), τ = 3 si P impair (4 | P² − Q ⇔ Q ≡ 1 mod 4) : proportion 1/2 (exhaustif : 1/2 mod 4, 1/4 mod 8).
 - Exhaustif du cas principal : proportion p^{−(k−1)} exacte pour p = 3, 5, 7 (k = 2, 3) et p = 11 (k = 2), plus p ≤ 61 (k = 2).
-- Littérature : ni Grok ni Claude ne connaissent de référence précise pour ce comptage. Non vérifié en bibliographie.
+- Littérature (lu le 12 déc. 2026) : CONNU. Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1 (Q fixé, P dans un disque p-adique : unique racine de Hensel, v_p(U_τ(x,Q)) = v_p(x − û), fréquence 1/p dite explicitement). Notre énoncé à deux variables en est un corollaire immédiat ; même preuve par la dérivée. Voir aussi McIntosh–Roettger, Math. Comp. 76 (2007), Th. 1(v).
