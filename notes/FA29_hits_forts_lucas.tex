@@ -319,7 +319,7 @@ $E_n>cn\log Q-O(\log n)$, the excess must come from ranks $m>n/T$ and primes $p>
 the discriminant.
 \end{proof}
 
-\section{A result conditional on an unaudited theorem}
+\section{A result conditional on a theorem audited once}
 \begin{proposition}[conditional]\label{prop:jaswal}
 Assume Theorem~6.3, formula (6.2), of Jaswal \cite{J}. Fix $2/3<\theta<1$ and $c_1>0$. On every line, uniformly,
 the mass $\sum_{m\mid n}b^{(\theta)}_m$ of good primes of reduced rank $m\ge p^\theta$ exceeds $c_1n\log Q$ for at
@@ -338,6 +338,16 @@ Jaswal's paper is declared ``primarily AI-generated'' by its host, with no part 
 understood by a human. Proposition~\ref{prop:jaswal} is therefore conditional. Nothing else in this note uses
 it. A numerical test of Jaswal's headline statement (atlas FA30) found no exception beyond $n=252$ up to
 $n=10^5$ on three sequences; that tests the statement, not the proof.
+
+\emph{Update (12 December 2026, 23:29 Paris).} The proof of Theorem~6.3 and of (6.2) in \cite{J} (\S6.4,
+pp.~21--22, with \S\S4--5, (6.1) and Lemma~6.2) was audited once, adversarially, by Grok (xAI): ``holds, with
+corrections'', no gap, no phantom lemma, no distorted citation. Its four corrections are expository (column
+multipliers for $\chi=-1$; height properties derived from (6.5); the trivial case $w=0$; $\gamma\neq0$ and
+$|x^*|\le2Y$). Grok checked the rank of $M_\chi$ modulo a prime near $10^6$, $p$-adic valuations at
+$37,41,47,59$ with a negative control, the constant $1184$ ($Y_0=1536$, $t_0=9$), and read Rosser--Schoenfeld,
+Thm.~12; the cited lemma of Waldschmidt was not read, but the paper reproves what it uses. The paper remains
+declared primarily AI-generated and this is a single audit: Proposition~\ref{prop:jaswal} now rests on an
+AI-generated theorem audited once, not on an unaudited one.
 
 \section{What remains open}
 No window $N(X)\to\infty$ is proved. For $0<\theta<1/2$, on a fixed line the good primes in $(R,2R]$ with
