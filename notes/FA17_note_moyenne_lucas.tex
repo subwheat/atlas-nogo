@@ -1,0 +1,189 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath,booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rad}{rad}
+\title{The mean radical excess along a Lucas norm line}
+\author{Julien Tournier \& AI}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $(U_n)$, $(V_n)$ be the Lucas sequences of a nondegenerate pair $(P,Q)$ with
+$\gcd(P,Q)=1$ and $D=P^2-4Q<0$. The norm identity $V_n^2+|D|U_n^2=4Q^n$ gives a coprime
+$abc$ triple $T_n$ after removing a power of $2$. We show that the mean radical excess
+$\frac1N\sum_{n\le N}\log(c_n/\rad(a_nb_nc_n))$ converges in $(-\infty,+\infty]$, with an explicit
+limit, and that the limit is finite if and only if a single series over the Lucas--Wieferich
+primes of the line converges. The only inputs that are not elementary are a lower bound for linear
+forms in two logarithms and the exact $p$-adic valuation of Lucas sequences.
+\end{abstract}
+
+\section{Setting and statement}
+Let $\alpha,\bar\alpha$ be the roots of $x^2-Px+Q$, $U_n=(\alpha^n-\bar\alpha^n)/(\alpha-\bar\alpha)$,
+$V_n=\alpha^n+\bar\alpha^n$. Assume $\gcd(P,Q)=1$, $D<0$ and $\alpha/\bar\alpha$ not a root of unity.
+Write $\alpha=\sqrt Q\,e^{i\varphi}$, $0<\varphi<\pi$. For $n\ge1$ let $g_n=\gcd(V_n^2,|D|U_n^2)$ and
+\[
+T_n=(a_n,b_n,c_n)=\Bigl(\tfrac{V_n^2}{g_n},\tfrac{|D|U_n^2}{g_n},\tfrac{4Q^n}{g_n}\Bigr),\qquad
+E_n=\log\frac{c_n}{\rad(a_nb_nc_n)} .
+\]
+For an integer $m\ne0$ put $\Delta(m)=\log(|m|/\rad m)=\sum_p (v_p(m)-1)_+\log p$.
+For a prime $p\nmid Q$ let $\tau_p$ be the rank of apparition of $p$ in $(U_n)$,
+$\tau'_p=\tau_p/\gcd(\tau_p,2)$, and for $p\nmid 2QD$ let $r_p=v_p(U_{\tau_p})\ge1$.
+A prime $p\nmid 2QD$ with $r_p\ge2$ is a \emph{Lucas--Wieferich prime} of the line.
+
+\begin{theorem}\label{thm:main}
+The limit $\displaystyle \mathcal E=\lim_{N\to\infty}\frac1N\sum_{n=1}^N E_n$ exists in $(-\infty,+\infty]$ and
+\[
+\mathcal E=\log 2+\kappa+\sum_{p\mid 2D,\;p\nmid Q}\mu_p\log p+S_0+W,
+\]
+where $\kappa$ is the mean of an explicit periodic sequence (Lemma~\ref{lem:K}),
+$\mu_p$ ($p\mid 2D$) are explicit finite constants (Lemma~\ref{lem:mu}),
+\[
+S_0=\sum_{p\nmid 2QD}\frac{\log p}{(p-1)\,\tau'_p}<\infty,\qquad
+W=\sum_{p\nmid 2QD}\frac{(r_p-1)\log p}{\tau'_p}.
+\]
+In particular $\mathcal E<\infty$ if and only if $W<\infty$.
+\end{theorem}
+
+$S_0$ converges unconditionally (Lemma~\ref{lem:S0}); $W$ is a sum over the Lucas--Wieferich primes
+only, and its convergence is open on every line.
+
+\section{An exact decomposition}
+\begin{proposition}\label{prop:dec}
+For every $n\ge1$, $E_n=A_n+\Delta(U_{2n})+K_n$ with
+\[
+A_n=-\log|\sin 2n\varphi|,\qquad
+K_n=\log2-\log g_n+\tfrac12\log|D|-\log\rad(2Q|D|)+\log\rad\gcd(2D,U_{2n}).
+\]
+\end{proposition}
+\begin{proof}[Proof (elementary)]
+Note first that $U_n,V_n\ne0$ for $n\ge1$, since $\alpha/\bar\alpha$ is not a root of unity. From $U_n=2Q^{n/2}\sin(n\varphi)/\sqrt{|D|}$ and $V_n=2Q^{n/2}\cos(n\varphi)$ one gets
+$|U_{2n}|=|U_nV_n|=2Q^n|\sin2n\varphi|/\sqrt{|D|}$. Since $\gcd(P,Q)=1$, $\gcd(U_n,Q)=\gcd(V_n,Q)=1$ and
+$\gcd(U_n,V_n)\mid2$; a prime dividing $g_n$ divides $V_n$ and $4Q^n$, so $g_n$ is a power of $2$.
+A coprime triple $a+b=c$ has exactly one even member, so $2\mid\rad(a_nb_nc_n)$ and
+$\rad(a_nb_nc_n)=\rad(2Q\,D\,U_nV_n)=\rad(2QD)\rad(U_{2n})/\rad\gcd(2D,U_{2n})$ (no prime of $Q$ divides
+$U_{2n}$). Then $\log c_n=n\log Q+\log4-\log g_n$ and
+$\Delta(U_{2n})=n\log Q+\log2+\log|\sin2n\varphi|-\tfrac12\log|D|-\log\rad U_{2n}$; subtracting gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:K}
+$(K_n)$ is periodic. Hence $\kappa=\lim\frac1N\sum_{n\le N}K_n$ exists and equals its mean over one period.
+\end{lemma}
+\begin{proof}[Proof (elementary)]
+$g_n=2^{\min(2v_2(V_n),\,v_2(D)+2v_2(U_n),\,v_2(4Q^n))}$ is determined by $(U_n,V_n)\bmod 4$ when $Q$ is odd,
+and $g_n=1$ when $Q$ is even (then $P$ is odd and $U_n,V_n$ are odd). For $p\mid2D$, $p\mid U_{2n}$ iff
+$\tau_p\mid 2n$. Lucas sequences modulo a fixed integer prime to $Q$ are periodic; if $Q$ is even the
+dependence on $(U_n,V_n)\bmod4$ disappears. So $K_n$ depends on $n$ through finitely many periodic data.
+\end{proof}
+
+\section{The angular part}
+\begin{lemma}\label{lem:angle}
+$\frac1N\sum_{n\le N}A_n\to\int_0^1-\log|\sin\pi x|\,dx=\log 2$.
+\end{lemma}
+\begin{proof}[Proof (relies on cited results)]
+Put $\beta=2\varphi/\pi$, so $A_n=h(n\beta)$ with $h(x)=-\log|\sin\pi x|$. Since
+$e^{2i\varphi}=\alpha/\bar\alpha$ is algebraic and not a root of unity, the linear form
+$\Lambda=b_1\log(\alpha/\bar\alpha)+b_2\log(-1)$ is nonzero for $(b_1,b_2)\ne0$, and the theorem of
+Baker--W\"ustholz (linear forms in two logarithms) gives $|\Lambda|\ge B^{-C}$, $B=\max(|b_1|,|b_2|,2)$,
+with $C$ depending on the line. Hence $\|n\beta\|\ge c\,n^{-C'}$: $\beta$ is irrational of finite type,
+so the discrepancy of $(n\beta)$ satisfies $D_N\ll N^{-\gamma}$ for some $\gamma>0$
+(Kuipers--Niederreiter, Ch.~2, Thm.~3.2). Let $h_T=\min(h,T)$ with $T=\frac\gamma2\log N$. By Koksma's
+inequality, $|\frac1N\sum h_T(n\beta)-\int h_T|\le 2T D_N\to0$, and $\int(h-h_T)\ll Te^{-T}\to0$.
+The $n\le N$ with $h(n\beta)>T$ satisfy $\|n\beta\|<e^{-T}$; since $\{x\in[0,1):\|x\|<e^{-T}\}$ is the union of two intervals, there are at most $N(2e^{-T}+2D_N)$ of them,
+each with $h(n\beta)\le C''\log N$. Their contribution to the mean is
+$\ll (N^{-\gamma/2}+N^{-\gamma})\log N\to0$.
+\end{proof}
+
+\section{The defect part}
+\begin{lemma}[Sanna {\cite[Thm.~1.5]{S}}, as restated in {\cite[Thm.~1.5]{MS}}]\label{lem:sanna}
+For every prime $p\nmid Q$ and $n\ge1$: $v_p(U_n)=v_p(n)+\varrho_p(n)$ if $\tau_p\mid n$ and $0$ otherwise,
+where $\varrho_p(n)=v_p(U_{\tau_p})$ for $p\nmid 2D$, $\varrho_p$ is constant for odd $p\mid D$, and
+$\varrho_2(n)$ depends only on the parity of $n$.
+\end{lemma}
+
+For $p\nmid Q$ put $f_p(n)=(v_p(U_{2n})-1)_+$, so that $\Delta(U_{2n})=\sum_p f_p(n)\log p$.
+
+\begin{lemma}\label{lem:mu}
+For each $p\nmid Q$ the mean $\mu_p=\lim\frac1N\sum_{n\le N}f_p(n)$ exists. For $p\nmid 2QD$,
+\[
+\mu_p=\frac{(r_p-1)+1/(p-1)}{\tau'_p}\quad\text{and}\quad \frac1N\sum_{n\le N}f_p(n)\le\mu_p\ \text{for all }N.
+\]
+\end{lemma}
+\begin{proof}[Proof (elementary, given Lemma~\ref{lem:sanna})]
+For $p\nmid2QD$, $p\nmid\tau_p$ (as $\tau_p\mid p\pm1$), and $\tau_p\mid 2n$ iff $\tau'_p\mid n$. Writing
+$n=\tau'_pm$, Lemma~\ref{lem:sanna} gives $f_p(n)=r_p-1+v_p(m)$. Hence
+$\sum_{n\le N}f_p(n)=(r_p-1)\lfloor N/\tau'_p\rfloor+v_p(\lfloor N/\tau'_p\rfloor!)$, and
+Legendre's formula $v_p(M!)\le M/(p-1)$, with $v_p(M!)=M/(p-1)+O(\log M)$, gives both claims.
+For $p\mid2D$, $p\nmid Q$: if $\tau_p\mid2n$ then $p\mid U_{2n}$ by definition of $\tau_p$, so
+$v_p(U_{2n})\ge1$ and $f_p(n)=v_p(U_{2n})-1$. For odd $p\mid D$ one has $\tau_p=p$, and
+Lemma~\ref{lem:sanna} gives $f_p(n)=\mathbf 1_{p\mid n}\,(v_p(n)+\varrho_p-1)$ with $v_p(n)+\varrho_p\ge1$, hence
+$\mu_p=\sum_{t\ge1}p^{-\max(1,\,t+1-\varrho_p)}$ (so $\mu_p=1/(p(p-1))$ when $\varrho_p=0$, in particular for $p\ge5$).
+For $p=2$: if $Q$ is even then $2\nmid U_n$ and $\mu_2=0$; if $2\mid D$ then $P$ is even, $\tau_2=2$,
+$f_2(n)=v_2(n)+v_2(P)-1$ and $\mu_2=v_2(P)$; if $Q$ is odd and $2\nmid D$ then $\tau_2=3$,
+$f_2(n)=\mathbf 1_{3\mid n}\,(v_2(n)+v_2(U_6)-1)$ and $\mu_2=v_2(U_6)/3$.
+\end{proof}
+
+\begin{lemma}\label{lem:S0}
+$S_0<\infty$.
+\end{lemma}
+\begin{proof}[Proof (elementary)]
+Group the primes $p\nmid2QD$ by $m=\tau_p$; the values $m\le2$ involve finitely many primes (divisors of $U_1U_2=P$), so let $m\ge3$. Such a prime divides $U_m$ and $p\equiv\pm1\pmod m$, since
+$\tau_p\mid p-(D/p)$. As $|U_m|\le m|\alpha|^{m-1}$, at most $J_m\ll m/\log m$ primes have rank $m$, and the
+$i$-th smallest of them is $\ge im/2-1$. Since $\log x/x$ decreases for $x\ge3$,
+$\sum_{\tau_p=m}\frac{\log p}{p-1}\ll\frac1m\sum_{i\le J_m}\frac{\log(im)}{i}\ll\frac{(\log m)^2}{m}$.
+With $\tau'_p\ge\tau_p/2$, $S_0\ll\sum_m(\log m)^2/m^2<\infty$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+By Proposition~\ref{prop:dec}, $\frac1N\sum E_n=\frac1N\sum A_n+\frac1N\sum K_n+\frac1N\sum\Delta(U_{2n})$.
+The first two terms converge to $\log2$ and $\kappa$ (Lemmas~\ref{lem:angle}, \ref{lem:K}).
+For the third, every finite set of primes contributes a convergent mean (Lemma~\ref{lem:mu}), so for each $Y$,
+$\liminf_N\frac1N\sum_{n\le N}\Delta(U_{2n})\ge\sum_{p\le Y}\mu_p\log p$, and the $\liminf$ is at least
+$\Sigma:=\sum_p\mu_p\log p\in[0,\infty]$. If $\Sigma<\infty$, the uniform bound of Lemma~\ref{lem:mu}
+gives, for $Y>2|D|$ (all sums over $p$ run over $p\nmid Q$),
+$\limsup_N\frac1N\sum_{n\le N}\Delta(U_{2n})\le\sum_{p\le Y}\mu_p\log p+\sum_{p>Y}\mu_p\log p=\Sigma$. So the mean of $\Delta(U_{2n})$ tends to $\Sigma$ in both cases, and
+$\Sigma=\sum_{p\mid2D}\mu_p\log p+S_0+W$ by Lemma~\ref{lem:mu}. By Lemma~\ref{lem:S0} only $W$ can
+diverge. \qed
+
+\section{Remarks}
+\begin{remark}[Scope: real lines are not covered by Theorem~\ref{thm:main}]
+Theorem~\ref{thm:main} and its proof assume $D<0$; the term $\log2$ comes from the circle (Lemma~\ref{lem:angle}).
+For $D>0$ the triple is ordered differently and $A_n$ is replaced by a term
+$\log\bigl|(1\pm(\beta/\alpha)^n)/(1\mp(\beta/\alpha)^n)\bigr|$ that tends to $0$ exponentially.
+We expect the same statement without the $\log2$, with Lemmas~\ref{lem:sanna}--\ref{lem:S0} unchanged,
+but the analogues of Proposition~\ref{prop:dec} and Lemma~\ref{lem:K} are not written out here.
+The pair $(3,2)$ ($U_n=2^n-1$) would be the Mersenne line, where $W$ is a series over the Wieferich
+primes; Laniewski (arXiv:2609.00039) treats $\limsup$ and individual triples there, not means.
+\end{remark}
+\begin{remark}[What is open]
+$W<\infty$ holds if the line has finitely many Lucas--Wieferich primes, and is expected heuristically
+(heuristically a prime $p$ is Lucas--Wieferich with probability about $1/p$, with a rank like that of an ordinary prime; atlas
+fiche FA15). It is not known on any line. We do not know whether the $abc$ conjecture implies
+$W<\infty$: $abc$ bounds $E_n$ by $\varepsilon\log c_n+O_\varepsilon(1)$, which does not control a mean.
+\end{remark}
+
+\section*{Acknowledgement}
+The proof was read blind by Grok (xAI), whose six corrections are included.
+
+\section{Numerical check (25 imaginary lines, $Q\le13$ prime, $P^2<4Q$)}
+On every line Proposition~\ref{prop:dec} holds exactly for $2\le n\le40$ (direct factorization with PARI).
+The predicted $\mathcal E$ (with $S_0$ to $10^7$ and the Lucas--Wieferich primes up to $10^8$) is compared to
+the empirical mean at $N=20\,000$. The gap is $-0.024$ to $-0.030$ on all 25 lines, the same finite-$N$
+drift as along $x^2+2y^2=3^n$ ($-0.037$ at $10^4$, $-0.0084$ at $2\cdot10^5$). Examples:
+$(1,2)$: $\mathcal E=0.6953$; $(2,3)$: $1.1234$; $(6,11)$: $1.6807$ (with $W=1.251$, carried by
+$5$, $17$, $349$, $563$ and $13\,799$).
+Code: \texttt{papier\_C/familles\_abc/FA17/}.
+
+\begin{thebibliography}{9}
+\bibitem{BW} A. Baker, G. W\"ustholz, Logarithmic forms and group varieties, J. reine angew. Math. 442 (1993), 19--62.
+\bibitem{KN} L. Kuipers, H. Niederreiter, Uniform Distribution of Sequences, Wiley, 1974.
+\bibitem{L} R. Laniewski, Radical defects, Wieferich primes, and the abc conjecture, arXiv:2609.00039.
+\bibitem{MS} N. Murru, C. Sanna, On the $k$-regularity of the $k$-adic valuation of Lucas sequences, arXiv:1603.09310.
+\bibitem{S} C. Sanna, The $p$-adic valuation of Lucas sequences, Fibonacci Quart. 54 (2016), no.~2.
+\end{thebibliography}
+\end{document}
