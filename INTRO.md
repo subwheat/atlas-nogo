@@ -1,18 +1,27 @@
 ## Atlas des no-go
-Julien Tournier, avec Claude, Grok et Gemini. Version 0.1, 12 décembre 2026.
+Julien Tournier & AI. Version 0.1, 12 décembre 2026.
 
-**Ce que c'est.** Une fiche par test : la question, l'empreinte du plan scellé avant le calcul, le témoin, le verdict, et l'énoncé de l'archive d'Alpöge que le test borde.
+## Le contexte
+Le 7 décembre 2026, Levent Alpöge a mis en ligne une archive de 41 énoncés écrits en Lean, un langage de preuve formelle : abc, Szpiro, Mordell effectif, Vojta, l'hypothèse de Riemann étendue, et d'autres. Chaque fichier énonce un théorème puis s'arrête sur le mot `sorry`, la façon dont Lean marque une preuve absente. Les preuves sont annoncées pour plus tard.
 
-**D'où ça vient.** Le papier C avançait tranquillement quand Levent Alpöge a communiqué son annonce sur abc, en mode jeu de piste : 41 énoncés en Lean, chacun terminé par `sorry`. L'annonce a largement réorienté le labo. Les tests qui suivent cherchaient ce qu'une sonde numérique voit, ou ne voit pas, autour de ces énoncés.
+Nous étions alors au milieu d'un papier exploratoire, le papier C, qui cherchait des ponts entre l'arithmétique (fractions de Farey, triplets abc) et la géométrie. L'archive a changé nos priorités. Plutôt que d'attendre les preuves, nous avons regardé ce qu'une expérience numérique voit, ou ne voit pas, autour de ces énoncés.
 
-**Une concordance.** Le 8 décembre, pour le papier A (DOI 10.5281/zenodo.25005963), Julien a choisi de normaliser la hauteur de Faltings par h_F = −½ ln(aire de E(C)), la convention de la LMFDB et de Faltings lui-même. Le 12 décembre, l'audit de l'archive officielle par Grok (statements_only.tar.gz, SHA-256 8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796) montre que l'énoncé 8, SzpiroConjectureSharp, définit faltingsHeightInt exactement ainsi. Les rapports 2h_F/ln N du papier A se comparent donc directement à cet énoncé. C'est une concordance de convention, pas un résultat : la constante de l'énoncé reste vide à nos tailles. Le même audit ne trouve aucune preuve dans les 41 fichiers (41 `sorry`), et des définitions faites à la main globalement fidèles aux définitions standard (lecture sans compilation).
+## Pourquoi des no-go
+Un no-go, ici, c'est une idée testée qui n'a rien donné, ou qui n'a redonné que du connu. La plupart des idées meurent. Nous les gardons quand même : un test mort indique un endroit où il est inutile de chercher, à condition de dire exactement ce qu'il pouvait voir.
 
-**Ce que ça n'est pas.** L'atlas borde les preuves, il ne les remplit pas. Un test mort dit qu'une sonde ne voit rien à cet endroit ; il ne prouve ni ne réfute aucun énoncé. Les constantes de l'archive sont vides à nos tailles.
+Chaque fiche suit la même discipline. Le plan est écrit et scellé par son empreinte SHA-256 avant le calcul. Le test a un témoin, c'est-à-dire un modèle nul capable de tuer l'idée. Le verdict est celui que le plan prévoyait, et une réplication indépendante est demandée quand c'est possible.
 
-**Les trois cases.** (a) mesures sur graines ou catalogues : statistiques, pas des preuves. (b) recensements exhaustifs : preuves de cas finis, presque toutes déjà connues. (c) lectures.
+D'où le nom, sorry-abc : l'atlas borde les `sorry`, il ne les remplit pas. Aucun test ici ne prouve ni ne réfute un énoncé de l'archive. Leurs constantes sont des tours d'exponentielles, hors de portée de tout calcul.
 
-**Les verdicts.** mort, indéterminé, vivant ; pour la case (b) : vrai (connu) ou vrai (peut-être neuf). Les verdicts sont ceux du plan scellé, relus après l'audit du 11 décembre (formulations plus étroites).
+## Une concordance
+Le 8 décembre, pour le papier A (DOI 10.5281/zenodo.25005963), Julien a normalisé la hauteur de Faltings par h_F = −½ ln(aire de E(C)), la convention de la LMFDB et de Faltings. Le 12 décembre, en relisant l'archive officielle (statements_only.tar.gz, SHA-256 8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796), on constate que l'énoncé 8, SzpiroConjectureSharp, définit faltingsHeightInt de la même façon. Les rapports 2h_F/ln N du papier A se comparent donc directement à cet énoncé. C'est une concordance de conventions, pas un résultat. La même lecture ne trouve aucune preuve dans les 41 fichiers, et des définitions faites à la main globalement fidèles aux définitions standard.
 
-**Énoncés d'Alpöge** (numéros des notes de M. Rubinstein ; archive officielle auditée par Grok le 12 décembre) : 4 abc sur Q ; 7 Szpiro ; 8 Szpiro fin (hauteur de Faltings, Tamagawa) ; 9 conjecture de hauteur (Frey) ; 17 Mordell fin (abc = genre 0, trois points).
+## Lire une fiche
+Trois cases. (a) Mesures sur des graines ou des catalogues : des statistiques, pas des preuves. (b) Recensements exhaustifs : des preuves de cas finis, presque toujours déjà connues. (c) Lectures.
 
-**Contribuer.** Par pull request, avec un plan scellé avant le calcul et une réplication. Voir CONTRIBUTING.md dans le dépôt.
+Les verdicts sont mort, indéterminé ou vivant ; pour la case (b), vrai (connu) ou vrai (peut-être neuf). Ils ont été relus le 11 décembre et resserrés là où le plan ne pouvait pas en dire autant.
+
+Les numéros d'énoncés sont ceux des notes de M. Rubinstein. Les plus touchés : 4 (abc sur Q), 7 (Szpiro), 8 (Szpiro fin : hauteur de Faltings, Tamagawa), 9 (conjecture de hauteur de Frey) et 17 (Mordell fin, dont abc est le cas du genre 0 à trois points).
+
+## Contribuer
+Par pull request, avec un plan scellé avant le calcul et une réplication. Voir CONTRIBUTING.md dans le dépôt.

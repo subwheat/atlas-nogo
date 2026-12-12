@@ -1,18 +1,29 @@
 ## Atlas of no-go results
-Julien Tournier, with Claude, Grok and Gemini. Version 0.1, 12 December 2026.
+Julien Tournier & AI. Version 0.1, 12 December 2026.
 
-**What it is.** One record per test: the question, the fingerprint of the plan sealed before the computation, the control, the verdict, and the statement of Alpöge's archive that the test borders.
+## Background
+On 7 December 2026, Levent Alpöge posted an archive of 41 statements written in Lean, a language for formal proofs: abc, Szpiro, effective Mordell, Vojta, the extended Riemann hypothesis and more. Each file states a theorem and stops at the word `sorry`, which is how Lean marks a missing proof. The proofs are announced for later.
 
-**Where it comes from.** Paper C was moving along quietly when Levent Alpöge announced his abc claim, treasure-hunt style: 41 statements in Lean, each ending in `sorry`. The announcement largely redirected the lab. The tests that follow look for what a numerical probe sees, or fails to see, around these statements.
+We were then in the middle of an exploratory paper, paper C, looking for bridges between arithmetic (Farey fractions, abc triples) and geometry. The archive changed our priorities. Rather than wait for the proofs, we looked at what a numerical experiment sees, or fails to see, around these statements.
 
-**A concordance.** On 8 December, for paper A (DOI 10.5281/zenodo.25005963), Julien chose to normalise the Faltings height as h_F = −½ ln(area of E(C)), the convention of the LMFDB and of Faltings himself. On 12 December, Grok's audit of the official archive (statements_only.tar.gz, SHA-256 8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796) shows that statement 8, SzpiroConjectureSharp, defines faltingsHeightInt exactly this way. The ratios 2h_F/ln N of paper A can therefore be compared directly with that statement. This is a concordance of conventions, not a result: the statement's constant remains vacuous at our sizes. The same audit finds no proof in the 41 files (41 `sorry`), and hand-made definitions that are broadly faithful to the standard ones.
+## Why no-go results
+A no-go, here, is an idea that was tested and gave nothing, or gave back only what was already known. Most ideas die. We keep them anyway: a dead test marks a place where there is no point looking, provided one states exactly what it could have seen.
 
-**What it is not.** The atlas borders the proofs; it does not fill them in. A dead test says that a probe sees nothing at that spot; it neither proves nor refutes any statement. The archive's constants are vacuous at our sizes.
+Every record follows the same discipline. The plan is written and sealed by its SHA-256 fingerprint before the computation. The test has a control, a null model able to kill the idea. The verdict is the one the plan foresaw, and an independent replication is requested whenever possible.
 
-**The three boxes.** (a) measurements on seeds or catalogues: statistics, not proofs. (b) exhaustive censuses: proofs of finite cases, almost all already known. (c) readings.
+Hence the name, sorry-abc: the atlas borders the `sorry`s; it does not fill them in. No test here proves or refutes a statement of the archive. Their constants are towers of exponentials, out of reach of any computation.
 
-**The verdicts.** dead, undetermined, alive; for box (b): true (known) or true (possibly new). Verdicts are those of the sealed plan, reread after the audit of 11 December (narrower wording).
+## A concordance
+On 8 December, for paper A (DOI 10.5281/zenodo.25005963), Julien normalised the Faltings height as h_F = −½ ln(area of E(C)), the convention of the LMFDB and of Faltings. On 12 December, rereading the official archive (statements_only.tar.gz, SHA-256 8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796), we found that statement 8, SzpiroConjectureSharp, defines faltingsHeightInt the same way. The ratios 2h_F/ln N of paper A can therefore be compared directly with that statement. This is a concordance of conventions, not a result. The same reading finds no proof in the 41 files, and hand-made definitions broadly faithful to the standard ones.
 
-**Alpöge's statements** (numbering of M. Rubinstein's notes): 4 abc over Q; 7 Szpiro; 8 sharp Szpiro (Faltings height, Tamagawa); 9 height conjecture (Frey); 17 sharp Mordell (abc = genus 0, three points).
+## Reading a record
+Three boxes. (a) Measurements on seeds or catalogues: statistics, not proofs. (b) Exhaustive censuses: proofs of finite cases, almost always already known. (c) Readings.
 
-**Contributing.** By pull request, with a plan sealed before the computation and a replication. See CONTRIBUTING.md in the repository.
+Verdicts are dead, undetermined or alive; for box (b), true (known) or true (possibly new). They were reread on 11 December and narrowed wherever the plan could not support as much.
+
+Statement numbers follow M. Rubinstein's notes. The ones most often bordered: 4 (abc over Q), 7 (Szpiro), 8 (sharp Szpiro: Faltings height, Tamagawa), 9 (Frey's height conjecture) and 17 (sharp Mordell, of which abc is the genus-0, three-point case).
+
+## Contributing
+By pull request, with a plan sealed before the computation and a replication. See CONTRIBUTING.md in the repository.
+
+The body of each record is in French for now; titles and verdicts are translated.

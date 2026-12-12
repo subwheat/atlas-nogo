@@ -2,7 +2,7 @@
 F1	Farey locking on a single loop	単一ループでのファレイ・ロック
 F2	The triangle wall	三角形の壁
 F4	One arm alone	片腕だけ
-L1	Static audit of Alpöge's Lean archive (Grok)	アルペーゲの Lean アーカイブの静的監査（Grok）
+L1	Static audit of Alpöge's Lean archive	アルペーゲの Lean アーカイブの静的監査
 T10	Two shortest paths among abc hits	abc ヒットにおける二本の最短経路
 T10bis	The 66 best hits left out of T10	T10 で除外された上位 66 ヒット
 T11	The Farey rhombus	ファレイの菱形

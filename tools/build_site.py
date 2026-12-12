@@ -11,7 +11,7 @@ import hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHES, PLANS, DOCS, DATA = (os.path.join(ROOT, d) for d in ("fiches", "plans", "docs", "data"))
-CNAME = ""  # "sorry-abc.org" dès que le DNS du domaine répond
+CNAME = "sorry-abc.org"  # domaine personnalisé ; "" pour le débrancher
 HITS = "v51_hits_c3e7.txt"
 HITS_SHA = "983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6"
 VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
@@ -23,19 +23,19 @@ PREFIX = {"fr": "", "en": "en/", "ja": "ja/"}
 S = {  # chaînes de l'interface
  "fr": dict(
   title="Atlas des no-go", nav=["Carte", "Plan des hits", "Fiches", "Dépôt"], theme="clair / sombre",
-  foot="Atlas des no-go du papier C · Julien Tournier, avec Claude, Grok et Gemini · texte CC BY 4.0, code MIT",
+  foot="Atlas des no-go du papier C · Julien Tournier &amp; AI · texte CC BY 4.0, code MIT",
   sources="sources", verdicts=dict(zip(VCLASS, ["mort", "indéterminé", "vivant", "vrai (connu)", "vrai (peut-être neuf)"])),
   cases={"a": "graines / statistique", "b": "recensement exhaustif", "c": "lecture"}, case="case",
   sections=[("abc", "abc et courbes de Frey"), ("farey", "Farey, pavages et 12-gone"),
             ("kit", "Le kit (section à part : ne borde aucun énoncé d'Alpöge)"), ("lecture", "Lectures de l'archive (case c)")],
   th=["Test", "Question", "Case", "Verdict", "Énoncé bordé"],
   fiches_h="Les {n} fiches", fiches_lede="Une fiche par test : question, plan scellé, témoin, verdict, énoncé bordé.",
-  lede="Ce qu'une sonde numérique voit, ou ne voit pas, autour des 41 énoncés Lean d'Alpöge. L'atlas borde les <span class=sorry>sorry</span>, il ne les remplit pas.",
+  lede="Ce qu'une expérience numérique voit, ou ne voit pas, autour des 41 énoncés Lean de Levent Alpöge. Des idées testées, la plupart mortes, gardées pour dire où il est inutile de chercher. L'atlas borde les <span class=sorry>sorry</span>, il ne les remplit pas.",
   carte_h="La carte",
   carte_p="Au centre, les 41 énoncés de l'archive, groupés par famille (plein : au moins une fiche le borde). Autour, les {n} fiches qui bordent un énoncé, reliées à lui (pointillés : lien indirect). En bas, les fiches hors archive. Survolez un énoncé ou une fiche ; cliquez une fiche pour l'ouvrir. Le cercle vide marque un résultat exhaustif vrai, le point central un résultat peut-être neuf.",
   hover="Survolez un énoncé ou une fiche.",
   src="Énoncés : notes de M. Rubinstein, <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a> (numérotation reprise).",
-  origin_h="D'où ça vient", fiche_note="",
+  origin_h="Le contexte", fiche_note="",
   heads={},
   hits_title="Plan des hits", hits_h="Plan de qualité des hits abc",
   hits_lede="Les <span id=nhits>5 529</span> triplets a + b = c, premiers entre eux, a &lt; b, avec rad(abc) &lt; c et c ≤ 3·10<sup>7</sup>. Recensement exact (V51).",
@@ -51,19 +51,19 @@ S = {  # chaînes de l'interface
           qual="qualité q", link="Lien direct :", nq="{k} triplets avec q ≥ {q}", nohit="Aucun hit avec c = {c} (c ≤ {m}).")),
  "en": dict(
   title="Atlas of no-go results", nav=["Map", "Hits plane", "Records", "Repository"], theme="light / dark",
-  foot="Atlas of no-go results of paper C · Julien Tournier, with Claude, Grok and Gemini · text CC BY 4.0, code MIT",
+  foot="Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT",
   sources="sources", verdicts=dict(zip(VCLASS, ["dead", "undetermined", "alive", "true (known)", "true (possibly new)"])),
   cases={"a": "seeds / statistics", "b": "exhaustive census", "c": "reading"}, case="box",
   sections=[("abc", "abc and Frey curves"), ("farey", "Farey, tilings and the 12-gon"),
             ("kit", "The kit (separate section: borders no statement of Alpöge's)"), ("lecture", "Readings of the archive (box c)")],
   th=["Test", "Question", "Box", "Verdict", "Statement bordered"],
   fiches_h="The {n} records", fiches_lede="One record per test: question, sealed plan, control, verdict, statement bordered.",
-  lede="What a numerical probe sees, or fails to see, around Alpöge's 41 Lean statements. The atlas borders the <span class=sorry>sorry</span>s; it does not fill them in.",
+  lede="What a numerical experiment sees, or fails to see, around Levent Alpöge's 41 Lean statements. Tested ideas, most of them dead, kept to show where there is no point looking. The atlas borders the <span class=sorry>sorry</span>s; it does not fill them in.",
   carte_h="The map",
   carte_p="At the centre, the archive's 41 statements, grouped by family (filled: at least one record borders it). Around them, the {n} records that border a statement, linked to it (dashed: indirect link). Below, the records outside the archive. Hover a statement or a record; click a record to open it. A hollow circle marks an exhaustive true result, a centre dot a possibly new one.",
   hover="Hover a statement or a record.",
   src="Statements: M. Rubinstein's notes, <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a> (same numbering).",
-  origin_h="Where it comes from", fiche_note="The body of this record is in French for now; title and verdict are translated.",
+  origin_h="Background", fiche_note="The body of this record is in French for now; title and verdict are translated.",
   heads={"Question": "Question", "Plan scellé": "Sealed plan", "Témoin": "Control", "Verdict": "Verdict",
          "Énoncé bordé (archive d'Alpöge)": "Statement bordered (Alpöge's archive)", "Réplication": "Replication"},
   hits_title="Hits plane", hits_h="Quality plane of the abc hits",
@@ -80,19 +80,19 @@ S = {  # chaînes de l'interface
           qual="quality q", link="Direct link:", nq="{k} triples with q ≥ {q}", nohit="No hit with c = {c} (c ≤ {m}).")),
  "ja": dict(
   title="ノーゴー・アトラス", nav=["地図", "ヒット平面", "カード", "リポジトリ"], theme="ライト / ダーク",
-  foot="論文 C のノーゴー・アトラス · ジュリアン・トゥルニエ（Claude、Grok、Gemini と共に）· 本文 CC BY 4.0、コード MIT",
+  foot="論文 C のノーゴー・アトラス · Julien Tournier &amp; AI· 本文 CC BY 4.0、コード MIT",
   sources="ソース", verdicts=dict(zip(VCLASS, ["死", "未決", "生存", "真（既知）", "真（新規の可能性）"])),
   cases={"a": "種・統計", "b": "全数調査", "c": "読解"}, case="区分",
   sections=[("abc", "abc とフライ曲線"), ("farey", "ファレイ、タイリング、12 角形"),
             ("kit", "キット（別枠：アルペーゲの命題を縁取らない）"), ("lecture", "アーカイブの読解（区分 c）")],
   th=["検定", "問い", "区分", "判定", "縁取る命題"],
   fiches_h="{n} 枚のカード", fiches_lede="一つの検定に一枚：問い、封印された計画、対照、判定、縁取る命題。",
-  lede="アルペーゲの 41 の Lean 命題の周りで、数値的な探針が何を見るか、何を見ないか。アトラスは <span class=sorry>sorry</span> を縁取るが、埋めはしない。",
+  lede="レヴェント・アルペーゲの 41 の Lean 命題の周りで、数値実験が何を見るか、何を見ないか。検定したアイデアの多くは死んだが、探しても無駄な場所を示すために残してある。アトラスは <span class=sorry>sorry</span> を縁取るが、埋めはしない。",
   carte_h="地図",
   carte_p="中央にアーカイブの 41 命題を系統ごとに配置（塗りつぶし：少なくとも一枚のカードが縁取る）。周囲に、命題を縁取る {n} 枚のカードを命題と線で結ぶ（点線：間接的な結びつき）。下段はアーカイブ外のカード。命題やカードにカーソルを重ね、カードをクリックすると開く。白抜きの円は全数調査で真、中心の点は新規の可能性を示す。",
   hover="命題またはカードにカーソルを重ねてください。",
   src="命題：M. ルビンシュタインのノート <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a>（番号も同じ）。",
-  origin_h="由来", fiche_note="このカードの本文は現在フランス語のみです。タイトルと判定は翻訳済みです。",
+  origin_h="背景", fiche_note="このカードの本文は現在フランス語のみです。タイトルと判定は翻訳済みです。",
   heads={"Question": "問い", "Plan scellé": "封印された計画", "Témoin": "対照", "Verdict": "判定",
          "Énoncé bordé (archive d'Alpöge)": "縁取る命題（アルペーゲのアーカイブ）", "Réplication": "再現"},
   hits_title="ヒット平面", hits_h="abc ヒットの質の平面",
@@ -273,7 +273,9 @@ def main():
               f'<p class="lede">{s["fiches_lede"]}</p>' + "".join(rows), "fiches.html", here="fiches.html"))
 
         intro_file = {"fr": "INTRO.md", "en": "INTRO.en.md", "ja": "INTRO.ja.md"}[lang]
-        intro = re.sub(r"^<h2>.*?</h2>", "", md(open(os.path.join(ROOT, intro_file), encoding="utf-8").read()))
+        intro = re.sub(r"^<h2>.*?</h2>\n<p>(.*?)</p>\n<h2>.*?</h2>", r'<p class="meta">\1</p>',
+                       md(open(os.path.join(ROOT, intro_file), encoding="utf-8").read()), count=1, flags=re.S)
+        intro = intro.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
         n_ab = sum(1 for f in fj if f["enonces"] or f["tous"])
         home = (f'<h1>{s["title"]}</h1><p class="lede">{s["lede"]}</p>'
                 f'<h2>{s["carte_h"]}</h2><p>{s["carte_p"].format(n=n_ab)}</p>'
