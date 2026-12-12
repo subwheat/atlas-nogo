@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si vous utilisez cet atlas, merci de le citer."
+title: "Atlas des no-go (papier C)"
+version: 0.1.0
+date-released: 2026-12-12
+authors:
+  - family-names: Tournier
+    given-names: Julien
+    affiliation: "Independent Researcher, France"
+    orcid: "https://orcid.org/0009-0004-6298-7303"
+license: CC-BY-4.0
+repository-code: "https://github.com/subwheat/atlas-nogo"

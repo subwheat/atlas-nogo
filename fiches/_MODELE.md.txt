@@ -1,0 +1,23 @@
+---
+id: XNN
+titre: Titre court
+section: abc | farey | kit
+case: a | b | c
+date: AAAA-MM-JJ
+verdict: mort | indéterminé | vivant | vrai (connu) | vrai (peut-être neuf)
+enonce: numéro(s) de l'archive d'Alpöge, ou —
+---
+
+## Question
+
+## Plan scellé
+- Fichier : plans/PREREG_XNN.md
+- Empreinte SHA-256 :
+
+## Témoin
+
+## Verdict
+
+## Énoncé bordé (archive d'Alpöge)
+
+## Réplication
