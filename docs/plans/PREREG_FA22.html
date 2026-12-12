@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA22.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA22.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA22.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA22.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA22.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA22.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA22.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA22.md</h1><p>SHA-256 : <code>324a0827bac0c4a02f780d106e2eae14ac11dad2046531608e61501720a306f1</code></p><pre># PREREG FA22 — Piste 1 : W en moyenne sur les lignes (D &lt; 0)
+Scellé le 2026-12-12 à 16:21 (Paris), avant tout calcul. Demande de Julien : « yes les deux » (12 déc. 15:52).
+
+## Question
+FA17 : sur une ligne de Lucas imaginaire, la moyenne de l&#x27;excès est finie ⇔ W(P,Q) = Σ_{p LW} (r_p − 1) log p / τ&#x27;_p &lt; ∞.
+Peut-on borner W en moyenne sur les lignes (P,Q) de hauteur ≤ X, premier par premier, et où exactement cela casse-t-il ?
+
+## Conventions
+Lignes : P ≥ 1, Q ≥ 1, D = P² − 4Q &lt; 0, pgcd(P,Q) = 1 (P et −P donnent le même W). Premiers p ∤ 2QD.
+τ_p = rang d&#x27;apparition, τ&#x27;_p = τ_p / pgcd(τ_p, 2), r_p = v_p(U_τ). LW : r_p ≥ 2.
+
+## Partie A — local (exhaustif, mod p²), 3 ≤ p ≤ 61
+Pour chaque p, sur les (P,Q) ∈ (Z/p²)² avec p ∤ QD :
+- ℓ_p = proportion LW ; e_p = moyenne de 1_LW · log p / τ&#x27;_p.
+- Structure : dans chaque classe (P₀,Q₀) mod p, nombre de relèvements LW parmi p² (attendu : 0, p, ou p² si le gradient de U_τ s&#x27;annule mod p).
+Prédictions (Claude, avant calcul) : p·ℓ_p ≈ 1 (entre 0,8 et 1,2 pour p ≥ 11) ; classes dégénérées (p² relèvements) : aucune ou très rares ;
+e_p ≈ ℓ_p · E[log p / τ&#x27;_p], donc Σ e_p converge (terme ≈ d(p²−1) log p / p²).
+
+## Partie B — boîte de lignes
+Toutes les lignes avec Q ≤ 200 (conventions ci-dessus). Pour chaque ligne et chaque p ≤ Y, Y = 10⁶ : τ_p exact, r_p via U_τ mod p³.
+M(Y) = moyenne sur la boîte de W_{≤Y}, pour Y = 10³, 10⁴, 10⁵, 10⁶.
+Prédiction locale : ΔM_pred = Σ_{10⁴ &lt; p ≤ 10⁶} e_p^heur, avec e_p^heur = (1/p) · moyenne sur la boîte de log p / τ&#x27;_p (calculée sur les mêmes lignes).
+
+## Critère de mort (scellé)
+La piste « moyenne bornée, premier par premier » MEURT numériquement si l&#x27;incrément observé M(10⁶) − M(10⁴) dépasse
+2 · ΔM_pred + 3 erreurs-types (erreur-type sur les lignes). Elle SURVIT sinon. Indécise si ΔM_pred n&#x27;est pas calculable.
+Partie A : MEURT si p·ℓ_p sort de [0,5 ; 2] pour un p ≥ 11.
+
+## Partie C — mathématique (sans test)
+Écrire, avec étiquettes PROUVÉ / CITÉ / SPÉCULATION :
+(1) la structure linéaire des relèvements mod p² ; (2) la borne de comptage dans la boîte pour p ≤ X^{1/2} ; (3) l&#x27;endroit exact où elle casse (p &gt; X^{1/2}) ;
+(4) ce qui survit : densité des lignes avec W_{≤√X} &gt; T, au plus C/T (si (2) tient) ; (5) pourquoi la queue p &gt; √X reste le mur.
+Pari de Claude : A et B SURVIVENT ; la partie C donne un énoncé tronqué démontrable, et rien de plus sans hypothèse.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
