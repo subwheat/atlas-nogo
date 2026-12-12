@@ -1,0 +1,42 @@
+# n	famille_en	resume_en	famille_ja	resume_ja
+1	The Riemann hypothesis, Artin and Dedekind	RH for ζ_F, every number field F	リーマン予想、アルティン、デデキント	すべての代数体 F の ζ_F に対するリーマン予想
+2	The Riemann hypothesis, Artin and Dedekind	ζ_K/ζ_k entire	リーマン予想、アルティン、デデキント	ζ_K/ζ_k は整関数
+3	The Riemann hypothesis, Artin and Dedekind	Artin L-functions entire	リーマン予想、アルティン、デデキント	アルティン L 関数は整関数
+4	abc and Szpiro	abc over Q, explicit constant	abc とスピロ	Q 上の abc、明示的定数
+5	abc and Szpiro	abc over number fields, three forms	abc とスピロ	代数体上の abc、三つの形
+6	abc and Szpiro	abc relative to a subfield; all degrees	abc とスピロ	部分体に相対的な abc、全次数
+7	abc and Szpiro	discriminant ≤ conductor^(6+ε)	abc とスピロ	判別式 ≤ 導手^(6+ε)
+8	abc and Szpiro	same; j, Faltings height, Tamagawa numbers	abc とスピロ	同上；j、ファルティングス高さ、玉河数
+9	abc and Szpiro	Faltings height ≤ (g/2+ε) log of bad primes	abc とスピロ	ファルティングス高さ ≤ (g/2+ε)・悪い素数の対数
+10	abc and Szpiro	Parshin's inequalities for curves	abc とスピロ	曲線に対するパルシンの不等式
+11	Roth and subspace	Roth's theorem with bounded solutions	ロスと部分空間	解が有界なロスの定理
+12	Roth and subspace	the same with p-adic factors	ロスと部分空間	p 進因子つきの同上
+13	Roth and subspace	solutions lie in hyperplanes of bounded height	ロスと部分空間	解は有界な高さの超平面に含まれる
+14	Mordell, Shafarevich, Faltings	height bound for points, genus ≥ 2	モーデル、シャファレヴィッチ、ファルティングス	点の高さの上界、種数 ≥ 2
+15	Mordell, Shafarevich, Faltings	the same, and a check of the definition of genus	モーデル、シャファレヴィッチ、ファルティングス	同上、および種数の定義の確認
+16	Mordell, Shafarevich, Faltings	smooth plane, superelliptic, integral points	モーデル、シャファレヴィッチ、ファルティングス	滑らかな平面曲線、超楕円曲線、整数点
+17	Mordell, Shafarevich, Faltings	Vojta for curves with marked points (genus 0, three points = abc)	モーデル、シャファレヴィッチ、ファルティングス	印付き点を持つ曲線のヴォイタ（種数 0・三点 = abc）
+18	Mordell, Shafarevich, Faltings	good reduction outside S ⇒ small equation	モーデル、シャファレヴィッチ、ファルティングス	S の外で良い還元 ⇒ 小さな方程式
+19	Mordell, Shafarevich, Faltings	the same in higher dimension	モーデル、シャファレヴィッチ、ファルティングス	高次元での同上
+20	Mordell, Shafarevich, Faltings	points off cosets have bounded height	モーデル、シャファレヴィッチ、ファルティングス	剰余類の外の点は高さが有界
+21	Mordell, Shafarevich, Faltings	the same, explicit; semiabelian case	モーデル、シャファレヴィッチ、ファルティングス	同上、明示的；半アーベルの場合
+22	Mordell, Shafarevich, Faltings	#C(F) ≤ G(g + [F:Q])	モーデル、シャファレヴィッチ、ファルティングス	#C(F) ≤ G(g + [F:Q])
+23	Mordell, Shafarevich, Faltings	smaller G; many points ⇒ small equation	モーデル、シャファレヴィッチ、ファルティングス	より小さい G；点が多い ⇒ 小さな方程式
+24	Vojta and Bombieri–Lang	Vojta's inequality, algebraic points, truncated	ヴォイタとボンビエリ–ラング	ヴォイタの不等式、代数点、切断形
+25	Vojta and Bombieri–Lang	general type ⇒ points not dense	ヴォイタとボンビエリ–ラング	一般型 ⇒ 点は稠密でない
+26	Vojta and Bombieri–Lang	one hypersurface for bounded degree and discriminant	ヴォイタとボンビエリ–ラング	有界な次数と判別式に対する一つの超曲面
+27	Vojta and Bombieri–Lang	height bounds; special sets; hyperbolicity	ヴォイタとボンビエリ–ラング	高さの上界；特殊集合；双曲性
+28	Vojta and Bombieri–Lang	bounds depending only on degrees	ヴォイタとボンビエリ–ラング	次数のみに依存する上界
+29	Zilber–Pink	unlikely intersections, mixed Shimura varieties	ジルバー–ピンク	起こりにくい交叉、混合志村多様体
+30	Zilber–Pink	the same with heights and fields of definition	ジルバー–ピンク	高さと定義体つきの同上
+31	Corollaries	lower bounds for canonical heights	系	標準高さの下界
+32	Corollaries	torsion of abelian varieties, polynomial in degree	系	アーベル多様体のねじれ、次数の多項式
+33	Corollaries	mod p image contains SL₂ for p large	系	p が大きいとき mod p 像は SL₂ を含む
+34	Corollaries	field counts; l-torsion in class groups	系	体の数え上げ；類群の l ねじれ
+35	Corollaries	points on Σ c_i x_i^N = 0	系	Σ c_i x_i^N = 0 上の点
+36	Corollaries	x^n + 3y^n injective on Q²	系	x^n + 3y^n は Q² 上で単射
+37	Corollaries	Cantor's polynomials are the only pairings	系	カントールの多項式が唯一の対関数
+38	Corollaries	few values; pairings on sectors	系	少ない値；扇形上の対関数
+39	Corollaries	sum–product with exponent h − ε	系	指数 h − ε の和積
+40	Corollaries	zeros of recurrences are decidable	系	漸化数列の零点は決定可能
+41	Corollaries	signs of recurrences, further cases	系	漸化数列の符号、さらなる場合

@@ -2,7 +2,8 @@
 (async function () {
   const root = document.getElementById("carte");
   const panel = document.getElementById("panel");
-  const D = await (await fetch("data/atlas.json")).json();
+  const D = await (await fetch(window.ROOT + "data/atlas." + window.LANG + ".json")).json();
+  const T = window.T, LP = window.LP;
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -10,13 +11,13 @@
 
   const W = 1000, CX = 500, CY = 470, R1 = 225, R2 = 372;
   const free = D.fiches.filter(f => !f.enonces.length && !f.tous);
-  const bands = [["farey", "Farey, pavages et 12-gone : hors archive"], ["kit", "Le kit : ne borde aucun énoncé"]];
+  const bands = [["farey", T.band_farey], ["kit", T.band_kit]];
   const perRow = 12, rowH = 46;
   const nRows = bands.reduce((s, [k]) => s + Math.ceil(free.filter(f => f.section === k).length / perRow), 0);
   const H = 900 + bands.length * 34 + nRows * rowH;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-labelledby": "carte-t carte-d" }, root);
-  el("title", { id: "carte-t" }, svg).textContent = "Carte de l'atlas des no-go";
-  el("desc", { id: "carte-d" }, svg).textContent = `${D.enonces.length} énoncés de l'archive d'Alpöge en cercle, ${D.fiches.length} fiches autour, reliées à l'énoncé qu'elles bordent et colorées par verdict.`;
+  el("title", { id: "carte-t" }, svg).textContent = document.title;
+  el("desc", { id: "carte-d" }, svg).textContent = document.querySelector(".carte-wrap").previousElementSibling.previousElementSibling.textContent;
   const gL = el("g", {}, svg), gS = el("g", {}, svg), gN = el("g", {}, svg);
 
   // 1. Énoncés : un anneau, familles séparées par un vide.
@@ -32,7 +33,7 @@
   }
   const P = (a, r) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
   for (const [f, a] of famArcs) {
-    const [x, y] = P(a, R1 - 34), ca = Math.cos(a);
+    const ca = Math.cos(a), [x, y] = P(a, R1 - (Math.abs(ca) > 0.3 ? 34 : 62));
     const t = el("text", { x, y: y + 4, class: "fam", "text-anchor": ca > 0.3 ? "end" : ca < -0.3 ? "start" : "middle" }, gS);
     t.textContent = f;
   }
@@ -45,7 +46,7 @@
   const stNode = {};
   for (const e of D.enonces) {
     const [x, y] = P(pos[e.n], R1);
-    const g = el("g", { class: "st" + (bordered[e.n] ? " has" : ""), tabindex: 0, role: "button", "aria-label": `Énoncé ${e.n}, ${e.fichier}` }, gS);
+    const g = el("g", { class: "st" + (bordered[e.n] ? " has" : ""), tabindex: 0, role: "button", "aria-label": `${T.enonce} ${e.n}, ${e.fichier}` }, gS);
     el("circle", { cx: x, cy: y, r: 12 }, g);
     el("text", { x, y: y + .5, "text-anchor": "middle", "dominant-baseline": "middle" }, g).textContent = e.n;
     el("title", {}, g).textContent = `${e.n}. ${e.fichier} : ${e.resume}`;
@@ -68,7 +69,7 @@
   }
   const ngNode = {};
   const drawNg = (f, x, y, anchorAngle) => {
-    const g = el("g", { class: "ng", tabindex: 0, role: "link", "aria-label": `${f.id}, ${f.verdict} : ${f.titre}` }, gN);
+    const g = el("g", { class: "ng", tabindex: 0, role: "link", "aria-label": `${f.id}, ${f.vlabel} : ${f.titre}` }, gN);
     const c = VCOL[f.verdict] || "var(--muted)";
     const hollow = f.verdict.startsWith("vrai");
     el("circle", { cx: x, cy: y, r: 7, fill: hollow ? "var(--paper)" : c, stroke: c }, g);
@@ -80,9 +81,9 @@
       if (anchor === "middle") ty += Math.sin(anchorAngle) > 0 ? 6 : -4;
     } else ty = y + 22;
     el("text", { x: tx, y: ty, "text-anchor": anchor }, g).textContent = f.id;
-    el("title", {}, g).textContent = `${f.id} · ${f.verdict}\n${f.titre}`;
-    g.addEventListener("click", () => location.href = `fiches/${f.id}.html`);
-    g.addEventListener("keydown", ev => { if (ev.key === "Enter") location.href = `fiches/${f.id}.html`; });
+    el("title", {}, g).textContent = `${f.id} · ${f.vlabel}\n${f.titre}`;
+    g.addEventListener("click", () => location.href = `${LP}fiches/${f.id}.html`);
+    g.addEventListener("keydown", ev => { if (ev.key === "Enter") location.href = `${LP}fiches/${f.id}.html`; });
     g.addEventListener("mouseenter", () => focusOn({ fiche: f }));
     g.addEventListener("focus", () => focusOn({ fiche: f }));
     g.dataset.v = f.verdict; ngNode[f.id] = g;
@@ -131,16 +132,16 @@
       stNode[sel.n].classList.add("on");
       links.filter(p => p.dataset.n == sel.n).forEach(p => { p.classList.add("on"); ngNode[p.dataset.f].classList.add("on"); });
       const e = D.enonces.find(e => e.n == sel.n), fs = bordered[sel.n] || [];
-      panel.innerHTML = `<p class="meta">Énoncé ${e.n} · ${esc(e.famille)}</p><h3><code>${esc(e.fichier)}</code></h3><p>${esc(e.resume)}.</p>` +
-        `<p class="meta">Constantes : ${esc(e.constantes)} · se termine par <span class="sorry">sorry</span></p>` +
-        (fs.length ? `<p><b>${fs.length} borne${fs.length > 1 ? "s" : ""}</b> :</p><ul>${fs.map(f => `<li><a href="fiches/${f.id}.html">${f.id}</a> <span class="v ${f.vclass}">${esc(f.verdict)}</span><br><span class="meta">${esc(f.titre)}</span></li>`).join("")}</ul>`
-          : `<p class="meta">Aucune fiche ne borde encore cet énoncé.</p>`);
+      panel.innerHTML = `<p class="meta">${T.enonce} ${e.n} · ${esc(e.famille)}</p><h3><code>${esc(e.fichier)}</code></h3><p>${esc(e.resume)}</p>` +
+        `<p class="meta">${T.constantes} : ${esc(e.constantes)} · ${T.ends} <span class="sorry">sorry</span></p>` +
+        (fs.length ? `<p><b>${fs.length} ${fs.length > 1 ? T.bornesN : T.bornes1}</b></p><ul>${fs.map(f => `<li><a href="${LP}fiches/${f.id}.html">${f.id}</a> <span class="v ${f.vclass}">${esc(f.vlabel)}</span><br><span class="meta">${esc(f.titre)}</span></li>`).join("")}</ul>`
+          : `<p class="meta">${T.none}</p>`);
     } else {
       const f = sel.fiche; ngNode[f.id].classList.add("on");
       links.filter(p => p.dataset.f === f.id).forEach(p => { p.classList.add("on"); stNode[p.dataset.n].classList.add("on"); });
-      panel.innerHTML = `<p class="meta">${esc(f.id)} · ${esc(f.date)} · case ${esc(f.case)}</p><h3>${esc(f.titre)}</h3>` +
-        `<p><span class="v ${f.vclass}">${esc(f.verdict)}</span></p><p class="meta">Énoncé bordé : ${esc(f.enonce_txt)}</p>` +
-        `<p><a href="fiches/${f.id}.html">Ouvrir la fiche →</a></p>`;
+      panel.innerHTML = `<p class="meta">${esc(f.id)} · ${esc(f.date)} · ${T.case} ${esc(f.case)}</p><h3>${esc(f.titre)}</h3>` +
+        `<p><span class="v ${f.vclass}">${esc(f.vlabel)}</span></p><p class="meta">${T.bordered} : ${esc(f.enonce_txt)}</p>` +
+        `<p><a href="${LP}fiches/${f.id}.html">${T.open}</a></p>`;
     }
   }
   for (const n in stNode) {
@@ -150,13 +151,13 @@
     g.addEventListener("click", () => focusOn({ n }));
   }
   svg.addEventListener("mouseleave", () => root.classList.remove("focus"));
-  const lg = document.getElementById("legend");
+  const lg = document.getElementById("legend"); lg.setAttribute("aria-label", T.filter);
   const counts = {}; for (const f of D.fiches) counts[f.verdict] = (counts[f.verdict] || 0) + 1;
   for (const v of Object.keys(VCOL)) {
     if (!counts[v]) continue;
     const b = document.createElement("button");
     b.setAttribute("aria-pressed", "true");
-    b.innerHTML = `<span class="v ${D.vclass[v]}">${esc(v)} (${counts[v]})</span>`;
+    b.innerHTML = `<span class="v ${D.vclass[v]}">${esc(D.vlabel[v])} (${counts[v]})</span>`;
     b.onclick = () => { const on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); on ? hidden.add(v) : hidden.delete(v); applyFilter(); };
     lg.appendChild(b);
   }

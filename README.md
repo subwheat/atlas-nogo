@@ -21,4 +21,5 @@ Texte et fiches : CC BY 4.0. Code : MIT. Voir LICENSE.
 ## Visualisations
 - `docs/index.html` : la carte (41 énoncés d'Alpöge au centre, fiches autour, couleur = verdict). Données : `data/enonces_alpoge.tsv` + en-têtes des fiches.
 - `docs/hits.html` : le plan de qualité des 5 529 hits abc (c ≤ 3·10⁷), catalogue `data/v51_hits_c3e7.txt` (empreinte vérifiée au build).
+- Langues : français (racine), anglais (`docs/en/`), japonais (`docs/ja/`). Traductions des titres et des énoncés dans `data/i18n/`, introductions dans `INTRO.en.md` et `INTRO.ja.md`. Le corps des fiches reste en français pour l'instant.
 - Style : `assets/carnet.css` (clair et sombre). Aucun serveur : JS côté client seulement.

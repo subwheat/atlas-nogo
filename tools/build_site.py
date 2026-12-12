@@ -1,33 +1,120 @@
 #!/usr/bin/env python3
-"""Construit le site statique de l'atlas (docs/) à partir de fiches/ et plans/.
+"""Construit le site statique de l'atlas (docs/) à partir de fiches/, plans/ et data/.
 
 Usage : python3 tools/build_site.py
-Aucune dépendance hors bibliothèque standard. Vérifie aussi que chaque
-empreinte SHA-256 écrite dans une fiche correspond au plan déposé.
+Aucune dépendance hors bibliothèque standard. Vérifie que chaque empreinte
+SHA-256 écrite dans une fiche correspond au plan déposé, et celle du catalogue
+des hits. Trois langues : français (racine), anglais (en/), japonais (ja/).
+Le corps des fiches reste en français ; titres, verdicts et interface sont traduits.
 """
 import hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FICHES, PLANS, DOCS = (os.path.join(ROOT, d) for d in ("fiches", "plans", "docs"))
-
-SECTIONS = [
-    ("abc", "abc et courbes de Frey"),
-    ("farey", "Farey, pavages et 12-gone"),
-    ("kit", "Le kit (section à part : ne borde aucun énoncé d'Alpöge)"),
-    ("lecture", "Lectures de l'archive (case c)"),
-]
-CASES = {"a": "graines / statistique", "b": "recensement exhaustif", "c": "lecture"}
-VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
-          "vrai (connu)": "vrai-connu", "vrai (peut-être neuf)": "vrai-neuf"}
-DATA = os.path.join(ROOT, "data")
+FICHES, PLANS, DOCS, DATA = (os.path.join(ROOT, d) for d in ("fiches", "plans", "docs", "data"))
 HITS = "v51_hits_c3e7.txt"
 HITS_SHA = "983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6"
-NAV = [("index.html", "Carte"), ("hits.html", "Plan des hits"), ("fiches.html", "Fiches"),
-       ("https://github.com/subwheat/atlas-nogo", "Dépôt")]
+VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
+          "vrai (connu)": "vrai-connu", "vrai (peut-être neuf)": "vrai-neuf"}
+LANGS = ["fr", "en", "ja"]
+LANG_NAME = {"fr": "FR", "en": "EN", "ja": "日本語"}
+PREFIX = {"fr": "", "en": "en/", "ja": "ja/"}
+
+S = {  # chaînes de l'interface
+ "fr": dict(
+  title="Atlas des no-go", nav=["Carte", "Plan des hits", "Fiches", "Dépôt"], theme="clair / sombre",
+  foot="Atlas des no-go du papier C · Julien Tournier, avec Claude, Grok et Gemini · texte CC BY 4.0, code MIT",
+  sources="sources", verdicts=dict(zip(VCLASS, ["mort", "indéterminé", "vivant", "vrai (connu)", "vrai (peut-être neuf)"])),
+  cases={"a": "graines / statistique", "b": "recensement exhaustif", "c": "lecture"}, case="case",
+  sections=[("abc", "abc et courbes de Frey"), ("farey", "Farey, pavages et 12-gone"),
+            ("kit", "Le kit (section à part : ne borde aucun énoncé d'Alpöge)"), ("lecture", "Lectures de l'archive (case c)")],
+  th=["Test", "Question", "Case", "Verdict", "Énoncé bordé"],
+  fiches_h="Les {n} fiches", fiches_lede="Une fiche par test : question, plan scellé, témoin, verdict, énoncé bordé.",
+  lede="Ce qu'une sonde numérique voit, ou ne voit pas, autour des 41 énoncés Lean d'Alpöge. L'atlas borde les <span class=sorry>sorry</span>, il ne les remplit pas.",
+  carte_h="La carte",
+  carte_p="Au centre, les 41 énoncés de l'archive, groupés par famille (plein : au moins une fiche le borde). Autour, les {n} fiches qui bordent un énoncé, reliées à lui (pointillés : lien indirect). En bas, les fiches hors archive. Survolez un énoncé ou une fiche ; cliquez une fiche pour l'ouvrir. Le cercle vide marque un résultat exhaustif vrai, le point central un résultat peut-être neuf.",
+  hover="Survolez un énoncé ou une fiche.",
+  src="Énoncés : notes de M. Rubinstein, <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a> (numérotation reprise).",
+  origin_h="D'où ça vient", fiche_note="",
+  heads={},
+  hits_title="Plan des hits", hits_h="Plan de qualité des hits abc",
+  hits_lede="Les <span id=nhits>5 529</span> triplets a + b = c, premiers entre eux, a &lt; b, avec rad(abc) &lt; c et c ≤ 3·10<sup>7</sup>. Recensement exact (V51).",
+  seuil="Seuil de qualité", goto="Aller à c =", hits_help="Survolez un point pour lire le triplet, cliquez pour le détail. Chaque triplet a une adresse propre (#a+b=c).",
+  click="Cliquez un point.", top_h="Les douze meilleurs", top_th=["#", "Triplet", "q"], source_h="Source",
+  source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. La qualité q = log c / log rad(abc) est recalculée dans le navigateur.",
+  plan="Plan scellé",
+  js=dict(locale="fr-FR", band_farey="Farey, pavages et 12-gone : hors archive", band_kit="Le kit : ne borde aucun énoncé",
+          enonce="Énoncé", constantes="Constantes", ends="se termine par", bornes1="borne", bornesN="bornes",
+          none="Aucune fiche ne borde encore cet énoncé.", bordered="Énoncé bordé", open="Ouvrir la fiche →",
+          case="case", filter="Filtrer par verdict",
+          xlab="c (échelle logarithmique)", ylab="qualité q = log c / log rad(abc)", ntrip="Triplet n° {i} sur {n} · rang {r} par qualité",
+          qual="qualité q", link="Lien direct :", nq="{k} triplets avec q ≥ {q}", nohit="Aucun hit avec c = {c} (c ≤ {m}).")),
+ "en": dict(
+  title="Atlas of no-go results", nav=["Map", "Hits plane", "Records", "Repository"], theme="light / dark",
+  foot="Atlas of no-go results of paper C · Julien Tournier, with Claude, Grok and Gemini · text CC BY 4.0, code MIT",
+  sources="sources", verdicts=dict(zip(VCLASS, ["dead", "undetermined", "alive", "true (known)", "true (possibly new)"])),
+  cases={"a": "seeds / statistics", "b": "exhaustive census", "c": "reading"}, case="box",
+  sections=[("abc", "abc and Frey curves"), ("farey", "Farey, tilings and the 12-gon"),
+            ("kit", "The kit (separate section: borders no statement of Alpöge's)"), ("lecture", "Readings of the archive (box c)")],
+  th=["Test", "Question", "Box", "Verdict", "Statement bordered"],
+  fiches_h="The {n} records", fiches_lede="One record per test: question, sealed plan, control, verdict, statement bordered.",
+  lede="What a numerical probe sees, or fails to see, around Alpöge's 41 Lean statements. The atlas borders the <span class=sorry>sorry</span>s; it does not fill them in.",
+  carte_h="The map",
+  carte_p="At the centre, the archive's 41 statements, grouped by family (filled: at least one record borders it). Around them, the {n} records that border a statement, linked to it (dashed: indirect link). Below, the records outside the archive. Hover a statement or a record; click a record to open it. A hollow circle marks an exhaustive true result, a centre dot a possibly new one.",
+  hover="Hover a statement or a record.",
+  src="Statements: M. Rubinstein's notes, <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a> (same numbering).",
+  origin_h="Where it comes from", fiche_note="The body of this record is in French for now; title and verdict are translated.",
+  heads={"Question": "Question", "Plan scellé": "Sealed plan", "Témoin": "Control", "Verdict": "Verdict",
+         "Énoncé bordé (archive d'Alpöge)": "Statement bordered (Alpöge's archive)", "Réplication": "Replication"},
+  hits_title="Hits plane", hits_h="Quality plane of the abc hits",
+  hits_lede="The <span id=nhits>5,529</span> triples a + b = c, coprime, a &lt; b, with rad(abc) &lt; c and c ≤ 3·10<sup>7</sup>. Exact census (V51).",
+  seuil="Quality threshold", goto="Go to c =", hits_help="Hover a point to read the triple, click for details. Each triple has its own address (#a+b=c).",
+  click="Click a point.", top_h="The twelve best", top_th=["#", "Triple", "q"], source_h="Source",
+  source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produced by <code>data/v51_hits.py</code>: enumerate the integers of small radical and test the partner. The quality q = log c / log rad(abc) is recomputed in the browser.",
+  plan="Sealed plan",
+  js=dict(locale="en-GB", band_farey="Farey, tilings and the 12-gon: outside the archive", band_kit="The kit: borders no statement",
+          enonce="Statement", constantes="Constants", ends="ends with", bornes1="border", bornesN="borders",
+          none="No record borders this statement yet.", bordered="Statement bordered", open="Open the record →",
+          case="box", filter="Filter by verdict",
+          xlab="c (log scale)", ylab="quality q = log c / log rad(abc)", ntrip="Triple no. {i} of {n} · rank {r} by quality",
+          qual="quality q", link="Direct link:", nq="{k} triples with q ≥ {q}", nohit="No hit with c = {c} (c ≤ {m}).")),
+ "ja": dict(
+  title="ノーゴー・アトラス", nav=["地図", "ヒット平面", "カード", "リポジトリ"], theme="ライト / ダーク",
+  foot="論文 C のノーゴー・アトラス · ジュリアン・トゥルニエ（Claude、Grok、Gemini と共に）· 本文 CC BY 4.0、コード MIT",
+  sources="ソース", verdicts=dict(zip(VCLASS, ["死", "未決", "生存", "真（既知）", "真（新規の可能性）"])),
+  cases={"a": "種・統計", "b": "全数調査", "c": "読解"}, case="区分",
+  sections=[("abc", "abc とフライ曲線"), ("farey", "ファレイ、タイリング、12 角形"),
+            ("kit", "キット（別枠：アルペーゲの命題を縁取らない）"), ("lecture", "アーカイブの読解（区分 c）")],
+  th=["検定", "問い", "区分", "判定", "縁取る命題"],
+  fiches_h="{n} 枚のカード", fiches_lede="一つの検定に一枚：問い、封印された計画、対照、判定、縁取る命題。",
+  lede="アルペーゲの 41 の Lean 命題の周りで、数値的な探針が何を見るか、何を見ないか。アトラスは <span class=sorry>sorry</span> を縁取るが、埋めはしない。",
+  carte_h="地図",
+  carte_p="中央にアーカイブの 41 命題を系統ごとに配置（塗りつぶし：少なくとも一枚のカードが縁取る）。周囲に、命題を縁取る {n} 枚のカードを命題と線で結ぶ（点線：間接的な結びつき）。下段はアーカイブ外のカード。命題やカードにカーソルを重ね、カードをクリックすると開く。白抜きの円は全数調査で真、中心の点は新規の可能性を示す。",
+  hover="命題またはカードにカーソルを重ねてください。",
+  src="命題：M. ルビンシュタインのノート <a href=\"https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/\">Alpöge's 41 Lean files described</a>（番号も同じ）。",
+  origin_h="由来", fiche_note="このカードの本文は現在フランス語のみです。タイトルと判定は翻訳済みです。",
+  heads={"Question": "問い", "Plan scellé": "封印された計画", "Témoin": "対照", "Verdict": "判定",
+         "Énoncé bordé (archive d'Alpöge)": "縁取る命題（アルペーゲのアーカイブ）", "Réplication": "再現"},
+  hits_title="ヒット平面", hits_h="abc ヒットの質の平面",
+  hits_lede="互いに素で a &lt; b、rad(abc) &lt; c かつ c ≤ 3·10<sup>7</sup> を満たす <span id=nhits>5,529</span> 個の三つ組 a + b = c。厳密な全数調査（V51）。",
+  seuil="質のしきい値", goto="c に移動 =", hits_help="点にカーソルを重ねると三つ組を表示、クリックで詳細。各三つ組には固有のアドレス（#a+b=c）がある。",
+  click="点をクリックしてください。", top_h="上位 12", top_th=["#", "三つ組", "q"], source_h="出典",
+  source_p="カタログ {link}（SHA-256 <code>{sha}</code>）、<code>data/v51_hits.py</code> で生成：根基の小さい整数を列挙し、相手を検査する。質 q = log c / log rad(abc) はブラウザで再計算している。",
+  plan="封印された計画",
+  js=dict(locale="ja-JP", band_farey="ファレイ、タイリング、12 角形：アーカイブ外", band_kit="キット：どの命題も縁取らない",
+          enonce="命題", constantes="定数", ends="末尾は", bornes1="枚の縁取り", bornesN="枚の縁取り",
+          none="この命題を縁取るカードはまだない。", bordered="縁取る命題", open="カードを開く →",
+          case="区分", filter="判定で絞り込む",
+          xlab="c（対数目盛）", ylab="質 q = log c / log rad(abc)", ntrip="三つ組 {n} 個中 {i} 番 · 質の順位 {r}",
+          qual="質 q", link="直接リンク：", nq="q ≥ {q} の三つ組 {k} 個", nohit="c = {c} のヒットはない（c ≤ {m}）。")),
+}
+CST = {"fr": {}, "en": {"explicites": "explicit", "calculables": "computable", "en partie": "partly"},
+       "ja": {"explicites": "明示的", "calculables": "計算可能", "en partie": "一部"}}
+NAV_PAGES = ["index.html", "hits.html", "fiches.html", "https://github.com/subwheat/atlas-nogo"]
 THEME_JS = ("<script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();"
             "function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':"
             "matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';"
             "localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script>")
+
 
 def parse(path):
     txt = open(path, encoding="utf-8").read()
@@ -36,15 +123,16 @@ def parse(path):
     return meta, m.group(2)
 
 
-def md(s):
+def md(s, up="../", heads=None):
     out, inlist = [], False
     for line in s.splitlines():
         t = html.escape(line)
         t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
         t = re.sub(r"`(.+?)`", r"<code>\1</code>", t)
-        t = re.sub(r"plans/(PREREG_[\w]+)\.md", r'<a href="../plans/\1.html">plans/\1.md</a>', t)
+        t = re.sub(r"plans/(PREREG_[\w]+)\.md", rf'<a href="{up}plans/\1.html">plans/\1.md</a>', t)
         if line.startswith("## "):
-            out.append(("</ul>" if inlist else "") + f"<h2>{t[3:]}</h2>"); inlist = False
+            h = (heads or {}).get(line[3:].strip(), t[3:])
+            out.append(("</ul>" if inlist else "") + f"<h2>{h}</h2>"); inlist = False
         elif line.startswith("- "):
             out.append(("" if inlist else "<ul>") + f"<li>{t[2:]}</li>"); inlist = True
         elif line.strip():
@@ -54,23 +142,33 @@ def md(s):
     return "\n".join(out)
 
 
-def page(title, body, up="", here="", extra="", wide=False):
-    nav = "".join(
-        f'<a href="{h if h.startswith("http") else up + h}"{" aria-current=page" if h == here else ""}>{l}</a>'
-        for h, l in NAV)
-    return (f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+def page(lang, title, body, rel, here="", extra="", wide=False):
+    """rel : chemin de la page depuis la racine de sa langue (ex. 'fiches/T10.html')."""
+    s = S[lang]
+    depth = rel.count("/") + (1 if lang != "fr" else 0)
+    up = "../" * depth                    # vers la racine du site
+    lup = "../" * rel.count("/")          # vers la racine de la langue
+    nav = "".join(f'<a href="{h if h.startswith("http") else lup + h}"{" aria-current=page" if h == here else ""}>{l}</a>'
+                  for h, l in zip(NAV_PAGES, s["nav"]))
+    langs = " ".join(f'<a href="{up}{PREFIX[l]}{rel}" hreflang="{l}" lang="{l}"'
+                     f'{" aria-current=true" if l == lang else ""}>{LANG_NAME[l]}</a>' for l in LANGS)
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{up}{PREFIX[l]}{rel}">' for l in LANGS)
+    return (f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{html.escape(title)} · sorry-abc</title>"
+            f"<title>{html.escape(title)} · sorry-abc</title>{alt}"
             f'<link rel="stylesheet" href="{up}assets/carnet.css">{THEME_JS}</head><body>'
             f'<div class="page{" wide" if wide else ""}"><header class="top">'
-            f'<a class="logo" href="{up}index.html">sorry<b>-</b>abc</a><nav>{nav}</nav><span class="sp"></span>'
-            f'<button class="theme" onclick="toggleTheme()" aria-label="Basculer clair ou sombre">clair / sombre</button></header>'
-            f'<main>{body}</main><footer class="foot">Atlas des no-go du papier C · Julien Tournier, avec Claude, Grok et Gemini · '
-            f'texte CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div>{extra}</body></html>')
+            f'<a class="logo" href="{lup}index.html">sorry<b>-</b>abc</a><nav>{nav}</nav><span class="sp"></span>'
+            f'<span class="langs">{langs}</span>'
+            f'<button class="theme" onclick="toggleTheme()">{s["theme"]}</button></header>'
+            f'<main>{body}</main><footer class="foot">{s["foot"]} · '
+            f'<a href="https://github.com/subwheat/atlas-nogo">{s["sources"]}</a></footer></div>'
+            f'<script>window.ROOT="{up}";window.LANG="{lang}";window.LP="{lup}";'
+            f'window.T={json.dumps(s["js"], ensure_ascii=False)};</script>{extra}</body></html>')
 
 
-def badge(v):
-    return f'<span class="v {VCLASS.get(v, "")}">{html.escape(v)}</span>'
+def badge(lang, v):
+    return f'<span class="v {VCLASS.get(v, "")}">{html.escape(S[lang]["verdicts"].get(v, v))}</span>'
 
 
 def parse_enonces(txt):
@@ -82,9 +180,20 @@ def parse_enonces(txt):
     return nums, tous, "indirect" in t
 
 
+def tsv(path):
+    for line in open(path, encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            yield line.rstrip("\n").split("\t")
+
+
+def write(lang, rel, content):
+    p = os.path.join(DOCS, PREFIX[lang], rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w", encoding="utf-8").write(content)
+
+
 def main():
-    fiches = []
-    errors = []
+    fiches, errors = [], []
     for f in sorted(os.listdir(FICHES)):
         if f.endswith(".md"):
             meta, body = parse(os.path.join(FICHES, f))
@@ -98,105 +207,108 @@ def main():
     raw_hits = open(os.path.join(DATA, HITS), "rb").read()
     if hashlib.sha256(raw_hits).hexdigest() != HITS_SHA:
         errors.append(f"data/{HITS} : empreinte fausse")
+    titres = {r[0]: {"en": r[1], "ja": r[2]} for r in tsv(os.path.join(DATA, "i18n", "titres.tsv"))}
+    for m, _ in fiches:
+        if m["id"] not in titres:
+            errors.append(f"data/i18n/titres.tsv : titre manquant pour {m['id']}")
     if errors:
         sys.exit("\n".join(errors))
 
+    if os.path.isdir(DOCS):
+        for d in ("en", "ja"):
+            shutil.rmtree(os.path.join(DOCS, d), ignore_errors=True)
     for d in ("fiches", "plans", "data", "assets"):
         os.makedirs(os.path.join(DOCS, d), exist_ok=True)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     for a in os.listdir(os.path.join(ROOT, "assets")):
         shutil.copy(os.path.join(ROOT, "assets", a), os.path.join(DOCS, "assets", a))
 
-    # Données de la carte.
-    enonces = []
-    for line in open(os.path.join(DATA, "enonces_alpoge.tsv"), encoding="utf-8"):
-        if line.startswith("#") or not line.strip():
-            continue
-        n, fichier, famille, resume, cst = line.rstrip("\n").split("\t")
-        enonces.append({"n": int(n), "fichier": fichier, "famille": famille, "resume": resume, "constantes": cst})
+    en_tr = {int(r[0]): r[1:] for r in tsv(os.path.join(DATA, "i18n", "enonces.tsv"))}
+    enonces = {l: [] for l in LANGS}
+    for n, fichier, famille, resume, cst in tsv(os.path.join(DATA, "enonces_alpoge.tsv")):
+        n = int(n); fe, re_, fj, rj = en_tr[n]
+        for l, fam, res in (("fr", famille, resume), ("en", fe, re_), ("ja", fj, rj)):
+            enonces[l].append({"n": n, "fichier": fichier, "famille": fam, "resume": res, "constantes": CST[l].get(cst, cst)})
     order = {"F": 0, "T": 1, "V": 2, "L": 3}
     key = lambda m: (order.get(m["id"][0], 2), int(re.sub(r"\D", "", m["id"]) or 0), m["id"])
     metas = sorted((m for m, _ in fiches), key=key)
-    fj = []
-    for i, m in enumerate(metas):
-        nums, tous, ind = parse_enonces(m["enonce"])
-        fj.append({"id": m["id"], "titre": m["titre"], "verdict": m["verdict"], "vclass": VCLASS.get(m["verdict"], ""),
-                   "section": m["section"], "case": m["case"], "date": m["date"], "enonce_txt": m["enonce"],
-                   "enonces": nums, "tous": tous, "indirect": ind, "ord": i})
-    json.dump({"enonces": enonces, "fiches": fj, "vclass": VCLASS},
-              open(os.path.join(DOCS, "data", "atlas.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    tit = lambda lang, m: m["titre"] if lang == "fr" else titres[m["id"]][lang]
 
-    # Données du plan des hits.
-    hits = [list(map(int, l.split())) for l in raw_hits.decode().splitlines() if l and not l.startswith("#")]
-    json.dump({"cmax": 30_000_000, "source": f"data/{HITS}", "sha256": HITS_SHA, "h": hits},
-              open(os.path.join(DOCS, "data", "hits.json"), "w"), separators=(",", ":"))
-    shutil.copy(os.path.join(DATA, HITS), os.path.join(DOCS, "data", HITS))
+    for lang in LANGS:
+        s = S[lang]
+        fj = []
+        for i, m in enumerate(metas):
+            nums, tous, ind = parse_enonces(m["enonce"])
+            fj.append({"id": m["id"], "titre": tit(lang, m), "verdict": m["verdict"],
+                       "vlabel": s["verdicts"].get(m["verdict"], m["verdict"]), "vclass": VCLASS.get(m["verdict"], ""),
+                       "section": m["section"], "case": m["case"], "date": m["date"], "enonce_txt": m["enonce"],
+                       "enonces": nums, "tous": tous, "indirect": ind, "ord": i})
+        json.dump({"enonces": enonces[lang], "fiches": fj, "vclass": VCLASS, "vlabel": s["verdicts"]},
+                  open(os.path.join(DOCS, "data", f"atlas.{lang}.json"), "w", encoding="utf-8"), ensure_ascii=False)
 
-    for meta, body in fiches:
-        title = f'{meta["id"]} — {meta["titre"]}'
-        head = (f'<p class="meta"><a href="../fiches.html">Fiches</a> · {html.escape(meta["section"])}</p>'
-                f"<h1>{html.escape(title)}</h1><p>{badge(meta['verdict'])} · "
-                f"<span class=meta>case {meta['case']} : {CASES.get(meta['case'], '')} · {meta['date']}</span></p>")
-        open(os.path.join(DOCS, "fiches", meta["id"] + ".html"), "w", encoding="utf-8").write(
-            page(title, head + md(body), up="../"))
+        for meta, body in fiches:
+            title = f'{meta["id"]} — {tit(lang, meta)}'
+            note = f'<p class="note">{s["fiche_note"]}</p>' if s["fiche_note"] else ""
+            head = (f'<p class="meta"><a href="../fiches.html">{s["nav"][2]}</a> · {html.escape(meta["section"])}</p>'
+                    f"<h1>{html.escape(title)}</h1><p>{badge(lang, meta['verdict'])} · "
+                    f"<span class=meta>{s['case']} {meta['case']} : {s['cases'].get(meta['case'], '')} · {meta['date']}</span></p>{note}")
+            up = "../" * (1 + (lang != "fr"))
+            write(lang, f"fiches/{meta['id']}.html",
+                  page(lang, title, head + f'<div lang="fr">{md(body, up, s["heads"])}</div>', f"fiches/{meta['id']}.html"))
+
+        rows = []
+        for sec, label in s["sections"]:
+            ms = [m for m in metas if m["section"] == sec]
+            rows.append(f"<h2>{html.escape(label)} ({len(ms)})</h2><table><tr>" + "".join(f"<th>{h}</th>" for h in s["th"]) + "</tr>")
+            for m in ms:
+                rows.append(f'<tr><td class="id"><a href="fiches/{m["id"]}.html">{m["id"]}</a></td><td>{html.escape(tit(lang, m))}</td>'
+                            f'<td class="id">{m["case"]}</td><td>{badge(lang, m["verdict"])}</td><td class="id">{html.escape(m["enonce"])}</td></tr>')
+            rows.append("</table>")
+        write(lang, "fiches.html", page(lang, s["nav"][2], f'<h1>{s["fiches_h"].format(n=len(metas))}</h1>'
+              f'<p class="lede">{s["fiches_lede"]}</p>' + "".join(rows), "fiches.html", here="fiches.html"))
+
+        intro_file = {"fr": "INTRO.md", "en": "INTRO.en.md", "ja": "INTRO.ja.md"}[lang]
+        intro = re.sub(r"^<h2>.*?</h2>", "", md(open(os.path.join(ROOT, intro_file), encoding="utf-8").read()))
+        n_ab = sum(1 for f in fj if f["enonces"] or f["tous"])
+        home = (f'<h1>{s["title"]}</h1><p class="lede">{s["lede"]}</p>'
+                f'<h2>{s["carte_h"]}</h2><p>{s["carte_p"].format(n=n_ab)}</p>'
+                f'<div class="legend" id="legend"></div>'
+                f'<div class="carte-wrap"><div class="carte" id="carte"></div><aside class="panel" id="panel" aria-live="polite">'
+                f'<p class="meta">{s["hover"]}</p><p>{s["src"]}</p></aside></div>'
+                f'<h2>{s["origin_h"]}</h2>{intro}')
+        up = "../" if lang != "fr" else ""
+        write(lang, "index.html", page(lang, s["title"], home, "index.html", here="index.html", wide=True,
+                                       extra=f'<script src="{up}assets/carte.js"></script>'))
+
+        hp = (f'<h1>{s["hits_h"]}</h1><p class="lede">{s["hits_lede"]}</p>'
+              f'<div class="controls"><label>{s["seuil"]} <input type="range" id="qseuil" min="1" max="1.6" step="0.01" value="1.4" '
+              f'style="width:10rem;vertical-align:middle"></label><span id="qn" class="meta"></span>'
+              f'<label>{s["goto"]} <input id="cherche" inputmode="numeric" placeholder="6436343"></label></div>'
+              f'<div class="carte-wrap"><div><div class="plot"><canvas id="plot" role="img" aria-label="{s["hits_h"]}"></canvas>'
+              f'<div class="tip" id="tip"></div></div><p class="meta">{s["hits_help"]}</p></div>'
+              f'<aside class="panel" id="detail" aria-live="polite"><p class="meta">{s["click"]}</p></aside></div>'
+              f'<h2>{s["top_h"]}</h2><table><tr>' + "".join(f"<th>{h}</th>" for h in s["top_th"]) + '</tr><tbody id="top"></tbody></table>'
+              f'<h2>{s["source_h"]}</h2><p>' + s["source_p"].format(
+                  link=f'<a href="{up}data/{HITS}"><code>{HITS}</code></a>', sha=HITS_SHA) + '</p>')
+        write(lang, "hits.html", page(lang, s["hits_title"], hp, "hits.html", here="hits.html", wide=True,
+                                      extra=f'<script src="{up}assets/hits.js"></script>'))
+
     for p in sorted(os.listdir(PLANS)):
         raw = open(os.path.join(PLANS, p), "rb").read()
         h = hashlib.sha256(raw).hexdigest()
         body = (f'<p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">{html.escape(p)}</h1>'
                 f"<p>SHA-256 : <code>{h}</code></p><pre>{html.escape(raw.decode('utf-8'))}</pre>")
-        open(os.path.join(DOCS, "plans", p[:-3] + ".html"), "w", encoding="utf-8").write(page(p, body, up="../"))
+        write("fr", f"plans/{p[:-3]}.html", page("fr", p, body, f"plans/{p[:-3]}.html").replace(
+            '<span class="langs">', '<span class="langs" hidden>'))
 
-    # Liste des fiches.
-    rows = []
-    for sec, label in SECTIONS:
-        ms = [m for m in metas if m["section"] == sec]
-        rows.append(f"<h2>{html.escape(label)} ({len(ms)})</h2><table><tr><th>Test</th><th>Question</th>"
-                    f"<th>Case</th><th>Verdict</th><th>Énoncé bordé</th></tr>")
-        for m in ms:
-            rows.append(f'<tr><td class="id"><a href="fiches/{m["id"]}.html">{m["id"]}</a></td><td>{html.escape(m["titre"])}</td>'
-                        f'<td class="id">{m["case"]}</td><td>{badge(m["verdict"])}</td><td class="id">{html.escape(m["enonce"])}</td></tr>')
-        rows.append("</table>")
-    intro = md(open(os.path.join(ROOT, "INTRO.md"), encoding="utf-8").read())
-    intro = re.sub(r"^<h2>.*?</h2>", "", intro)
-    open(os.path.join(DOCS, "fiches.html"), "w", encoding="utf-8").write(
-        page("Fiches", f'<h1>Les {len(metas)} fiches</h1><p class="lede">Une fiche par test : question, plan scellé, '
-             f'témoin, verdict, énoncé bordé.</p>' + "".join(rows), here="fiches.html"))
-
-    # Accueil : la carte.
-    n_ab = sum(1 for f in fj if f["enonces"] or f["tous"])
-    home = (f'<h1>Atlas des no-go</h1><p class="lede">Ce qu\'une sonde numérique voit, ou ne voit pas, autour des 41 '
-            f'énoncés Lean d\'Alpöge. L\'atlas borde les <span class="sorry">sorry</span>, il ne les remplit pas.</p>'
-            f'<h2>La carte</h2><p>Au centre, les 41 énoncés de l\'archive, groupés par famille (plein : au moins une fiche le borde). '
-            f'Autour, les {n_ab} fiches qui bordent un énoncé, reliées à lui (pointillés : lien indirect). En bas, les fiches '
-            f'hors archive. Survolez un énoncé ou une fiche ; cliquez une fiche pour l\'ouvrir. Le cercle vide marque un '
-            f'résultat exhaustif vrai, le point central un résultat peut-être neuf.</p>'
-            f'<div class="legend" id="legend" aria-label="Filtrer par verdict"></div>'
-            f'<div class="carte-wrap"><div class="carte" id="carte"></div><aside class="panel" id="panel" aria-live="polite">'
-            f'<p class="meta">Survolez un énoncé ou une fiche.</p><p>Énoncés : notes de M. Rubinstein, '
-            f'<a href="https://math.uwaterloo.ca/~mrubinst/alpoge_41_statements/">Alpöge\'s 41 Lean files described</a> '
-            f'(numérotation reprise).</p></aside></div>'
-            f'<h2>D\'où ça vient</h2>{intro}')
-    open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8").write(
-        page("Atlas des no-go", home, here="index.html", wide=True, extra='<script src="assets/carte.js"></script>'))
-
-    hp = ('<h1>Plan de qualité des hits abc</h1>'
-          '<p class="lede">Les <span id="nhits">5 529</span> triplets a + b = c, premiers entre eux, a &lt; b, '
-          'avec rad(abc) &lt; c et c ≤ 3·10<sup>7</sup>. Recensement exact (V51).</p>'
-          '<div class="controls"><label>Seuil de qualité <input type="range" id="qseuil" min="1" max="1.6" step="0.01" value="1.4" '
-          'style="width:10rem;vertical-align:middle"></label><span id="qn" class="meta"></span>'
-          '<label>Aller à c = <input id="cherche" inputmode="numeric" placeholder="ex. 6436343"></label></div>'
-          '<div class="carte-wrap"><div><div class="plot"><canvas id="plot" role="img" '
-          'aria-label="Nuage de points : qualité de chaque triplet en fonction de c"></canvas><div class="tip" id="tip"></div></div>'
-          '<p class="meta">Survolez un point pour lire le triplet, cliquez pour le détail. Chaque triplet a une adresse '
-          'propre (#a+b=c).</p></div>'
-          '<aside class="panel" id="detail" aria-live="polite"><p class="meta">Cliquez un point.</p></aside></div>'
-          '<h2>Les douze meilleurs</h2><table><tr><th>#</th><th>Triplet</th><th>q</th></tr><tbody id="top"></tbody></table>'
-          f'<h2>Source</h2><p>Catalogue <a href="data/{HITS}"><code>{HITS}</code></a> (SHA-256 <code>{HITS_SHA}</code>), '
-          'produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. '
-          'La qualité q = log c / log rad(abc) est recalculée dans le navigateur.</p>')
-    open(os.path.join(DOCS, "hits.html"), "w", encoding="utf-8").write(
-        page("Plan des hits", hp, here="hits.html", wide=True, extra='<script src="assets/hits.js"></script>'))
-    print(f"{len(fiches)} fiches, {len(os.listdir(PLANS))} plans, {len(hits)} hits, empreintes vérifiées")
+    hits = [list(map(int, l.split())) for l in raw_hits.decode().splitlines() if l and not l.startswith("#")]
+    json.dump({"cmax": 30_000_000, "source": f"data/{HITS}", "sha256": HITS_SHA, "h": hits},
+              open(os.path.join(DOCS, "data", "hits.json"), "w"), separators=(",", ":"))
+    shutil.copy(os.path.join(DATA, HITS), os.path.join(DOCS, "data", HITS))
+    old = os.path.join(DOCS, "data", "atlas.json")
+    if os.path.exists(old):
+        os.remove(old)
+    print(f"{len(fiches)} fiches × {len(LANGS)} langues, {len(os.listdir(PLANS))} plans, {len(hits)} hits, empreintes vérifiées")
 
 
 if __name__ == "__main__":
