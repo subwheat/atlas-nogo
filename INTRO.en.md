@@ -26,4 +26,4 @@ Statement numbers follow M. Rubinstein's notes. The ones most often bordered: 4 
 ## Contributing
 By pull request, with a plan sealed before the computation and a replication. See CONTRIBUTING.md in the repository.
 
-The body of each record is in French for now; titles and verdicts are translated.
+Records are written in French and translated; the French text is the reference.
