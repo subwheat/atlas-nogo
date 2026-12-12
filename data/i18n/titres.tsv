@@ -72,3 +72,4 @@ FA17	Is the mean excess of a Lucas line finite? (proved statement)	ルーカス�
 FA18	Roulleau, odd x branch: what makes the hits? (Grok, checked)	ルロー族の奇数 x 枝：ヒットを作るのは何か（Grok、検証済み）
 FA19	Can a troublesome prime create a hit at its rank? (Grok, checked)	厄介な素数はその階数でヒットを作れるか（Grok、検証済み）
 FA20	On real abc hits, is the tail of large squares negligible? (Grok, checked)	実際の abc ヒットで大きな平方の裾は無視できるか（Grok、検証済み）
+FA22	A hypothesis-free route to W < ∞ (Wronskian, p-derivation)? (ChatGPT, checked)	仮定なしで W < ∞ に至る道（ロンスキアン、p 微分）はあるか（ChatGPT、検証済み）

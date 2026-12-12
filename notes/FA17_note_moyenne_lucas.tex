@@ -168,8 +168,27 @@ fiche FA15). It is not known on any line. We do not know whether the $abc$ conje
 $W<\infty$: $abc$ bounds $E_n$ by $\varepsilon\log c_n+O_\varepsilon(1)$, which does not control a mean.
 \end{remark}
 
+\begin{remark}[$W$ and non-Wieferich primes]\label{rem:nonwief}
+Let $\mathcal W$ be the set of Lucas--Wieferich primes of the line. Since $r_p-1\ge1$ on $\mathcal W$ and
+$\tau'_p\le\tau_p\le p+1$, we get $W\ge\sum_{p\in\mathcal W}\log p/(p+1)$. Hence $W<\infty$ implies
+$\sum_{p\in\mathcal W}\log p/p<\infty$: the Lucas--Wieferich primes then have relative density $0$ among the
+primes, and the line has infinitely many primes $p\nmid2QD$ with $r_p=1$. This consequence is not known
+unconditionally on any line; under $abc$ it is known (for $a^{p-1}-1$ see \cite{Si}; for Lucas sequences of
+either sign of $D$, \cite[Cor.~1.2]{R}). So $W<\infty$ is at least as hard as the infinitude of the
+non-Wieferich primes of the line. Under $abc$ one also has $\log\operatorname{sf}(U_n^*)=o(n)$
+\cite[Lemma~4.1]{R}, where $U_n^*=\prod_{p\nmid2QD,\,\tau_p=n}p^{v_p(U_n)}$ is the primitive part and
+$\operatorname{sf}(m)=\prod_{v_p(m)\ge2}p^{v_p(m)}$ the squarefull part; this does not control $W$.
+In the other direction, let $B(y)=\sum_{p\nmid2QD,\,\tau_p\le y}(r_p-1)\log p$. Then
+$\int_1^\infty B(t)\,t^{-2}\,dt\le W\le2\int_1^\infty B(t)\,t^{-2}\,dt$, so $W<\infty$ as soon as
+$B(y)\ll y/(\log y)^{1+\delta}$ for some $\delta>0$. Finally $\frac12T\le W\le2T$ with
+$T=\sum_n\log\operatorname{sf}(U_n^*)/n$, and the homogeneous cyclotomic values $|\Phi_n(\alpha,\bar\alpha)|$
+may replace $U_n^*$ in $T$ up to a finite constant coming from the primes of $2D$, by the valuations of
+$\Phi_n(\alpha,\bar\alpha)$ \cite[Theorems~14--15]{AMMR}.
+\end{remark}
+
 \section*{Acknowledgement}
 The proof was read blind by Grok (xAI), whose six corrections are included.
+The statements of Remark~\ref{rem:nonwief} were worked out with ChatGPT (OpenAI) and checked line by line.
 
 \section{Numerical check (25 imaginary lines, $Q\le13$ prime, $P^2<4Q$)}
 On every line Proposition~\ref{prop:dec} holds exactly for $2\le n\le40$ (direct factorization with PARI).
@@ -181,10 +200,13 @@ $5$, $17$, $349$, $563$ and $13\,799$).
 Code: \texttt{papier\_C/familles\_abc/FA17/}.
 
 \begin{thebibliography}{9}
+\bibitem{AMMR} G. Alecci, P. Miska, N. Murru, G. Romeo, On alternative definition of Lucas atoms and their $p$-adic valuations, Monatsh. Math. 207 (2025), 175--196 (theorem numbers of arXiv:2308.10216).
 \bibitem{BW} A. Baker, G. W\"ustholz, Logarithmic forms and group varieties, J. reine angew. Math. 442 (1993), 19--62.
 \bibitem{KN} L. Kuipers, H. Niederreiter, Uniform Distribution of Sequences, Wiley, 1974.
 \bibitem{L} R. Laniewski, Radical defects, Wieferich primes, and the abc conjecture, arXiv:2609.00039.
 \bibitem{MS} N. Murru, C. Sanna, On the $k$-regularity of the $k$-adic valuation of Lucas sequences, arXiv:1603.09310.
+\bibitem{R} S. Riasat, On primitive divisor multiplicities of Lucas sequences, arXiv:2611.20650.
 \bibitem{S} C. Sanna, The $p$-adic valuation of Lucas sequences, Fibonacci Quart. 54 (2016), no.~2.
+\bibitem{Si} J. H. Silverman, Wieferich's criterion and the $abc$-conjecture, J. Number Theory 30 (1988), 226--237.
 \end{thebibliography}
 \end{document}
