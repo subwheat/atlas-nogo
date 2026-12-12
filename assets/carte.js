@@ -11,9 +11,10 @@
 
   const W = 1000, CX = 500, CY = 470, R1 = 225, R2 = 372;
   const free = D.fiches.filter(f => !f.enonces.length && !f.tous);
-  const bands = [["farey", T.band_farey], ["kit", T.band_kit]];
+  const bands = [["farey", T.band_farey], ["kit", T.band_kit], ["autre", T.band_other]];
+  const secOf = f => (f.section === "farey" || f.section === "kit") ? f.section : "autre";
   const perRow = 12, rowH = 46;
-  const nRows = bands.reduce((s, [k]) => s + Math.ceil(free.filter(f => f.section === k).length / perRow), 0);
+  const nRows = bands.reduce((s, [k]) => s + Math.ceil(free.filter(f => secOf(f) === k).length / perRow), 0);
   const H = 900 + bands.length * 34 + nRows * rowH;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-labelledby": "carte-t carte-d" }, root);
   el("title", { id: "carte-t" }, svg).textContent = document.title;
@@ -104,10 +105,10 @@
   // Lecture de toute l'archive : au centre.
   D.fiches.filter(f => f.tous).forEach((f, i) => drawNg(f, CX + i * 40, CY + 50));
 
-  // 3. Fiches hors archive : deux bandes sous la carte.
+  // 3. Fiches hors archive : bandes sous la carte (Farey, kit, autres).
   let y0 = 860;
   for (const [sec, label] of bands) {
-    const fs = free.filter(f => f.section === sec);
+    const fs = free.filter(f => secOf(f) === sec);
     if (!fs.length) continue;
     el("line", { x1: 60, x2: W - 60, y1: y0, y2: y0, stroke: "var(--rule)" }, gN);
     el("text", { x: 60, y: y0 + 22, class: "fam", style: "font-size:14px" }, gN).textContent = label;
