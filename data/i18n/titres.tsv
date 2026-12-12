@@ -65,3 +65,6 @@ FA10	Is the mean excess of the dyadic line exactly ln 2?	二進直線の平均�
 FA11	The Farey bridge of the dyadic line (continued fraction of 2θ/π)	二進直線のファレイ橋（2θ/π の連分数）
 FA12	Does the dyadic-line codec carry over to x² + 2y² = 3^n?	二進直線のコーデックは x² + 2y² = 3^n に移せるか
 FA13	Does the codec carry over to 25 Lucas lines? (Grok's extension, checked)	符号化は25本のルーカス直線に移せるか（Grok の拡張、検証済み）
+FA14	What is left of the codec on real quadratic lines?	実二次直線ではコーデックに何が残るか
+FA15	Do troublesome primes have abnormally small ranks?	厄介な素数の階数は異常に小さいか
+FA16	A codec for the Roulleau family x³ + y² = z²? (Grok, checked)	ルロー族 x³ + y² = z² のコーデック（Grok、検証済み）
