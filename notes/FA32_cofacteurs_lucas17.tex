@@ -1,0 +1,353 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Nm}{N}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title[Rank 17: what local congruences do not see]{Rank 17 on Lucas lines: two compulsory repeated primes, small sieve gains, and the limit of local tests}
+\author{Julien Tournier \& AI}
+\date{12 December 2026}
+
+\begin{document}
+\begin{abstract}
+At rank $n=17$ a Lucas line has two cyclotomic factors of degree $8$, $F_{17}$ and $F_{34}$, and the
+uniform threshold of FA31 still allows two squares of size $X^6$. We show: (i) for almost every line a hit of
+quality $q_{17}>13/10$ needs a large repeated prime in \emph{each} factor, and if all repetitions are double
+one square is $\ge X^{141/26-o(1)}$ and each is $\ge X^{113/26-o(1)}$; (ii) the sieve of FA31 gains a power of
+$\log X$ in degree $8$, and a factor $X^{\log k/(4\log\log X)}$ for growing degrees; (iii) there are
+$\gg X^4/(\log X)^C$ pairs of squarefree cofactors of size $X^2$ that pass every local equation of the
+two-factor problem at every place, with a common local parameter, whereas lines produce only $O(X^{3/2})$ pairs,
+and a common rational parameter of height $\le X^{8/3-\varepsilon}$ keeps a proportion $o(1)$ of them. A
+frequency test at very small primes removes this family for almost every line. No hit is excluded at rank $17$.
+\end{abstract}
+\maketitle
+
+\section{Setting}
+Notation is that of FA31 \cite{FA31}: $B_X=\{(P,Q):1<Q\le X,\ P^2<4Q,\ \gcd(P,Q)=1\}$ with the uniform
+law, $\vartheta_s=2+\zeta_s+\zeta_s^{-1}$, $d_s=\varphi(s)/2$, $F_s=\Nm(P^2-\vartheta_sQ)$, $Z=X^{3/2}\sqrt{\log
+X}$, $B_s=\sum_{p>Z}(v_p(F_s)-1)^+\log p$, $L_k(F)=\prod_pp^{k\lfloor v_p(F)/k\rfloor}$. At $n=17$,
+$U_{34}=PF_{17}F_{34}$ and $d_{17}=d_{34}=8$. By the translation proposition of FA31, outside $o(1)$ of the lines a
+hit $q_{17}>13/10$ forces
+\begin{equation}\label{eq:need}
+\frac{B_{17}+B_{34}}{\log X}\ge\frac32+17\cdot\frac3{13}-o(1)=\frac{141}{26}-o(1),
+\end{equation}
+and by the uniform threshold, $L_k(F_s)<X^{13/2}$ for all $k\ge2$, outside $o(1)$.
+
+\section{Two compulsory factors}
+\begin{proposition}\label{prop:two}
+Outside $o(1)$ of the lines, a hit $q_{17}>13/10$ needs a repeated prime $>Z$ in $F_{17}$ and one in $F_{34}$;
+they are distinct. If all repetitions beyond $Z$ are double, one of the two square parts beyond $Z$ is $\ge
+X^{141/26-o(1)}$ and each is $\ge X^{113/26-o(1)}$.
+\end{proposition}
+\begin{proof}
+Since $Z^6>X^9>(4X)^8\ge|F_s|$, the valuations $\ge2$ at primes $>Z$ sum to at most $5$; a valuation $5$ would
+give $L_5\ge Z^5>X^{15/2}$, excluded. The remaining profiles and the bounds of $B_s/\log X$ up to $o(1)$ are:
+$\emptyset$: $0$; $(2)$ and $(2,2)$: $13/4$ (apply $L_2<X^{13/2}$, for $(2,2)$ to the composite square);
+$(3)$: $13/3$; $(4)$: $39/8$ (one valuation $r$: $B_s=(1-1/r)\log p^r$ and $p^r\le L_r$); $(3,2)$: with
+$x=\log_Xp$, $y=\log_Xp'$, the linear programme $\max(2x+y)$ under $3x+2y\le8$, $2x+2y\le13/2$, $3x\le13/2$,
+$x,y\ge3/2$ has maximum $29/6$ at $(5/3,3/2)$. The largest value $39/8$ is below $141/26$ (the gap is $57/104$),
+so each factor must carry a repetition. A prime $p>Z$ cannot divide both factors (the orders $17$ and $34$
+differ mod $p$). With only double repetitions the square part beyond $Z$ equals $e^{2B_s}$; by \eqref{eq:need}
+one of them is $\ge X^{141/26-o(1)}$, and each is $\ge X^{2(141/26-13/4)-o(1)}=X^{113/26-o(1)}$.
+\end{proof}
+The bounds on $B_s$ assume no independence between the factors. The profile of one square of a prime of size
+$X^{3+o(1)}$ in each factor is still compatible with \eqref{eq:need}; it would give $q_{17}=34/25+o(1)$.
+
+\section{Small gains of the sieve}
+Put $H=\log X$, $\Lambda=\log H$, $z=\exp(H/\Lambda^3)$.
+
+\begin{theorem}[degree eight]\label{thm:eight}
+For $s\in\{17,34\}$ and each fixed $\varepsilon>0$, outside $o(1)$ of the lines,
+\[L_k(F_s)<X^{13/2}H^{-c_k+\varepsilon},\qquad c_2=7\log2,\quad c_3=3\log3,\quad c_4=10\log2 .\]
+For $k\ge5$ the statement is trivial: $A>1$ would force $L_k\ge Z^5>X^{15/2}$.
+\end{theorem}
+\begin{proof}
+We use the objects of FA31: $A=\prod_{p>Z}p^{\lfloor v_p(F_s)/k\rfloor}$, a dyadic range $R<A\le2R$,
+$M=X^d/R^k$, and, in $\Z[\vartheta_s]$,
+\[\mu\eta^k=u^k(P^2-\vartheta_sQ),\quad\Nm\eta=uA,\quad0<|u|\le C_d^d,\quad\|\mu\|_\infty\le B_{d,k}M^{1/d}.\]
+A violation gives $M\le2^kX^{3/2}H^{c_k-\varepsilon}e^{t^3}$. The case $M<X$ is negligible by FA31; for $X\le M\le
+X^{1.9}$ the determinant argument of FA31 still applies ($g\ge X^{0.85}$, $\omega(g)\le2t^3$), with a
+multiplicity $k^{12t^3}=O(1)$ per $(u,\mu)$ since $s$ is fixed.
+
+\emph{Present primes.} Take the primes $\ell\in(w,z]$ with $\ell\equiv\pm1\bmod17$, $w$ a constant above
+$C_8^8$ and $34$: they split completely in $K=\Q(\vartheta_{17})$. Their number dividing $F_s$ with $P,Q$ units
+is $\Lambda+O(\Lambda^{2/3})$ outside $o(1)$ (mean $\sum d(\ell-1)/\ell^2=\log\log z+O(1)=\Lambda-3\log\Lambda+O(1)$ by
+Bennett--Martin--O'Bryant--Rechnitzer at fixed modulus and partial summation; variance $O(\Lambda)$;
+Chebyshev), and $\Lambda/2+O(\Lambda^{2/3})$ in each invertible class mod $3$ or $4$.
+
+\emph{Local restriction.} At such $\ell$, $\eta$ and $u$ are units, so $\ell\mid F_s$ if and only if $\mu$ has a
+zero coordinate mod $\ell$; there is exactly one (the $\vartheta_i$ are distinct mod $\ell$), say at $j$, and
+$P^2/Q\equiv\vartheta_j$. For $i\ne j$, $\mu_i/(1-\vartheta_i/\vartheta_j)=P^2(u/\eta_i)^k$. So the $d-1$
+quotients lie in one class modulo $k$-th powers, and that class contains a square. With $g_\ell=(k,\ell-1)$ the
+allowed fraction among vectors with this single zero is
+\[\delta_\ell=g_\ell^{-(d-2)}/(2,g_\ell).\]
+For $k=2$: $\delta=2^{-7}$ on $\Lambda$ primes; $k=3$: $3^{-6}$ on the $\Lambda/2$ primes $\equiv1\bmod3$; $k=4$:
+$2^{-13}$ and $2^{-7}$ on two halves. Hence $\prod_{\ell\in S}\delta_\ell=H^{-c_k+o(1)}$ for every typical profile
+$S$.
+
+\emph{From profiles to the box.} The profile $S$ of a line (the present primes dividing $F_s$) is read on
+$\mu$. Sum only over typical $S$ (the others are $o(1)$ of the lines). For a fixed $S$, impose the allowed zero
+at each $\ell\in S$ and no zero at the other listed primes; in the independent uniform model the probability is
+that of the profile times $\prod_{\ell\in S}\delta_\ell$, and $\sum_SP(S)\le1$. To transfer to the box, truncate
+the inclusion--exclusion over zeros outside $S$ at the even order $r=2\lfloor\Lambda^2\rfloor$ (Bonferroni);
+the model remainder is bounded by the term of order $r+1$, at most $(C\Lambda)^{r+1}/(r+1)!=\exp(-2\Lambda^2\log
+\Lambda(1+o(1)))$ times the density of the constraints on $S$, whose sum over $S$ is $\exp(O(\Lambda))$. Each term
+has modulus $J\le z^{r+2\Lambda}$, with relative error $O(J/M^{1/d})$ by tiling; there are at most $z^{r+2\Lambda}$
+terms, so the normalised error is $\le M^{-1/8}z^{2(r+O(\Lambda))}\le X^{-1/8+o(1)}$. The $M$ sum geometrically,
+and dividing by $|B_X|$ leaves $H^{-\varepsilon+o(1)}$.
+\end{proof}
+
+\begin{theorem}[growing degrees]\label{thm:grow}
+Let $T=\lfloor H^{1/6}\rfloor$. With probability $1-o(1)$, simultaneously for $3\le s\le T$, $d=d_s$, $2\le
+k\le d$ with $d\log k\ge8\Lambda$, and $b=\log k/\Lambda$,
+\[L_k(F_s)<X^{d-3/2-b/4}.\]
+The gain $X^{b/4}$ tends to $1$ for fixed $k$; it is at least $X^{\alpha/4}$ if $k\ge H^\alpha$.
+\end{theorem}
+\begin{proof}
+A violation gives $M\le2^ke^{t^3}X^{3/2+b/4}\le X^{1.9}$ (as $0<b\le1/6$), and we may take $M\ge X$. Put $q=sk$
+and $W=(H^{1/6}k)^8$, so $q^8\le W\le H^{8/3}$. Since $d\log d\ge d\log k\ge8\Lambda$, $d\to\infty$ and
+$q>4d\to\infty$ uniformly. Maynard \cite[Thm.~2]{May}: there is an effective $q_2$ such that for $q\ge q_2$ and
+$x\ge q^8$, $\pi(x;q,a)\gg\frac{\log q}{q^{1/2}}\frac{x}{\varphi(q)\log x}$. As $q^{3/2}\le W^{3/16}$,
+$\pi(W;q,1)\gg W^{13/16}/\log W\gg H^{13/12}/\log H$. Remove the $O(d^2)$ prime divisors of $u$ and keep
+$r=\lfloor\log M/(d\log W)\rfloor\le2H$ primes $\ell\equiv1\bmod sk$, $\ell<Z$; their product $J$ is $\le M^{1/d}$.
+At each, the allowed fraction of $\mu$ is $\le(\ell+1)k^{1-d}$ (FA31), and $\le\exp(-\frac d2\log k)$ as soon as
+$\log(W+1)+\log k\le\frac d2\log k$; since $\log W=\frac43\Lambda+8\log k$ and $\frac43\Lambda\le\frac16d\log k$,
+it suffices that $d\ge32$, which holds once $\Lambda\ge14$. The product is $\le e^{\frac d2\log k}M^{-\log
+k/(2\log W)}\le e^{\frac d2\log k}M^{-3b/16}$, because $\log k/(2\log W)=b/(8/3+16b)\ge3b/16$ for $b\le1/6$. By
+the Chinese remainder theorem the box contains at most $(3B_{d,k})^dM$ times this fraction. All costs (the box
+constants, $u$, the multiplicity, the $O(T^3H)$ ranges and indices, the rounding of $r$) are
+$\exp(O(T^4\log(2T)+\Lambda))=\exp(o(H/\Lambda))$, while
+\[(3/2+b/4)(1-3b/16)=3/2-b/32-3b^2/64,\qquad b\ge\log2/\Lambda,\]
+so the total is $o(X^{3/2})$.
+\end{proof}
+
+\section{Many cofactors pass every local test}
+Let $\theta_1=\vartheta_{17}$, $\theta_2=\vartheta_{34}$, $K=\Q(\theta_1)=\Q(\theta_2)$ (the maximal real subfield of
+$\Q(\zeta_{17})=\Q(\zeta_{34})$), $G=\mathrm{Gal}(K/\Q)$, $\Nm$ the norm. The sixteen numbers $\sigma\theta_i$
+are distinct and lie in $(0,4)$: they are $2+2\cos(2\pi a/17)$ and $2-2\cos(2\pi a/17)$.
+
+\begin{theorem}\label{thm:local}
+For $X$ large there are $\ge cX^4/H^C$ distinct ordered pairs $(h_1,h_2)$ of positive, squarefree, coprime
+integers with $h_i\asymp X^2$, with fixed $c,C>0$, such that:
+\begin{enumerate}
+\item $h_i=\Nm\lambda_i$ with $\lambda_i\in\cO_K$ totally positive, $\sigma\lambda_i\asymp X^{1/4}$ for all
+$\sigma$; each $h_i$ has $\Lambda+O(\log\Lambda)$ prime factors $\le z$.
+\item There are distinct primes $t_1,t_2\asymp X^3$, prime to $h_1h_2$, such that for every rational prime
+$\ell$ there are $r_\ell\in\Z_\ell$ and $y_{i,\ell}\in\cO_K\otimes\Z_\ell$ with, for $i=1,2$,
+\begin{equation}\label{eq:loc}
+\lambda_iy_{i,\ell}^2=1-\theta_ir_\ell,\qquad v_\ell(\Nm y_{i,\ell})=\mathbf 1_{\ell=t_i}.
+\end{equation}
+The parameter is common to the two equations at a given place (it may vary with the place). At the real
+place one may take a fixed $r_\infty>1/4$ and all components of $y_{i,\infty}$ of size $\asymp X^{-1/8}$.
+\item Even forgetting the conditions on $\Nm y_i$, at most $O(B^{3/2})$ of these pairs admit $r\in\Q$ of
+height $\le B$ and $y_1,y_2\in K$ satisfying both equations. For $B=X^{8/3-\varepsilon}$ their proportion tends
+to $0$.
+\end{enumerate}
+\end{theorem}
+For a line, $r=Q/P^2$ has height $\le4X$, and multiplying by $P^2$ gives $\lambda_i(Py_i)^2=P^2-\theta_iQ$: at
+the real place, for $P\asymp\sqrt X$, the norms of $Py_{i,\infty}$ have size $X^3$. Condition \eqref{eq:loc}
+does not prescribe the unit part of the norms at each place, and nothing is asserted about global points.
+
+\subsection*{Proof: prime generators and reciprocity}
+Fix $\ell_0$ large: above $17$, above every prime dividing the norms of the $\sigma\theta_i$ and of their nonzero
+differences, the discriminants of the power bases and the ramified primes, and with
+$\ell/2^{16}-15\sqrt\ell-16>0$ for $\ell>\ell_0$ (this needs $\ell_0\ge9.67\cdot10^{11}$; used below). Put
+$f=\prod_i[\cO_K:\Z[\theta_i]]$ and $m_0=8f^2\prod_{\ell\le\ell_0}\ell$. Let $E$ be the Galois closure of the
+compositum of the ray class field of $K$ for $m_0\cO_K$ and all real places, and of the fields
+$K(\sqrt{1-\sigma\theta_j/\theta_i})$, $i,j\in\{1,2\}$, $\sigma\in G$. By the Chebotarev density theorem (natural
+density, \cite[Lect.~28]{Su28}) there are $\gg Y/\log Y$ primes $p\in[Y,2Y)$ totally split in $E$. For each,
+fix a place above $p$; its prime ideal has trivial ray class, hence a totally positive generator $\pi(p)\equiv1
+\bmod m_0$, which can be chosen with
+\begin{equation}\label{eq:bal}
+\Nm\pi(p)=p,\qquad\sigma\pi(p)\asymp p^{1/8}\quad(\sigma\in G),
+\end{equation}
+since the totally positive units $\equiv1\bmod m_0$ (and their squares) have finite index in the units, whose
+logarithms form a full lattice in the trace-zero hyperplane (\cite[Lect.~14, Prop.~14.7]{Su14}).
+
+A \emph{vertex} is a choice of such a prime and its generator. Let $\leg a\pi$ be the quadratic symbol in
+$\cO_K/(\pi)$, zero on multiples of $\pi$. For vertices $a\ne b$ put
+\[s_a(\sigma)=\leg{\sigma\pi_a}{\pi_a}\ (\sigma\ne1),\qquad e_{ab}(\sigma)=\leg{\sigma\pi_b}{\pi_a}\ (\sigma\in G).\]
+Quadratic reciprocity \cite[Lemma~2.1 and proof of Lemma~2.3]{FIMR}: $\leg\alpha\beta=\mu_2\mu_\infty\leg\beta\alpha$,
+with $\mu_\infty=1$ when one is totally positive and $\mu_2=1$ for $\alpha,\beta\equiv1\bmod8$ (every
+$\eta\equiv1\bmod8$ is a square at the places above $2$). With $(\sigma\alpha/\sigma\beta)=(\alpha/\beta)$ this gives
+$s_a(\sigma)=s_a(\sigma^{-1})$ and $e_{ab}(\sigma)=e_{ba}(\sigma^{-1})$.
+
+\begin{lemma}[bilinear]\label{lem:bil}
+Let $x\ge y\ge2$ and consider generators \eqref{eq:bal} of norms in $[y,2y)$ and $[x,2x)$. For $\emptyset\ne
+S\subset G$ put $\chi_\pi(\rho)=\prod_{\sigma\in S}\leg{\sigma\rho}\pi$. For real weights of modulus $\le1$,
+\[\sum_{\pi,\rho}a_\pi b_\rho\chi_\pi(\rho)\ll x\,y^{1-1/48}.\]
+\end{lemma}
+\begin{proof}
+Let $D$ be the sum. Hölder over the $\le y$ values of $\pi$ with the even exponent $24$ and multiplicativity give
+$|D|^{24}\ll y^{23}\sum_\tau w_\tau\sum_\pi\chi_\pi(\tau)$, where $\tau$ runs over products of $24$ generators
+$\rho$. The norms determine the multiset (one generator per prime), so $|w_\tau|\le24!$ and $\sum|w_\tau|^2\ll
+x^{24}$. By \eqref{eq:bal} the conjugates of $\tau$ are $O(x^3)$, so in a fixed integral basis the $\tau$ lie in a
+cube of side $\asymp x^3$. By Cauchy--Schwarz it suffices that $\sum_{\tau}|\sum_\pi\chi_\pi(\tau)|^2\ll x^{24}y$ over
+that cube. The diagonal gives $yx^{24}$. For distinct generators of norms $p,p'$, $\chi_\pi\chi_{\pi'}$ is periodic
+modulo $pp'$ with complete sum zero (in $\cO_K/p\cong\F_p^8$ the $\sigma\in S$ read distinct coordinates; the
+Chinese remainder theorem separates $p$ and $p'$). Tiling by cubes of side $pp'$, the boundary costs $x^{21}pp'\ll
+x^{21}y^2$ per pair, hence $x^{21}y^4\le x^{24}y$ over the $y^2$ pairs. So $|D|^{24}\ll y^{23}x^{12}(x^{24}y)^{1/2}$.
+\end{proof}
+
+\subsection*{Proof: building the two families}
+\emph{Small vertices.} For each integer $\lceil5\log\Lambda\rceil\le j\le\lfloor\Lambda-4\log\Lambda\rfloor-2$
+reserve two disjoint bands, $\log\log p\in[j,j+\frac13]$ (family $1$) and $[j+\frac12,j+\frac56]$ (family $2$);
+the primes lie between $\exp(\Lambda^5)$ and $\exp(H/\Lambda^4)<z$. On the dyadic ranges $[Y,2Y)$ inside a band,
+$\sum1/\log Y\asymp1$, so the counts of the previous step weighted by $1/Y$ have mass $\gg1$. Keep, in each band,
+the vector of own signs $(s_a(\sigma))_\sigma$ of largest weighted mass (there are at most $2^4$ such vectors,
+as $s_a(\sigma)=s_a(\sigma^{-1})$ and $G$ is cyclic of order $8$). Cut each range into $m=\lceil\Lambda\rceil$
+intervals of equal length and keep those $I$ with $N_I\ge c_0Y/(m\log Y)$ choices of the selected vector; for
+$c_0$ small, $\sum_{I\text{ in the band}}N_I/a_I\gg1$, $a_I$ the left end. Drop at most $16$ bands per family so
+that each sign vector occurs an even number of times: $m_i=\Lambda+O(\log\Lambda)$ bands remain per family. Fix for
+now one interval per band.
+
+\emph{Large and auxiliary vertices.} Put $R_i=X/(\prod_{I\text{ fixed in }i}a_I)^{1/2}=X^{1-o(1)}$. Take the range
+$[R_i,2R_i)$ for one family and $[4R_i,8R_i)$ for the other, so that the large primes of the two families are
+distinct; in each range keep the majority sign vector and split it into two disjoint parts of comparable size,
+each giving a vertex with $\gg R_i/H$ choices. Add two auxiliary vertices $t_1,t_2$ in $[X^3,2X^3)$ and
+$[4X^3,8X^3)$, without sign restriction. Let $\lambda_i=\prod_{a\text{ ordinary in }i}\pi_a$; as $(1+1/m)^{m_i}=O(1)$,
+$h_i=\Nm\lambda_i\asymp X^2$, squarefree and coprime. At the end each $\lambda_i$ is rebalanced by a square unit as
+in \eqref{eq:bal}.
+
+\subsection*{Proof: imposing all the symbols}
+For each vertex $a$ impose
+\begin{equation}\label{eq:sym}
+\leg{\sigma\lambda_j}{\pi_a}=+1\qquad(j=1,2,\ \sigma\in G),
+\end{equation}
+omitting only $(j,\sigma)=(i,1)$ when $a$ is ordinary in family $i$ (that symbol is $0$); for auxiliaries all
+sixteen. There are $v=m_1+m_2+6=O(\Lambda)$ vertices. Orient each pair; in a formal model give the eight signs
+$e_{ab}(\sigma)$ of each oriented pair independent uniform values, the reverse direction being fixed by
+reciprocity, and the own signs of ordinary vertices fixed. Each member of \eqref{eq:sym} is a product of signs.
+\emph{Compatibility}: pair the ordinary vertices of a family with the same sign vector and set
+$e_{ab}(\sigma)=s_a(\sigma)$ ($\sigma\ne1$), $+1$ ($\sigma=1$) on each such pair, $+1$ elsewhere; then
+$e_{ba}(\sigma)=s_a(\sigma^{-1})=s_b(\sigma)$, every condition at an ordinary vertex reads $s_a(\sigma)^2=1$, and
+the others read $+1$. The system is linear over $\F_2$ with $\le16v$ equations: its formal density is
+$2^{-\mathrm{rank}}\ge2^{-16v}$. The only relation among the eight signs of a pair is $\prod_\sigma
+e_{ab}(\sigma)=(p_b/p_a)$, consistent on both sides; since Lemma~\ref{lem:bil} holds for every $S\ne\emptyset$
+(including $S=G$), no parity constraint is missed.
+
+\emph{Real primes.} Expand $\prod(1+\text{symbol})/2$; the absolute values of the coefficients sum to at most $1$
+and the constant term is the formal density. For any other monomial choose a pair carrying a nonempty set of
+signs, fix all other vertices (their signs become separate weights on the two variables), and apply
+Lemma~\ref{lem:bil} with the smaller modulus; after division by the two counts the contribution is $\ll(mH)^2
+y^{-1/48}\le\exp(-\Lambda^5/48+O(\Lambda))$, as $y\ge\exp(\Lambda^5)$. The real density is $\ge2^{-16v-1}$.
+
+\emph{Count.} For fixed intervals the four large vertices give $\gg R_1^2R_2^2/H^4$ choices and the auxiliaries
+$\gg X^6/H^2$. With the $N_I$ and (summing over interval choices) the band sums,
+\[2^{-O(v)}\frac{X^{10}}{H^6}\prod_{\text{bands}}\sum_{I}\frac{N_I}{a_I}\gg\frac{X^{10}}{H^C}\]
+lists remain. Forgetting the auxiliaries costs $O(X^6)$; the factorisation of $h_i$ recovers the list up to a
+bounded permutation (one generator per prime). This gives the count.
+
+\subsection*{Proof: checking every place}
+Rebalance the $\lambda_i$ by squares of units $\equiv1\bmod m_0$ so that $\sigma\lambda_i\asymp X^{1/4}$; norms,
+symbols and congruences are unchanged.
+
+\emph{$\ell\le\ell_0$.} Take $r_\ell=0$: $\lambda_i\equiv1\bmod m_0$ is a square of a unit in each local factor
+by Hensel (above $2$, $v(\lambda_i-1)>2v(2)$); the roots can be taken $\equiv1\bmod f$.
+
+\emph{Vertex primes.} The place of $\pi_a$ identifies the eight components of $\cO_K\otimes\Z_p$ with $\Z_p$
+through $\sigma\in G$; write $b^{(1)}$ for the identity component. If $a$ is ordinary in family $i$ take
+$r_p=(1-\lambda_i^{(1)})/\theta_i^{(1)}$: the equation holds there with $y=1$, and $r_p\equiv1/\theta_i^{(1)}$. If
+$p=t_i$ take $r_p=(1-p^2\lambda_i^{(1)})/\theta_i^{(1)}$, with $y=p$. In the fifteen other components the
+numerators reduce to the nonzero squares $1-\sigma\theta_j/\theta_i$ (choice of $E$) and the denominators are
+nonzero squares by \eqref{eq:sym}; Hensel ($p$ odd) gives units. The valuations of \eqref{eq:loc} follow.
+
+\emph{Other $\ell>\ell_0$.} The $\lambda_i$ are units. The two reduced algebras give $a\le16$ finite fields
+$\mathbb D$; in each, $(1-\theta_ir)/\lambda_i$ is a square iff its norm to $\F_\ell$ is, since
+$\chi_\ell(\Nm_{\mathbb D/\F_\ell}u)=u^{(|\mathbb D|-1)/2}$. The norm polynomials in $r$ are separable and pairwise
+coprime (their roots are the inverses of the sixteen distinct conjugates). Expanding $\prod(1+\chi_\ell)/2$ and
+using Weil's bound $|\sum_r\chi(cf(r))|\le(\deg f-1)\sqrt\ell$ for squarefree $f$ (\cite[Thm.~A.1]{BMRS}), the
+number of good $r$ is $\ge\ell/2^{16}-15\sqrt\ell-16>0$. Lift $r$, then the square roots by Hensel.
+
+\emph{Real place.} Take $1/4<r_\infty<1/\max\sigma\theta_i$: the sixteen numerators are fixed and positive.
+
+\subsection*{Proof: the global height constraint}
+Let $r=a/b$ in lowest terms, $b>0$, height $\max(|a|,b)\le B$, and $\lambda_iy_i^2=1-\theta_ir$ in $K$. For
+$\ell>\ell_0$, $K$ is unramified and $\theta_1$ is a unit above $\ell$; there is a place above $\ell$ where
+$\lambda_1$ is a unit ($h_1$ squarefree and its primes totally split). If $\ell\mid b$ the valuation of
+$1-\theta_1r$ there is $-v_\ell(b)$, which must be even. So $b=b_0b_1^2$ with $b_0$ in a finite set: $O(\sqrt B)$
+denominators, $O(B)$ numerators. Each $r$ determines the pair, since $\Nm(1-\theta_ir)=h_i(\Nm y_i)^2\ne0$ and
+$h_i$ is the only positive squarefree integer in its class modulo squares. Hence $O(B^{3/2})$ pairs; with
+$B=X^{8/3-\varepsilon}$ this is $O(X^{4-3\varepsilon/2})=o(X^4/H^C)$. \qed
+
+\subsection*{A test the local sieve misses}
+For the constructed $\lambda_i$, each $p\mid h_i$ fixes a component where $\lambda_i$ vanishes mod $p$. For an
+integer solution $\lambda_i\eta_i^2=P^2-\theta_iQ$ with $\gcd(P,Q)=1$ this gives $p\nmid P$ and $Q/P^2\equiv
+\theta_i^{-1}$ in that component. Combining, one class $a_0$ modulo $h_1h_2\asymp X^4$, which contains at most one
+reduced fraction $Q/P^2$ of the box, since $|Q_1P_2^2-Q_2P_1^2|\le4X^2<h_1h_2$. So local solubility at every
+place, even with common local parameters and the valuations of \eqref{eq:loc}, leaves $X^{4-o(1)}$ pairs; a
+common rational of small height cuts them down sharply. (Speculation: one might bound directly the number of
+such classes that contain a fraction $Q/P^2$ and satisfy the remaining square conditions; uniqueness alone saves
+nothing, and the other sizes and profiles of Proposition~\ref{prop:two} would have to be covered.)
+
+\section{A frequency test removes the family}
+\begin{proposition}\label{prop:freq}
+Let $D_s=|F_s|/L_2(F_s)$ (squarefree), $W_0=\exp(\Lambda^5)$. For almost every line, both $D_{17}$ and $D_{34}$
+have a prime factor $\ell\in(w,W_0)$; the $h_i$ of Theorem~\ref{thm:local} have none. So the proportion of lines
+whose cofactor $D_{17}$ or $D_{34}$ belongs to the family is $o(1)$.
+\end{proposition}
+\begin{proof}
+Count $J_s=\#\{\ell\in(w,W_0):\ell\equiv\pm1\bmod17,\ \ell\nmid PQ,\ v_\ell(F_s)=1\}$ on the rectangle $P\le2\sqrt
+X$, $Q\le X$. Every counted prime divides $D_s$. For fixed $\ell$: $\ell(\ell-1)$ invertible $P$ mod $\ell^2$,
+eight simple roots in $Q$ mod $\ell$, each with $\ell-1$ lifts of valuation one, so the density is
+$\frac8\ell(1-\frac1\ell)^2$ ($\Nm\vartheta_{17}=1$, $\Nm\vartheta_{34}=17$, so $\ell\nmid P$ for $\ell\ne17$). The sum
+is $\log\log W_0+O(1)=5\log\Lambda+O(1)$; pairs multiply by the Chinese remainder theorem up to
+$O(W_0^4/\sqrt X)$, in total $O(W_0^6/\sqrt X)=o(1)$. So $\mathbb EJ_s=5\log\Lambda+O(1)$, $\mathrm{Var}\,J_s=
+O(\log\Lambda)$, and $P_X(J_{17}=0\text{ or }J_{34}=0)\ll1/\log\Lambda$. The $h_i$ avoid $(w,W_0)$ since their
+small prime factors satisfy $\log\log p\ge5\log\Lambda$.
+\end{proof}
+At each very small prime, \eqref{eq:loc} allows a local parameter avoiding all divisibility; in the box almost
+every line meets many primes of valuation one there. ``There is a solution at every place'' does not measure the
+frequency of these choices. The construction does not refute a sieve that imposes frequencies or weights the
+local solutions; whether such conditions gain a fixed power of $X$ is open.
+
+\section{What exponent would suffice}
+A uniform bound $L_2(F_s)\le X^{\eta d_s}$ with $\eta\le3/13$ would exclude $q_n>13/10$ for $2n\le T$ outside
+$o(1)$ (FA31, with the term $3/2$ making $\eta=3/13$ enough); degrees $\le3$ may be omitted ($B_s=0$). If all
+repetitions beyond $Z$ are double, $B_s\le\frac12\log L_2(F_s)$ and $\eta<6/13$ suffices in that case only.
+These are sufficient criteria; a bound on the sum of the losses may be weaker than one factor by factor. At
+degree $8$, Theorem~\ref{thm:eight} lowers $13/2$ by an amount tending to zero; at rank $17$ two squares of size
+$X^6$ remain possible.
+
+\section*{Provenance and checks}
+Statements and first proofs: an external working note written with ChatGPT (OpenAI), ``Rang 17. Ce que les
+congruences ne détectent pas'' (file \texttt{Lucas\_cofacteurs.pdf}, 14 pages), supplied by Julien Tournier on
+12 December 2026, continuing FA31 \cite{FA31}. Read line by line by Claude (Anthropic): holds, eight
+corrections; Maynard and FIMR checked. Read blind and adversarially by Grok (xAI): ``holds, with corrections'',
+five minor corrections, no blocking gap; Maynard, FIMR and Sutherland checked online, \cite{BMRS} partially. The
+corrections of both readings are included: $k\ge5$ trivial in degree $8$; the profile read on $\mu$ and the sum
+over typical profiles; the Bonferroni remainder bounded by the term of order $r+1$; the thresholds $d\ge32$
+($\Lambda\ge14$) and $q>4d\to\infty$ for Maynard; ``proof of Lemma 2.3'' in FIMR; Hölder over the set of size
+$y$; $\ell_0\ge9.67\cdot10^{11}$ imposed by the Weil step; the two large ranges kept disjoint; the theorem of
+Section~4 presented as the limit of one kind of sieve, not a general no-go. Grok's exact checks: the linear
+programme ($29/6$ at $(5/3,3/2)$), $141/26-39/8=57/104$, $2(141/26-13/4)=113/26$; $\delta_\ell$ exhaustively for
+$\ell\le23$, $2\le k\le6$, $d\in\{4,5\}$; $(3/2+b/4)(1-3b/16)-(3/2-b/32)=-3b^2/64$; the smallest $\ell$ with
+$\ell/2^{16}-15\sqrt\ell-16>0$ is $966\,369\,738\,751$; the density $\frac8\ell(1-\frac1\ell)^2$ by exhaustive count
+modulo $\ell^2$ for $\ell=67,103$. Bibliographic novelty not checked.
+
+\begin{thebibliography}{9}
+\bibitem{BMRS} T. Bayer, T. Mészáros, L. Rónyai, T. Szabó, Subgraphs of the projective norm graph, Forum Math.
+Sigma (2026), doi:10.1017/fms.2026.10245, Thm.~A.1.
+\bibitem{FIMR} J. Friedlander, H. Iwaniec, B. Mazur, K. Rubin, The spin of prime ideals, arXiv:1110.6331, \S2.
+\bibitem{FA31} J. Tournier \& AI, Large powers in the cyclotomic factors of Lucas lines, uniformly in the
+degree, note FA31, Atlas des no-go (sorry-abc.org), 2026.
+\bibitem{May} J. Maynard, On the Brun--Titchmarsh theorem, arXiv:1201.1777, Thm.~2.
+\bibitem{Su14} A. V. Sutherland, MIT 18.785, Lecture 14: Dirichlet's unit theorem (2015), Prop.~14.7.
+\bibitem{Su28} A. V. Sutherland, MIT 18.785, Lecture 28: Global class field theory, the Chebotarev density
+theorem (2021).
+\end{thebibliography}
+\end{document}
