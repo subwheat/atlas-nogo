@@ -42,7 +42,7 @@ S = {  # chaînes de l'interface
   click="Cliquez un point.", top_h="Les douze meilleurs", top_th=["#", "Triplet", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. La qualité q = log c / log rad(abc) est recalculée dans le navigateur.",
   plan="Plan scellé",
-  console_h="Derniers commits", console_all="Tout l'historique →",
+  console_h="Derniers travaux", console_all="Tout l'historique →",
   encours_h="En cours : plan scellé et publié avant le résultat",
   js=dict(locale="fr-FR", band_farey="Farey, pavages et 12-gone : hors archive", band_kit="Le kit : ne borde aucun énoncé",
           enonce="Énoncé", constantes="Constantes", ends="se termine par", bornes1="borne", bornesN="bornes",
@@ -73,7 +73,7 @@ S = {  # chaînes de l'interface
   click="Click a point.", top_h="The twelve best", top_th=["#", "Triple", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produced by <code>data/v51_hits.py</code>: enumerate the integers of small radical and test the partner. The quality q = log c / log rad(abc) is recomputed in the browser.",
   plan="Sealed plan",
-  console_h="Latest commits", console_all="Full history →",
+  console_h="Latest work", console_all="Full history →",
   encours_h="In progress: plan sealed and published before the result",
   js=dict(locale="en-GB", band_farey="Farey, tilings and the 12-gon: outside the archive", band_kit="The kit: borders no statement",
           enonce="Statement", constantes="Constants", ends="ends with", bornes1="border", bornesN="borders",
@@ -104,7 +104,7 @@ S = {  # chaînes de l'interface
   click="点をクリックしてください。", top_h="上位 12", top_th=["#", "三つ組", "q"], source_h="出典",
   source_p="カタログ {link}（SHA-256 <code>{sha}</code>）、<code>data/v51_hits.py</code> で生成：根基の小さい整数を列挙し、相手を検査する。質 q = log c / log rad(abc) はブラウザで再計算している。",
   plan="封印された計画",
-  console_h="最新のコミット", console_all="すべての履歴 →",
+  console_h="最新の作業", console_all="すべての履歴 →",
   encours_h="進行中：結果の前に封印・公開した計画",
   js=dict(locale="ja-JP", band_farey="ファレイ、タイリング、12 角形：アーカイブ外", band_kit="キット：どの命題も縁取らない",
           enonce="命題", constantes="定数", ends="末尾は", bornes1="枚の縁取り", bornesN="枚の縁取り",
@@ -211,9 +211,12 @@ def tsv(path):
 
 
 def commits(n=12):
-    """Derniers commits (git log), ou [] hors d'un dépôt git."""
+    """Derniers commits de travaux (fiches françaises et plans scellés),
+    sans les commits qui ne touchent que le site, les traductions ou les outils. [] hors d'un dépôt git."""
+    paths = ["--", ":(glob)fiches/*.md", "plans"]
     try:
-        out = subprocess.run(["git", "log", f"-n{n}", "--date=iso-strict", "--pretty=format:%H%x1f%ad%x1f%s"],
+        out = subprocess.run(["git", "log", "--no-merges", f"-n{n}", "--date=iso-strict",
+                              "--pretty=format:%H%x1f%ad%x1f%s"] + paths,
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except Exception:
         return []
