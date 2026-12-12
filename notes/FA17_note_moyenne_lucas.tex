@@ -11,8 +11,6 @@
 \author{Julien Tournier \& AI}
 \date{12 December 2026}
 \begin{document}
-\maketitle
-
 \begin{abstract}
 Let $(U_n)$, $(V_n)$ be the Lucas sequences of a nondegenerate pair $(P,Q)$ with
 $\gcd(P,Q)=1$ and $D=P^2-4Q<0$. The norm identity $V_n^2+|D|U_n^2=4Q^n$ gives a coprime
@@ -22,6 +20,9 @@ limit, and that the limit is finite if and only if a single series over the Luca
 primes of the line converges. The only inputs that are not elementary are a lower bound for linear
 forms in two logarithms and the exact $p$-adic valuation of Lucas sequences.
 \end{abstract}
+\maketitle
+
+
 
 \section{Setting and statement}
 Let $\alpha,\bar\alpha$ be the roots of $x^2-Px+Q$, $U_n=(\alpha^n-\bar\alpha^n)/(\alpha-\bar\alpha)$,
@@ -56,10 +57,10 @@ only, and its convergence is open on every line.
 \section{An exact decomposition}
 \begin{proposition}\label{prop:dec}
 For every $n\ge1$, $E_n=A_n+\Delta(U_{2n})+K_n$ with
-\[
-A_n=-\log|\sin 2n\varphi|,\qquad
-K_n=\log2-\log g_n+\tfrac12\log|D|-\log\rad(2Q|D|)+\log\rad\gcd(2D,U_{2n}).
-\]
+\begin{align*}
+A_n&=-\log|\sin 2n\varphi|,\\
+K_n&=\log2-\log g_n+\tfrac12\log|D|-\log\rad(2Q|D|)+\log\rad\gcd(2D,U_{2n}).
+\end{align*}
 \end{proposition}
 \begin{proof}[Proof (elementary)]
 Note first that $U_n,V_n\ne0$ for $n\ge1$, since $\alpha/\bar\alpha$ is not a root of unity. From $U_n=2Q^{n/2}\sin(n\varphi)/\sqrt{|D|}$ and $V_n=2Q^{n/2}\cos(n\varphi)$ one gets
