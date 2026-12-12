@@ -69,3 +69,5 @@ FA14	What is left of the codec on real quadratic lines?	実二次直線ではコ
 FA15	Do troublesome primes have abnormally small ranks?	厄介な素数の階数は異常に小さいか
 FA16	A codec for the Roulleau family x³ + y² = z²? (Grok, checked)	ルロー族 x³ + y² = z² のコーデック（Grok、検証済み）
 FA17	Is the mean excess of a Lucas line finite? (proved statement)	ルーカス直線の平均超過は有限か（証明済みの命題）
+FA18	Roulleau, odd x branch: what makes the hits? (Grok, checked)	ルロー族の奇数 x 枝：ヒットを作るのは何か（Grok、検証済み）
+FA19	Can a troublesome prime create a hit at its rank? (Grok, checked)	厄介な素数はその階数でヒットを作れるか（Grok、検証済み）
