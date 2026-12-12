@@ -1,6 +1,6 @@
 # Atlas des no-go (papier C)
 
-Site : https://sorry-abc.org (aussi https://subwheat.github.io/atlas-nogo/)
+Site : https://sorry-abc.org (anglais par défaut ; /fr/ et /ja/). Reconstruit et publié automatiquement à chaque commit sur main (`.github/workflows/site.yml`), qui échoue si une empreinte est fausse.
 
 Une fiche par test numérique du papier C : question, empreinte SHA-256 du plan scellé avant le calcul, témoin, verdict, et énoncé de l'archive Lean d'Alpöge que le test **borde**. L'atlas borde les preuves (les `sorry`), il ne les remplit pas.
 
@@ -20,6 +20,6 @@ Texte et fiches : CC BY 4.0. Code : MIT. Voir LICENSE.
 
 ## Visualisations
 - `docs/index.html` : la carte (41 énoncés d'Alpöge au centre, fiches autour, couleur = verdict). Données : `data/enonces_alpoge.tsv` + en-têtes des fiches.
-- `docs/hits.html` : le plan de qualité des 5 529 hits abc (c ≤ 3·10⁷), catalogue `data/v51_hits_c3e7.txt` (empreinte vérifiée au build).
+- `docs/hits.html` : le plan de qualité des hits abc. Le site prend le catalogue `data/*hits*.txt` de plus grande borne (en-tête « … <= c <= N … ») ; il doit figurer dans `data/SHA256SUMS`. Étendre le plan = committer un nouveau catalogue et son empreinte.
 - Langues : français (racine), anglais (`docs/en/`), japonais (`docs/ja/`). Traductions des titres et des énoncés dans `data/i18n/`, introductions dans `INTRO.en.md` et `INTRO.ja.md`. Le corps des fiches reste en français pour l'instant.
 - Style : `assets/carnet.css` (clair et sombre). Aucun serveur : JS côté client seulement.

@@ -103,3 +103,8 @@ input[type=range]{accent-color:var(--accent)}
 [lang=fr]{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
 .encours{--c:var(--muted)}
 .v.encours::before{background:transparent;border-style:dashed}
+.console{margin:2.4rem 0;border:1px solid var(--ink);background:var(--paper2);padding:.2rem 1rem .6rem;font:.82rem/1.55 var(--mono)}
+.console h2{font:600 .8rem var(--sans);text-transform:uppercase;letter-spacing:.08em;border:0;margin:.6rem 0 .4rem;color:var(--muted)}
+.console ol{list-style:none;margin:0;padding:0}.console li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
+.console li::before{content:"$ ";color:var(--accent)}.console .sha{color:var(--accent)}.console .d{color:var(--muted)}
+.console a{text-decoration:none}

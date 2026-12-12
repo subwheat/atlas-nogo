@@ -7,18 +7,17 @@ SHA-256 écrite dans une fiche correspond au plan déposé, et celle du catalogu
 des hits. Trois langues : français (racine), anglais (en/), japonais (ja/).
 Le corps des fiches reste en français ; titres, verdicts et interface sont traduits.
 """
-import hashlib, html, json, os, re, shutil, sys
+import hashlib, html, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHES, PLANS, DOCS, DATA = (os.path.join(ROOT, d) for d in ("fiches", "plans", "docs", "data"))
 CNAME = "sorry-abc.org"  # domaine personnalisé ; "" pour le débrancher
-HITS = "v51_hits_c3e7.txt"
-HITS_SHA = "983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6"
 VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
           "vrai (connu)": "vrai-connu", "vrai (peut-être neuf)": "vrai-neuf", "en cours": "encours"}
-LANGS = ["fr", "en", "ja"]
+LANGS = ["en", "fr", "ja"]
 LANG_NAME = {"fr": "FR", "en": "EN", "ja": "日本語"}
-PREFIX = {"fr": "", "en": "en/", "ja": "ja/"}
+PREFIX = {"en": "", "fr": "fr/", "ja": "ja/"}   # anglais à la racine
+REPO = "https://github.com/subwheat/atlas-nogo"
 
 S = {  # chaînes de l'interface
  "fr": dict(
@@ -38,11 +37,12 @@ S = {  # chaînes de l'interface
   origin_h="Le contexte", fiche_note="",
   heads={},
   hits_title="Plan des hits", hits_h="Plan de qualité des hits abc",
-  hits_lede="Les <span id=nhits>5 529</span> triplets a + b = c, premiers entre eux, a &lt; b, avec rad(abc) &lt; c et c ≤ 3·10<sup>7</sup>. Recensement exact (V51).",
+  hits_lede="Les <span id=nhits>{n}</span> triplets a + b = c, premiers entre eux, a &lt; b, avec rad(abc) &lt; c et c ≤ {cmax}. Recensement exact (V51).",
   seuil="Seuil de qualité", goto="Aller à c =", hits_help="Survolez un point pour lire le triplet, cliquez pour le détail. Chaque triplet a une adresse propre (#a+b=c).",
   click="Cliquez un point.", top_h="Les douze meilleurs", top_th=["#", "Triplet", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. La qualité q = log c / log rad(abc) est recalculée dans le navigateur.",
   plan="Plan scellé",
+  console_h="Derniers commits", console_all="Tout l'historique →",
   encours_h="En cours : plan scellé et publié avant le résultat",
   js=dict(locale="fr-FR", band_farey="Farey, pavages et 12-gone : hors archive", band_kit="Le kit : ne borde aucun énoncé",
           enonce="Énoncé", constantes="Constantes", ends="se termine par", bornes1="borne", bornesN="bornes",
@@ -68,11 +68,12 @@ S = {  # chaînes de l'interface
   heads={"Question": "Question", "Plan scellé": "Sealed plan", "Témoin": "Control", "Verdict": "Verdict",
          "Énoncé bordé (archive d'Alpöge)": "Statement bordered (Alpöge's archive)", "Réplication": "Replication"},
   hits_title="Hits plane", hits_h="Quality plane of the abc hits",
-  hits_lede="The <span id=nhits>5,529</span> triples a + b = c, coprime, a &lt; b, with rad(abc) &lt; c and c ≤ 3·10<sup>7</sup>. Exact census (V51).",
+  hits_lede="The <span id=nhits>{n}</span> triples a + b = c, coprime, a &lt; b, with rad(abc) &lt; c and c ≤ {cmax}. Exact census (V51).",
   seuil="Quality threshold", goto="Go to c =", hits_help="Hover a point to read the triple, click for details. Each triple has its own address (#a+b=c).",
   click="Click a point.", top_h="The twelve best", top_th=["#", "Triple", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produced by <code>data/v51_hits.py</code>: enumerate the integers of small radical and test the partner. The quality q = log c / log rad(abc) is recomputed in the browser.",
   plan="Sealed plan",
+  console_h="Latest commits", console_all="Full history →",
   encours_h="In progress: plan sealed and published before the result",
   js=dict(locale="en-GB", band_farey="Farey, tilings and the 12-gon: outside the archive", band_kit="The kit: borders no statement",
           enonce="Statement", constantes="Constants", ends="ends with", bornes1="border", bornesN="borders",
@@ -98,11 +99,12 @@ S = {  # chaînes de l'interface
   heads={"Question": "問い", "Plan scellé": "封印された計画", "Témoin": "対照", "Verdict": "判定",
          "Énoncé bordé (archive d'Alpöge)": "縁取る命題（アルペーゲのアーカイブ）", "Réplication": "再現"},
   hits_title="ヒット平面", hits_h="abc ヒットの質の平面",
-  hits_lede="互いに素で a &lt; b、rad(abc) &lt; c かつ c ≤ 3·10<sup>7</sup> を満たす <span id=nhits>5,529</span> 個の三つ組 a + b = c。厳密な全数調査（V51）。",
+  hits_lede="互いに素で a &lt; b、rad(abc) &lt; c かつ c ≤ {cmax} を満たす <span id=nhits>{n}</span> 個の三つ組 a + b = c。厳密な全数調査（V51）。",
   seuil="質のしきい値", goto="c に移動 =", hits_help="点にカーソルを重ねると三つ組を表示、クリックで詳細。各三つ組には固有のアドレス（#a+b=c）がある。",
   click="点をクリックしてください。", top_h="上位 12", top_th=["#", "三つ組", "q"], source_h="出典",
   source_p="カタログ {link}（SHA-256 <code>{sha}</code>）、<code>data/v51_hits.py</code> で生成：根基の小さい整数を列挙し、相手を検査する。質 q = log c / log rad(abc) はブラウザで再計算している。",
   plan="封印された計画",
+  console_h="最新のコミット", console_all="すべての履歴 →",
   encours_h="進行中：結果の前に封印・公開した計画",
   js=dict(locale="ja-JP", band_farey="ファレイ、タイリング、12 角形：アーカイブ外", band_kit="キット：どの命題も縁取らない",
           enonce="命題", constantes="定数", ends="末尾は", bornes1="枚の縁取り", bornesN="枚の縁取り",
@@ -149,7 +151,7 @@ def md(s, up="../", heads=None):
 def page(lang, title, body, rel, here="", extra="", wide=False):
     """rel : chemin de la page depuis la racine de sa langue (ex. 'fiches/T10.html')."""
     s = S[lang]
-    depth = rel.count("/") + (1 if lang != "fr" else 0)
+    depth = rel.count("/") + (1 if PREFIX[lang] else 0)
     up = "../" * depth                    # vers la racine du site
     lup = "../" * rel.count("/")          # vers la racine de la langue
     nav = "".join(f'<a href="{h if h.startswith("http") else lup + h}"{" aria-current=page" if h == here else ""}>{l}</a>'
@@ -190,6 +192,33 @@ def tsv(path):
             yield line.rstrip("\n").split("\t")
 
 
+def commits(n=12):
+    """Derniers commits (git log), ou [] hors d'un dépôt git."""
+    try:
+        out = subprocess.run(["git", "log", f"-n{n}", "--date=iso-strict", "--pretty=format:%H%x1f%ad%x1f%s"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except Exception:
+        return []
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    res = []
+    for l in out.splitlines():
+        if l.count("\x1f") == 2:
+            h, d, m = l.split("\x1f")
+            d = datetime.fromisoformat(d).astimezone(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M")
+            res.append((h, d, m))
+    return res
+
+
+def console(lang):
+    rows = "".join(f'<li><a href="{REPO}/commit/{h}"><span class="sha">{h[:7]}</span></a> <span class="d">{d}</span> '
+                   f'<span class="m">{html.escape(m.splitlines()[0])}</span></li>' for h, d, m in commits())
+    if not rows:
+        return ""
+    return (f'<section class="console" aria-label="{S[lang]["console_h"]}"><h2>{S[lang]["console_h"]}</h2>'
+            f'<ol>{rows}</ol><p class="meta">Europe/Paris · <a href="{REPO}/commits/main">{S[lang]["console_all"]}</a></p></section>')
+
+
 def write(lang, rel, content):
     p = os.path.join(DOCS, PREFIX[lang], rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -208,18 +237,33 @@ def main():
                 real = hashlib.sha256(open(os.path.join(PLANS, p), "rb").read()).hexdigest()
                 if real != h:
                     errors.append(f"{f}: empreinte de {p} fausse")
+    sums = dict(reversed(l.split()) for l in open(os.path.join(DATA, "SHA256SUMS"), encoding="utf-8")
+                if l.strip() and not l.startswith("#"))
+    for name, h in sums.items():
+        if hashlib.sha256(open(os.path.join(DATA, name), "rb").read()).hexdigest() != h:
+            errors.append(f"data/{name} : empreinte fausse")
+    cats = []   # catalogues de hits : data/*hits*.txt, en-tête « … <= c <= N … »
+    for name in os.listdir(DATA):
+        if "hits" in name and name.endswith(".txt"):
+            m = re.search(r"<=\s*c\s*<=\s*(\d+)", open(os.path.join(DATA, name), encoding="utf-8").readline())
+            if m:
+                cats.append((int(m.group(1)), name))
+            if name not in sums:
+                errors.append(f"data/{name} : absent de data/SHA256SUMS")
+    CMAX, HITS = max(cats)
+    HITS_SHA = sums.get(HITS, "")
     raw_hits = open(os.path.join(DATA, HITS), "rb").read()
-    if hashlib.sha256(raw_hits).hexdigest() != HITS_SHA:
-        errors.append(f"data/{HITS} : empreinte fausse")
     titres = {r[0]: {"en": r[1], "ja": r[2]} for r in tsv(os.path.join(DATA, "i18n", "titres.tsv"))}
     for m, _ in fiches:
-        if m["id"] not in titres:
-            errors.append(f"data/i18n/titres.tsv : titre manquant pour {m['id']}")
+        if m["id"] not in titres:   # pas bloquant : on garde le titre français
+            print(f"avertissement : data/i18n/titres.tsv n'a pas de titre EN/JA pour {m['id']}")
+            titres[m["id"]] = {"en": m["titre"], "ja": m["titre"]}
     if errors:
         sys.exit("\n".join(errors))
+    hits = [list(map(int, l.split())) for l in raw_hits.decode().splitlines() if l and not l.startswith("#")]
 
     if os.path.isdir(DOCS):
-        for d in ("en", "ja"):
+        for d in ("en", "fr", "ja", "fiches"):
             shutil.rmtree(os.path.join(DOCS, d), ignore_errors=True)
     for d in ("fiches", "plans", "data", "assets"):
         os.makedirs(os.path.join(DOCS, d), exist_ok=True)
@@ -256,13 +300,18 @@ def main():
 
         for meta, body in fiches:
             title = f'{meta["id"]} — {tit(lang, meta)}'
-            note = f'<p class="note">{s["fiche_note"]}</p>' if s["fiche_note"] else ""
+            tr = os.path.join(FICHES, lang, meta["id"] + ".md")
+            if lang != "fr" and os.path.exists(tr):
+                body_l, body_lang, note = open(tr, encoding="utf-8").read(), lang, ""
+            else:
+                body_l, body_lang = body, "fr"
+                note = f'<p class="note">{s["fiche_note"]}</p>' if s["fiche_note"] else ""
             head = (f'<p class="meta"><a href="../fiches.html">{s["nav"][2]}</a> · {html.escape(meta["section"])}</p>'
                     f"<h1>{html.escape(title)}</h1><p>{badge(lang, meta['verdict'])} · "
                     f"<span class=meta>{s['case']} {meta['case']} : {s['cases'].get(meta['case'], '')} · {meta['date']}</span></p>{note}")
-            up = "../" * (1 + (lang != "fr"))
+            up = "../" * (1 + bool(PREFIX[lang]))
             write(lang, f"fiches/{meta['id']}.html",
-                  page(lang, title, head + f'<div lang="fr">{md(body, up, s["heads"])}</div>', f"fiches/{meta['id']}.html"))
+                  page(lang, title, head + f'<div lang="{body_lang}">{md(body_l, up, s["heads"])}</div>', f"fiches/{meta['id']}.html"))
 
         rows = []
         for sec, label in [("__encours", s["encours_h"])] + s["sections"]:
@@ -287,12 +336,15 @@ def main():
                 f'<div class="legend" id="legend"></div>'
                 f'<div class="carte-wrap"><div class="carte" id="carte"></div><aside class="panel" id="panel" aria-live="polite">'
                 f'<p class="meta">{s["hover"]}</p><p>{s["src"]}</p></aside></div>'
-                f'<h2>{s["origin_h"]}</h2>{intro}')
-        up = "../" if lang != "fr" else ""
+                f'{console(lang)}<h2>{s["origin_h"]}</h2>{intro}')
+        up = "../" if PREFIX[lang] else ""
         write(lang, "index.html", page(lang, s["title"], home, "index.html", here="index.html", wide=True,
                                        extra=f'<script src="{up}assets/carte.js"></script>'))
 
-        hp = (f'<h1>{s["hits_h"]}</h1><p class="lede">{s["hits_lede"]}</p>'
+        e = len(str(CMAX)) - 1
+        cm = f"{CMAX // 10**e}·10<sup>{e}</sup>" if CMAX % 10**e == 0 else f"{CMAX:,}"
+        nh = f"{len(hits):,}".replace(",", " " if lang == "fr" else ",")
+        hp = (f'<h1>{s["hits_h"]}</h1><p class="lede">{s["hits_lede"].format(n=nh, cmax=cm)}</p>'
               f'<div class="controls"><label>{s["seuil"]} <input type="range" id="qseuil" min="1" max="1.6" step="0.01" value="1.4" '
               f'style="width:10rem;vertical-align:middle"></label><span id="qn" class="meta"></span>'
               f'<label>{s["goto"]} <input id="cherche" inputmode="numeric" placeholder="6436343"></label></div>'
@@ -305,16 +357,25 @@ def main():
         write(lang, "hits.html", page(lang, s["hits_title"], hp, "hits.html", here="hits.html", wide=True,
                                       extra=f'<script src="{up}assets/hits.js"></script>'))
 
+    # Anciens liens /en/… : redirection vers la racine (l'anglais y est par défaut).
+    for rel in ["index.html", "hits.html", "fiches.html"] + [f"fiches/{m['id']}.html" for m in metas]:
+        target = "../" * (rel.count("/") + 1) + rel
+        p_ = os.path.join(DOCS, "en", rel)
+        os.makedirs(os.path.dirname(p_), exist_ok=True)
+        open(p_, "w", encoding="utf-8").write(
+            f'<!DOCTYPE html><meta charset="utf-8"><title>sorry-abc</title><link rel="canonical" href="{target}">'
+            f'<meta http-equiv="refresh" content="0; url={target}"><script>location.replace("{target}"+location.hash)</script>'
+            f'<a href="{target}">{target}</a>')
+
     for p in sorted(os.listdir(PLANS)):
         raw = open(os.path.join(PLANS, p), "rb").read()
         h = hashlib.sha256(raw).hexdigest()
         body = (f'<p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">{html.escape(p)}</h1>'
                 f"<p>SHA-256 : <code>{h}</code></p><pre>{html.escape(raw.decode('utf-8'))}</pre>")
-        write("fr", f"plans/{p[:-3]}.html", page("fr", p, body, f"plans/{p[:-3]}.html").replace(
+        write("en", f"plans/{p[:-3]}.html", page("en", p, body, f"plans/{p[:-3]}.html").replace(
             '<span class="langs">', '<span class="langs" hidden>'))
 
-    hits = [list(map(int, l.split())) for l in raw_hits.decode().splitlines() if l and not l.startswith("#")]
-    json.dump({"cmax": 30_000_000, "source": f"data/{HITS}", "sha256": HITS_SHA, "h": hits},
+    json.dump({"cmax": CMAX, "source": f"data/{HITS}", "sha256": HITS_SHA, "h": hits},
               open(os.path.join(DOCS, "data", "hits.json"), "w"), separators=(",", ":"))
     shutil.copy(os.path.join(DATA, HITS), os.path.join(DOCS, "data", HITS))
     old = os.path.join(DOCS, "data", "atlas.json")
