@@ -1,6 +1,6 @@
 # Atlas des no-go (papier C)
 
-Site : https://subwheat.github.io/atlas-nogo/
+Site : https://subwheat.github.io/atlas-nogo/ (bientôt https://sorry-abc.org)
 
 Une fiche par test numérique du papier C : question, empreinte SHA-256 du plan scellé avant le calcul, témoin, verdict, et énoncé de l'archive Lean d'Alpöge que le test **borde**. L'atlas borde les preuves (les `sorry`), il ne les remplit pas.
 
@@ -17,3 +17,8 @@ Voir [INTRO.md](INTRO.md) pour le contexte et les conventions.
 
 ## Licence
 Texte et fiches : CC BY 4.0. Code : MIT. Voir LICENSE.
+
+## Visualisations
+- `docs/index.html` : la carte (41 énoncés d'Alpöge au centre, fiches autour, couleur = verdict). Données : `data/enonces_alpoge.tsv` + en-têtes des fiches.
+- `docs/hits.html` : le plan de qualité des 5 529 hits abc (c ≤ 3·10⁷), catalogue `data/v51_hits_c3e7.txt` (empreinte vérifiée au build).
+- Style : `assets/carnet.css` (clair et sombre). Aucun serveur : JS côté client seulement.

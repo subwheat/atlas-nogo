@@ -1,0 +1,42 @@
+# numéro	fichier Lean	famille	énoncé (résumé en français, d'après les notes de M. Rubinstein, Draft 0.5)	constantes
+1	ExtendedRiemannHypothesis	Riemann, Artin, Dedekind	Hypothèse de Riemann pour ζ_F, tout corps de nombres F	—
+2	DedekindConjecture	Riemann, Artin, Dedekind	ζ_K/ζ_k entière	—
+3	ArtinHolomorphy	Riemann, Artin, Dedekind	Fonctions L d'Artin entières	—
+4	AbcInequalityRationals	abc et Szpiro	abc sur Q, constante explicite	explicites
+5	AbcInequalityFields	abc et Szpiro	abc sur les corps de nombres, trois formes	explicites
+6	AbcInequalityRelative	abc et Szpiro	abc relatif à un sous-corps, tous degrés	explicites
+7	SzpiroConjecture	abc et Szpiro	discriminant ≤ conducteur^(6+ε)	explicites
+8	SzpiroConjectureSharp	abc et Szpiro	idem ; j, hauteur de Faltings, nombres de Tamagawa	explicites
+9	HeightConjecture	abc et Szpiro	hauteur de Faltings ≤ (g/2+ε) log des mauvais premiers	explicites
+10	BogomolovMiyaokaYau	abc et Szpiro	inégalités de Parshin pour les courbes	calculables
+11	EffectiveRoth	Roth et sous-espace	Roth avec solutions bornées	explicites
+12	EffectiveRidout	Roth et sous-espace	idem avec facteurs p-adiques	explicites
+13	EffectiveSubspace	Roth et sous-espace	solutions dans des hyperplans de hauteur bornée	explicites
+14	MordellPlaneCurves	Mordell, Shafarevich, Faltings	borne de hauteur des points, genre ≥ 2	explicites
+15	EffectiveMordell	Mordell, Shafarevich, Faltings	idem, et contrôle de la définition du genre	explicites
+16	EffectiveMordellSharp	Mordell, Shafarevich, Faltings	courbes planes lisses, superelliptiques, points entiers	explicites
+17	SharpMordellConjecture	Mordell, Shafarevich, Faltings	Vojta pour les courbes à points marqués (genre 0, trois points = abc)	explicites
+18	EffectiveShafarevich	Mordell, Shafarevich, Faltings	bonne réduction hors S ⇒ petite équation	explicites
+19	ShafarevichVarieties	Mordell, Shafarevich, Faltings	idem en dimension supérieure	calculables
+20	EffectiveFaltings	Mordell, Shafarevich, Faltings	points hors des translatés de hauteur bornée	explicites
+21	EffectiveFaltingsCosets	Mordell, Shafarevich, Faltings	idem, explicite ; cas semi-abélien	explicites
+22	UniformMordellCount	Mordell, Shafarevich, Faltings	#C(F) ≤ G(g + [F:Q])	explicites
+23	UniformMordellCountSharp	Mordell, Shafarevich, Faltings	G plus petit ; beaucoup de points ⇒ petite équation	explicites
+24	VojtaConjecture	Vojta et Bombieri–Lang	inégalité de Vojta, points algébriques, tronquée	explicites
+25	BombieriLangConjecture	Vojta et Bombieri–Lang	type général ⇒ points non denses	en partie
+26	BombieriLangHypersurface	Vojta et Bombieri–Lang	une hypersurface pour degré et discriminant bornés	explicites
+27	BombieriLangHeights	Vojta et Bombieri–Lang	bornes de hauteur ; ensembles spéciaux ; hyperbolicité	explicites
+28	UniformBombieriLang	Vojta et Bombieri–Lang	bornes ne dépendant que des degrés	explicites
+29	ZilberPinkConjecture	Zilber–Pink	intersections improbables, variétés de Shimura mixtes	explicites
+30	ZilberPinkHeights	Zilber–Pink	idem avec hauteurs et corps de définition	explicites
+31	LangSilvermanConjecture	Corollaires	minorations des hauteurs canoniques	explicites
+32	TorsionConjecture	Corollaires	torsion des variétés abéliennes, polynomiale en le degré	explicites
+33	SerreUniformityQuestion	Corollaires	image modulo p contient SL₂ pour p grand	explicites
+34	ClassGroupsAndFields	Corollaires	comptage de corps ; l-torsion des groupes de classes	explicites
+35	FourTermEquation	Corollaires	points de Σ c_i x_i^N = 0	explicites
+36	FueterPolyaExplicit	Corollaires	x^n + 3y^n injective sur Q²	explicites
+37	FueterPolyaConjecture	Corollaires	les polynômes de Cantor sont les seules bijections	explicites
+38	PolynomialValues	Corollaires	peu de valeurs ; bijections sur des secteurs	—
+39	ErdosSzemeredi	Corollaires	somme–produit d'exposant h − ε	explicites
+40	SkolemProblem	Corollaires	zéros des suites récurrentes décidables	explicites
+41	SkolemPositivity	Corollaires	signes des suites récurrentes, autres cas	calculables
