@@ -1,3 +1,4 @@
+<!-- source fr: d241b4052b81 -->
 ## Question
 On the dyadic line (the Ramanujan–Nagell one), the quality defect only grows through primes p ≠ 2, 7 such that p² divides U_{p − (−7/p)} for the Lucas sequence with parameters (1, 2). Which ones exist, and would any of them raise the quality by at least 0.01?
 

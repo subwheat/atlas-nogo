@@ -21,5 +21,5 @@ Texte et fiches : CC BY 4.0. Code : MIT. Voir LICENSE.
 ## Visualisations
 - `docs/index.html` : la carte (41 énoncés d'Alpöge au centre, fiches autour, couleur = verdict). Données : `data/enonces_alpoge.tsv` + en-têtes des fiches.
 - `docs/hits.html` : le plan de qualité des hits abc. Le site prend le catalogue `data/*hits*.txt` de plus grande borne (en-tête « … <= c <= N … ») ; il doit figurer dans `data/SHA256SUMS`. Étendre le plan = committer un nouveau catalogue et son empreinte.
-- Langues : français (racine), anglais (`docs/en/`), japonais (`docs/ja/`). Traductions des titres et des énoncés dans `data/i18n/`, introductions dans `INTRO.en.md` et `INTRO.ja.md`. Le corps des fiches reste en français pour l'instant.
+- Langues : anglais (racine, par défaut), français (`docs/fr/`), japonais (`docs/ja/`). Titres et énoncés traduits dans `data/i18n/`, introductions dans `INTRO.en.md` et `INTRO.ja.md`, corps des fiches dans `fiches/en/<ID>.md` et `fiches/ja/<ID>.md`. Chaque traduction porte l'empreinte du corps français qu'elle traduit : si le français change, le build affiche un avertissement (sans bloquer la publication). Après avoir mis la traduction à jour : `python3 tools/build_site.py --stamp <ID>`.
 - Style : `assets/carnet.css` (clair et sombre). Aucun serveur : JS côté client seulement.

@@ -1,3 +1,4 @@
+<!-- source fr: fc76197944ac -->
 ## Question
 Do the 66 triples set aside in round 10, the strongest in quality, more often have exactly two shortest paths in the Farey graph?
 

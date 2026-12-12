@@ -122,6 +122,24 @@ THEME_JS = ("<script>(function(){var t=localStorage.getItem('theme');if(t)docume
             "localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script>")
 
 
+# Traductions : fiches/<lang>/<ID>.md commence par <!-- source fr: <empreinte> -->, l'empreinte
+# du corps français traduit. Si le français change, le build avertit (sans échouer).
+# Après avoir mis une traduction à jour : python3 tools/build_site.py --stamp ID [ID…]
+STAMP_RE = re.compile(r"<!-- source fr: ([0-9a-f]{12}) -->\n?")
+def fr_hash(body):
+    return hashlib.sha256(body.strip().encode("utf-8")).hexdigest()[:12]
+
+def stamp(ids):
+    for i in ids:
+        body = parse(os.path.join(FICHES, i + ".md"))[1]
+        for lang in LANGS:
+            tr = os.path.join(FICHES, lang, i + ".md")
+            if lang == "fr" or not os.path.exists(tr):
+                continue
+            txt = STAMP_RE.sub("", open(tr, encoding="utf-8").read(), count=1)
+            open(tr, "w", encoding="utf-8").write(f"<!-- source fr: {fr_hash(body)} -->\n" + txt)
+            print("tamponné", lang, i)
+
 def parse(path):
     txt = open(path, encoding="utf-8").read()
     m = re.match(r"---\n(.*?)\n---\n(.*)", txt, re.S)
@@ -286,6 +304,7 @@ def main():
     metas = sorted((m for m, _ in fiches), key=key)
     tit = lambda lang, m: m["titre"] if lang == "fr" else titres[m["id"]][lang]
 
+    stale = []
     for lang in LANGS:
         s = S[lang]
         fj = []
@@ -303,6 +322,10 @@ def main():
             tr = os.path.join(FICHES, lang, meta["id"] + ".md")
             if lang != "fr" and os.path.exists(tr):
                 body_l, body_lang, note = open(tr, encoding="utf-8").read(), lang, ""
+                mm = STAMP_RE.match(body_l)
+                if not mm or mm.group(1) != fr_hash(body):
+                    stale.append(f"{lang}/{meta['id']}")
+                body_l = STAMP_RE.sub("", body_l, count=1)
             else:
                 body_l, body_lang = body, "fr"
                 note = f'<p class="note">{s["fiche_note"]}</p>' if s["fiche_note"] else ""
@@ -381,8 +404,15 @@ def main():
     old = os.path.join(DOCS, "data", "atlas.json")
     if os.path.exists(old):
         os.remove(old)
+    if stale:
+        msg = (f"{len(stale)} traduction(s) en retard sur le français : {', '.join(stale)}. "
+               "Mettre à jour fiches/<lang>/<ID>.md puis : python3 tools/build_site.py --stamp <ID>")
+        print(("::warning title=Traductions en retard::" if os.environ.get("GITHUB_ACTIONS") else "AVERTISSEMENT : ") + msg)
     print(f"{len(fiches)} fiches × {len(LANGS)} langues, {len(os.listdir(PLANS))} plans, {len(hits)} hits, empreintes vérifiées")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--stamp"]:
+        stamp(sys.argv[2:] or sorted(f[:-3] for f in os.listdir(FICHES) if f.endswith(".md")))
+    else:
+        main()
