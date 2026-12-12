@@ -60,3 +60,5 @@ V59	Does the repressed stock go into Sha?	抑え込まれた蓄えは Sha に入
 LW1	Lucas–Wieferich primes on the dyadic line x² + 7y² = 2^m	二進直線 x² + 7y² = 2^m 上のリュカ–ヴィーフェリッヒ素数
 V60	The repressed stock in Sha, on new levels	新しいレベルで Sha に入る抑え込まれた蓄え
 V62	The prism: the split of the repressed stock at fixed isogeny-class type	プリズム：同種類の型を固定したときの抑え込まれた蓄えの分け方
+FA10	Is the mean excess of the dyadic line exactly ln 2?	二進直線の平均超過は ln 2 に等しいか
+FA11	The Farey bridge of the dyadic line (continued fraction of 2θ/π)	二進直線のファレイ橋（2θ/π の連分数）
