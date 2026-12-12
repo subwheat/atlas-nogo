@@ -1,6 +1,6 @@
 # Atlas des no-go (papier C)
 
-Site : https://subwheat.github.io/atlas-nogo/ (bientôt https://sorry-abc.org)
+Site : https://sorry-abc.org (aussi https://subwheat.github.io/atlas-nogo/)
 
 Une fiche par test numérique du papier C : question, empreinte SHA-256 du plan scellé avant le calcul, témoin, verdict, et énoncé de l'archive Lean d'Alpöge que le test **borde**. L'atlas borde les preuves (les `sorry`), il ne les remplit pas.
 

@@ -220,6 +220,7 @@ def main():
     for d in ("fiches", "plans", "data", "assets"):
         os.makedirs(os.path.join(DOCS, d), exist_ok=True)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
+    open(os.path.join(DOCS, "CNAME"), "w").write("sorry-abc.org\n")   # domaine personnalisé (GitHub Pages)
     for a in os.listdir(os.path.join(ROOT, "assets")):
         shutil.copy(os.path.join(ROOT, "assets", a), os.path.join(DOCS, "assets", a))
 
