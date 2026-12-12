@@ -42,7 +42,7 @@ S = {  # chaînes de l'interface
   click="Cliquez un point.", top_h="Les douze meilleurs", top_th=["#", "Triplet", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. La qualité q = log c / log rad(abc) est recalculée dans le navigateur.",
   plan="Plan scellé",
-  console_h="Derniers travaux", console_all="Tout l'historique →",
+  console_h="Derniers travaux", console_all="Tout l'historique →", console_new="nouvelle fiche", console_upd="mise à jour",
   encours_h="En cours : plan scellé et publié avant le résultat",
   js=dict(locale="fr-FR", band_farey="Farey, pavages et 12-gone : hors archive", band_kit="Le kit : ne borde aucun énoncé",
           enonce="Énoncé", constantes="Constantes", ends="se termine par", bornes1="borne", bornesN="bornes",
@@ -73,7 +73,7 @@ S = {  # chaînes de l'interface
   click="Click a point.", top_h="The twelve best", top_th=["#", "Triple", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produced by <code>data/v51_hits.py</code>: enumerate the integers of small radical and test the partner. The quality q = log c / log rad(abc) is recomputed in the browser.",
   plan="Sealed plan",
-  console_h="Latest work", console_all="Full history →",
+  console_h="Latest work", console_all="Full history →", console_new="new record", console_upd="updated",
   encours_h="In progress: plan sealed and published before the result",
   js=dict(locale="en-GB", band_farey="Farey, tilings and the 12-gon: outside the archive", band_kit="The kit: borders no statement",
           enonce="Statement", constantes="Constants", ends="ends with", bornes1="border", bornesN="borders",
@@ -104,7 +104,7 @@ S = {  # chaînes de l'interface
   click="点をクリックしてください。", top_h="上位 12", top_th=["#", "三つ組", "q"], source_h="出典",
   source_p="カタログ {link}（SHA-256 <code>{sha}</code>）、<code>data/v51_hits.py</code> で生成：根基の小さい整数を列挙し、相手を検査する。質 q = log c / log rad(abc) はブラウザで再計算している。",
   plan="封印された計画",
-  console_h="最新の作業", console_all="すべての履歴 →",
+  console_h="最新の作業", console_all="すべての履歴 →", console_new="新規", console_upd="更新",
   encours_h="進行中：結果の前に封印・公開した計画",
   js=dict(locale="ja-JP", band_farey="ファレイ、タイリング、12 角形：アーカイブ外", band_kit="キット：どの命題も縁取らない",
           enonce="命題", constantes="定数", ends="末尾は", bornes1="枚の縁取り", bornesN="枚の縁取り",
@@ -211,33 +211,52 @@ def tsv(path):
 
 
 def commits(n=12):
-    """Derniers commits de travaux (fiches françaises et plans scellés),
-    sans les commits qui ne touchent que le site, les traductions ou les outils. [] hors d'un dépôt git."""
-    paths = ["--", ":(glob)fiches/*.md", "plans"]
+    """Derniers commits de travaux : ceux qui touchent une fiche française (fiches/*.md).
+    Pour chacun : (sha, date Europe/Paris, [(statut A/M, ID, verdict à ce commit)]). [] hors d'un dépôt git."""
     try:
-        out = subprocess.run(["git", "log", "--no-merges", f"-n{n}", "--date=iso-strict",
-                              "--pretty=format:%H%x1f%ad%x1f%s"] + paths,
+        out = subprocess.run(["git", "log", "--no-merges", f"-n{n}", "--date=iso-strict", "--name-status",
+                              "--pretty=format:\x1e%H\x1f%ad", "--", ":(glob)fiches/*.md"],
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except Exception:
         return []
     from datetime import datetime
     from zoneinfo import ZoneInfo
     res = []
-    for l in out.splitlines():
-        if l.count("\x1f") == 2:
-            h, d, m = l.split("\x1f")
-            d = datetime.fromisoformat(d).astimezone(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M")
-            res.append((h, d, m))
+    for blk in out.split("\x1e")[1:]:
+        lines = blk.strip().splitlines()
+        h, d = lines[0].split("\x1f")
+        d = datetime.fromisoformat(d).astimezone(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M")
+        items = []
+        for l in lines[1:]:
+            parts = l.split("\t")
+            st, path = parts[0][0], parts[-1]
+            if st == "D" or not re.fullmatch(r"fiches/[^/]+\.md", path):
+                continue
+            try:
+                txt = subprocess.run(["git", "show", f"{h}:{path}"], cwd=ROOT, capture_output=True,
+                                     text=True, check=True).stdout
+                v = re.search(r"^verdict: (.*)$", txt, re.M).group(1).strip()
+            except Exception:
+                v = ""
+            items.append(("A" if st == "A" else "M", path[7:-3], v))
+        if items:
+            res.append((h, d, items))
     return res
 
 
-def console(lang):
-    rows = "".join(f'<li><a href="{REPO}/commit/{h}"><span class="sha">{h[:7]}</span></a> <span class="d">{d}</span> '
-                   f'<span class="m">{html.escape(m.splitlines()[0])}</span></li>' for h, d, m in commits())
+def console(lang, titre):
+    s = S[lang]
+    rows = []
+    for h, d, items in commits():
+        for st, i, v in items:
+            rows.append(f'<li><a href="{REPO}/commit/{h}"><span class="sha">{h[:7]}</span></a> <span class="d">{d}</span> '
+                        f'<span class="m"><a href="fiches/{i}.html">{i}</a> {html.escape(titre(i))} · {badge(lang, v)} '
+                        f'<span class="meta">{s["console_new"] if st == "A" else s["console_upd"]}</span></span></li>')
+    rows = rows[:12]
     if not rows:
         return ""
-    return (f'<section class="console" aria-label="{S[lang]["console_h"]}"><h2>{S[lang]["console_h"]}</h2>'
-            f'<ol>{rows}</ol><p class="meta">Europe/Paris · <a href="{REPO}/commits/main">{S[lang]["console_all"]}</a></p></section>')
+    return (f'<section class="console" aria-label="{s["console_h"]}"><h2>{s["console_h"]}</h2>'
+            f'<ol>{"".join(rows)}</ol><p class="meta">Europe/Paris · <a href="{REPO}/commits/main">{s["console_all"]}</a></p></section>')
 
 
 def write(lang, rel, content):
@@ -305,6 +324,7 @@ def main():
     order = {"F": 0, "T": 1, "V": 2, "L": 3}
     key = lambda m: (order.get(m["id"][0], 2), int(re.sub(r"\D", "", m["id"]) or 0), m["id"])
     metas = sorted((m for m, _ in fiches), key=key)
+    byid = {m["id"]: m for m in metas}
     tit = lambda lang, m: m["titre"] if lang == "fr" else titres[m["id"]][lang]
 
     stale = []
@@ -362,7 +382,7 @@ def main():
                 f'<div class="legend" id="legend"></div>'
                 f'<div class="carte-wrap"><div class="carte" id="carte"></div><aside class="panel" id="panel" aria-live="polite">'
                 f'<p class="meta">{s["hover"]}</p><p>{s["src"]}</p></aside></div>'
-                f'{console(lang)}<h2>{s["origin_h"]}</h2>{intro}')
+                f'{console(lang, lambda i: tit(lang, byid[i]) if i in byid else "")}<h2>{s["origin_h"]}</h2>{intro}')
         up = "../" if PREFIX[lang] else ""
         write(lang, "index.html", page(lang, s["title"], home, "index.html", here="index.html", wide=True,
                                        extra=f'<script src="{up}assets/carte.js"></script>'))
