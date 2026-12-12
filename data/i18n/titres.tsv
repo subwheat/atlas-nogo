@@ -77,3 +77,4 @@ FA21	Are the bad primes 20,063, 3,049 and 1,327 really the creators of their hit
 FA23	Are the strong hits of a Lucas line (q > 1.3) made by W? (Grok, checked)	ルーカス列の強いヒット（q > 1.3）は W が作るのか（Grok、検証済み）
 FA24	Does a reducible binary family make more hits? (Grok, checked)	可約な二元形式の族はより多くのヒットを生むか（Grok、検証済み）
 FA25	Is the H− / H+ asymmetry of congruences an abc signal? (Grok, checked)	合同の H− / H+ の非対称性は abc の信号か（Grok、検証済み）
+FA22	Can W be bounded on average over Lucas lines, prime by prime?	リュカ直線の平均で W を素数ごとに抑えられるか
