@@ -19,7 +19,7 @@ On 8 December, for paper A (DOI 10.5281/zenodo.25005963), Julien normalised the 
 ## Reading a record
 Three boxes. (a) Measurements on seeds or catalogues: statistics, not proofs. (b) Exhaustive censuses: proofs of finite cases, almost always already known. (c) Readings.
 
-Verdicts are dead, undetermined or alive; for box (b), true (known) or true (possibly new). They were reread on 11 December and narrowed wherever the plan could not support as much.
+Verdicts are dead, undetermined or alive; for box (b), true (known) or true (possibly new). They were reread on 11 December and narrowed wherever the plan could not support as much. A test marked "in progress" has its plan sealed and published here before any result, which dates the idea.
 
 Statement numbers follow M. Rubinstein's notes. The ones most often bordered: 4 (abc over Q), 7 (Szpiro), 8 (sharp Szpiro: Faltings height, Tamagawa), 9 (Frey's height conjecture) and 17 (sharp Mordell, of which abc is the genus-0, three-point case).
 

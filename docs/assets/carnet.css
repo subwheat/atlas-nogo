@@ -101,3 +101,5 @@ input[type=range]{accent-color:var(--accent)}
 :lang(ja){--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif}
 :lang(ja) .lede{font-style:normal}
 [lang=fr]{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.encours{--c:var(--muted)}
+.v.encours::before{background:transparent;border-style:dashed}

@@ -55,3 +55,6 @@ V52	Is the shortfall specific to addition?	不足は加法に固有か
 V53	V52's jump against the coprime null	互いに素なヌルに対する V52 の跳び
 V54	V50 and V51 under the coprime null	互いに素なヌル下での V50 と V51
 V56	Congruence budget of a chamber	部屋の合同予算
+V58	Where does a hit store its Tamagawa surplus?	ヒットは玉河数の余剰をどこに蓄えるか
+V59	Does the repressed stock go into Sha?	抑え込まれた蓄えは Sha に入るか
+LW1	Lucas–Wieferich primes on the dyadic line x² + 7y² = 2^m	二進直線 x² + 7y² = 2^m 上のリュカ–ヴィーフェリッヒ素数

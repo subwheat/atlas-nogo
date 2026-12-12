@@ -19,7 +19,7 @@ Le 8 décembre, pour le papier A (DOI 10.5281/zenodo.25005963), Julien a normali
 ## Lire une fiche
 Trois cases. (a) Mesures sur des graines ou des catalogues : des statistiques, pas des preuves. (b) Recensements exhaustifs : des preuves de cas finis, presque toujours déjà connues. (c) Lectures.
 
-Les verdicts sont mort, indéterminé ou vivant ; pour la case (b), vrai (connu) ou vrai (peut-être neuf). Ils ont été relus le 11 décembre et resserrés là où le plan ne pouvait pas en dire autant.
+Les verdicts sont mort, indéterminé ou vivant ; pour la case (b), vrai (connu) ou vrai (peut-être neuf). Ils ont été relus le 11 décembre et resserrés là où le plan ne pouvait pas en dire autant. Un test « en cours » a son plan scellé et publié ici avant tout résultat : cela date l'idée.
 
 Les numéros d'énoncés sont ceux des notes de M. Rubinstein. Les plus touchés : 4 (abc sur Q), 7 (Szpiro), 8 (Szpiro fin : hauteur de Faltings, Tamagawa), 9 (conjecture de hauteur de Frey) et 17 (Mordell fin, dont abc est le cas du genre 0 à trois points).
 

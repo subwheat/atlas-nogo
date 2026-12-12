@@ -15,7 +15,7 @@ CNAME = "sorry-abc.org"  # domaine personnalisé ; "" pour le débrancher
 HITS = "v51_hits_c3e7.txt"
 HITS_SHA = "983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6"
 VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
-          "vrai (connu)": "vrai-connu", "vrai (peut-être neuf)": "vrai-neuf"}
+          "vrai (connu)": "vrai-connu", "vrai (peut-être neuf)": "vrai-neuf", "en cours": "encours"}
 LANGS = ["fr", "en", "ja"]
 LANG_NAME = {"fr": "FR", "en": "EN", "ja": "日本語"}
 PREFIX = {"fr": "", "en": "en/", "ja": "ja/"}
@@ -24,7 +24,7 @@ S = {  # chaînes de l'interface
  "fr": dict(
   title="Atlas des no-go", nav=["Carte", "Plan des hits", "Fiches", "Dépôt"], theme="clair / sombre",
   foot="Atlas des no-go du papier C · Julien Tournier &amp; AI · texte CC BY 4.0, code MIT",
-  sources="sources", verdicts=dict(zip(VCLASS, ["mort", "indéterminé", "vivant", "vrai (connu)", "vrai (peut-être neuf)"])),
+  sources="sources", verdicts=dict(zip(VCLASS, ["mort", "indéterminé", "vivant", "vrai (connu)", "vrai (peut-être neuf)", "en cours"])),
   cases={"a": "graines / statistique", "b": "recensement exhaustif", "c": "lecture"}, case="case",
   sections=[("abc", "abc et courbes de Frey"), ("farey", "Farey, pavages et 12-gone"),
             ("kit", "Le kit (section à part : ne borde aucun énoncé d'Alpöge)"), ("lecture", "Lectures de l'archive (case c)")],
@@ -43,6 +43,7 @@ S = {  # chaînes de l'interface
   click="Cliquez un point.", top_h="Les douze meilleurs", top_th=["#", "Triplet", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produit par <code>data/v51_hits.py</code> : on énumère les entiers de petit radical et on teste le partenaire. La qualité q = log c / log rad(abc) est recalculée dans le navigateur.",
   plan="Plan scellé",
+  encours_h="En cours : plan scellé et publié avant le résultat",
   js=dict(locale="fr-FR", band_farey="Farey, pavages et 12-gone : hors archive", band_kit="Le kit : ne borde aucun énoncé",
           enonce="Énoncé", constantes="Constantes", ends="se termine par", bornes1="borne", bornesN="bornes",
           none="Aucune fiche ne borde encore cet énoncé.", bordered="Énoncé bordé", open="Ouvrir la fiche →",
@@ -52,7 +53,7 @@ S = {  # chaînes de l'interface
  "en": dict(
   title="Atlas of no-go results", nav=["Map", "Hits plane", "Records", "Repository"], theme="light / dark",
   foot="Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT",
-  sources="sources", verdicts=dict(zip(VCLASS, ["dead", "undetermined", "alive", "true (known)", "true (possibly new)"])),
+  sources="sources", verdicts=dict(zip(VCLASS, ["dead", "undetermined", "alive", "true (known)", "true (possibly new)", "in progress"])),
   cases={"a": "seeds / statistics", "b": "exhaustive census", "c": "reading"}, case="box",
   sections=[("abc", "abc and Frey curves"), ("farey", "Farey, tilings and the 12-gon"),
             ("kit", "The kit (separate section: borders no statement of Alpöge's)"), ("lecture", "Readings of the archive (box c)")],
@@ -72,6 +73,7 @@ S = {  # chaînes de l'interface
   click="Click a point.", top_h="The twelve best", top_th=["#", "Triple", "q"], source_h="Source",
   source_p="Catalogue {link} (SHA-256 <code>{sha}</code>), produced by <code>data/v51_hits.py</code>: enumerate the integers of small radical and test the partner. The quality q = log c / log rad(abc) is recomputed in the browser.",
   plan="Sealed plan",
+  encours_h="In progress: plan sealed and published before the result",
   js=dict(locale="en-GB", band_farey="Farey, tilings and the 12-gon: outside the archive", band_kit="The kit: borders no statement",
           enonce="Statement", constantes="Constants", ends="ends with", bornes1="border", bornesN="borders",
           none="No record borders this statement yet.", bordered="Statement bordered", open="Open the record →",
@@ -81,7 +83,7 @@ S = {  # chaînes de l'interface
  "ja": dict(
   title="ノーゴー・アトラス", nav=["地図", "ヒット平面", "カード", "リポジトリ"], theme="ライト / ダーク",
   foot="論文 C のノーゴー・アトラス · Julien Tournier &amp; AI· 本文 CC BY 4.0、コード MIT",
-  sources="ソース", verdicts=dict(zip(VCLASS, ["死", "未決", "生存", "真（既知）", "真（新規の可能性）"])),
+  sources="ソース", verdicts=dict(zip(VCLASS, ["死", "未決", "生存", "真（既知）", "真（新規の可能性）", "進行中"])),
   cases={"a": "種・統計", "b": "全数調査", "c": "読解"}, case="区分",
   sections=[("abc", "abc とフライ曲線"), ("farey", "ファレイ、タイリング、12 角形"),
             ("kit", "キット（別枠：アルペーゲの命題を縁取らない）"), ("lecture", "アーカイブの読解（区分 c）")],
@@ -101,6 +103,7 @@ S = {  # chaînes de l'interface
   click="点をクリックしてください。", top_h="上位 12", top_th=["#", "三つ組", "q"], source_h="出典",
   source_p="カタログ {link}（SHA-256 <code>{sha}</code>）、<code>data/v51_hits.py</code> で生成：根基の小さい整数を列挙し、相手を検査する。質 q = log c / log rad(abc) はブラウザで再計算している。",
   plan="封印された計画",
+  encours_h="進行中：結果の前に封印・公開した計画",
   js=dict(locale="ja-JP", band_farey="ファレイ、タイリング、12 角形：アーカイブ外", band_kit="キット：どの命題も縁取らない",
           enonce="命題", constantes="定数", ends="末尾は", bornes1="枚の縁取り", bornesN="枚の縁取り",
           none="この命題を縁取るカードはまだない。", bordered="縁取る命題", open="カードを開く →",
@@ -262,8 +265,10 @@ def main():
                   page(lang, title, head + f'<div lang="fr">{md(body, up, s["heads"])}</div>', f"fiches/{meta['id']}.html"))
 
         rows = []
-        for sec, label in s["sections"]:
-            ms = [m for m in metas if m["section"] == sec]
+        for sec, label in [("__encours", s["encours_h"])] + s["sections"]:
+            ms = [m for m in metas if (m["verdict"] == "en cours" if sec == "__encours" else m["section"] == sec)]
+            if not ms:
+                continue
             rows.append(f"<h2>{html.escape(label)} ({len(ms)})</h2><table><tr>" + "".join(f"<th>{h}</th>" for h in s["th"]) + "</tr>")
             for m in ms:
                 rows.append(f'<tr><td class="id"><a href="fiches/{m["id"]}.html">{m["id"]}</a></td><td>{html.escape(tit(lang, m))}</td>'

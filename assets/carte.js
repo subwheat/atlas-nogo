@@ -7,7 +7,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const VCOL = { "mort": "var(--mort)", "indéterminé": "var(--indet)", "vivant": "var(--vivant)", "vrai (connu)": "var(--vrai)", "vrai (peut-être neuf)": "var(--neuf)" };
+  const VCOL = { "mort": "var(--mort)", "indéterminé": "var(--indet)", "vivant": "var(--vivant)", "vrai (connu)": "var(--vrai)", "vrai (peut-être neuf)": "var(--neuf)", "en cours": "var(--muted)" };
 
   const W = 1000, CX = 500, CY = 470, R1 = 225, R2 = 372;
   const free = D.fiches.filter(f => !f.enonces.length && !f.tous);
@@ -71,8 +71,8 @@
   const drawNg = (f, x, y, anchorAngle) => {
     const g = el("g", { class: "ng", tabindex: 0, role: "link", "aria-label": `${f.id}, ${f.vlabel} : ${f.titre}` }, gN);
     const c = VCOL[f.verdict] || "var(--muted)";
-    const hollow = f.verdict.startsWith("vrai");
-    el("circle", { cx: x, cy: y, r: 7, fill: hollow ? "var(--paper)" : c, stroke: c }, g);
+    const hollow = f.verdict.startsWith("vrai") || f.verdict === "en cours";
+    el("circle", { cx: x, cy: y, r: 7, fill: hollow ? "var(--paper)" : c, stroke: c, "stroke-dasharray": f.verdict === "en cours" ? "2.5 2" : "none" }, g);
     if (f.verdict === "vrai (peut-être neuf)") el("circle", { cx: x, cy: y, r: 3, fill: c }, g);
     let tx = x, ty = y, anchor = "middle";
     if (anchorAngle !== undefined) {
