@@ -11,6 +11,7 @@ import hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHES, PLANS, DOCS, DATA = (os.path.join(ROOT, d) for d in ("fiches", "plans", "docs", "data"))
+CNAME = ""  # "sorry-abc.org" dès que le DNS du domaine répond
 HITS = "v51_hits_c3e7.txt"
 HITS_SHA = "983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6"
 VCLASS = {"mort": "mort", "indéterminé": "indetermine", "vivant": "vivant",
@@ -220,7 +221,10 @@ def main():
     for d in ("fiches", "plans", "data", "assets"):
         os.makedirs(os.path.join(DOCS, d), exist_ok=True)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
-    open(os.path.join(DOCS, "CNAME"), "w").write("sorry-abc.org\n")   # domaine personnalisé (GitHub Pages)
+    if CNAME:
+        open(os.path.join(DOCS, "CNAME"), "w").write(CNAME + "\n")   # domaine personnalisé (GitHub Pages)
+    elif os.path.exists(os.path.join(DOCS, "CNAME")):
+        os.remove(os.path.join(DOCS, "CNAME"))
     for a in os.listdir(os.path.join(ROOT, "assets")):
         shutil.copy(os.path.join(ROOT, "assets", a), os.path.join(DOCS, "assets", a))
 
