@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA10.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA10.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA10.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA10.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA10.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA10.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA10.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA10.md</h1><p>SHA-256 : <code>48ec4e8119007975b7b5bdd864bc42eb195256a97a3dc0e9341bb3e9403ff98a</code></p><pre># PREREG FA10 — l&#x27;excès moyen de la ligne dyadique vaut-il exactement ln 2 ?
+
+Scellé le 2026-12-12 à 09:24 (Paris), avant le calcul. Demande de Julien (09:23, « lance les deux »). Contexte : fiche T5 de la note familles_abc (papier_C/familles_abc/T5_T8/), excès moyen ≈ 0,687 sur n ≤ 200 000, proche de ln 2 ≈ 0,693.
+
+## Objet
+Ligne D_n = (V_n², 7U_n², 2^(n+2)), suite de Lucas (u, v) = (1, 2). Excès E_n = log(c / rad abc) = A_n + log G&#x27;_2n + Ω_n − ½ log 7, où A_n = −log|sin 2nθ| (θ = arctan √7), G&#x27;_2n = produit des p^(v_p(2n)) sur les premiers impairs p | 2n avec z(p) | 2n (z = rang d&#x27;apparition, z(7) = 7), Ω_n = terme de Lucas–Wieferich.
+
+## Prédiction exacte (calcul de densité, spéculation jusqu&#x27;à vérification)
+Moyenne limite c* = ln 2 + S + L − ½ log 7, avec
+- ln 2 = moyenne de A_n (si 2nθ/π est équiréparti) ;
+- S = Σ_{p impair} log p / ((p − 1)·z&#x27;_p), z&#x27;_p = z(p)/pgcd(z(p), 2) pour p ≠ 7, z&#x27;_7 = 1 ;
+- L = contribution des Lucas–Wieferich ; avec le seul connu sous 10^11 (96 479, z = 48 240) : L ≈ log 96 479 / 24 120.
+Donc « c* = ln 2 » équivaut à S + L = ½ log 7.
+
+## Calcul
+S tronqué à p ≤ 10^6 et p ≤ 10^7 (rang z(p) exact, programme C) ; l&#x27;écart entre les deux estime la queue. Contrôle : la moyenne empirique M(200 000) de T5 doit être proche de c*, à la dérive de convergence près.
+
+## Critère
+TUÉE (« ln 2 n&#x27;est qu&#x27;une coïncidence ») si |S + L − ½ log 7| &gt; max(10⁻³, 10 × écart(10^6 → 10^7)).
+SURVIT (« ln 2 structurel ») sinon.
+Pari de Claude : TUÉE.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
