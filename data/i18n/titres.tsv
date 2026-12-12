@@ -84,4 +84,5 @@ FA30	Does the largest prime factor of aⁿ − bⁿ exceed n^(3/2) except for ra
 FA29	On almost every Lucas line, where must the excess of a strong hit come from? (proved statement, one part conditional)	ほぼすべてのルーカス直線で、強いヒットの超過はどこから来るべきか（証明済みの命題、一部は条件付き）
 FA31	Does the large-power threshold in cyclotomic factors, made uniform, exclude hits? (proved statement, bordered no-go at rank 17)	円分因子の大きなべきの閾値を一様にすると、ヒットを除外できるか（証明済みの命題、ランク17で境界づけられた no-go）
 FA32	At rank 17, what do the local congruences of the two degree-8 factors see? (proved statement, limit of one kind of sieve)	ランク17で、2つの8次因子の局所合同式は何を見るか（証明済みの命題、ある種の篩の限界）
+FA33	At rank 17, are the 36 lines with a double repetition in the box Q ≤ 20,000 more than chance? (recount and noise)	ランク17で、Q ≤ 20,000 の箱にある二重反復の36本の直線は偶然より多いか（再計算とノイズ）
 FA34	Does "Theorem B" of the OpenAI abc preprint close rank 17? (yes conditionally, but it is abc: rank 17 alone is already equivalent to abc)	OpenAI の abc プレプリントの「定理B」はランク17を閉じるか（条件付きで閉じるが、それは abc そのもの：ランク17だけで abc と同値）
