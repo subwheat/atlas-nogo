@@ -4,6 +4,7 @@ Atlas des no-go — fiche FA26 : verrou formel du « théorème 1/p ».
 Énoncé (p premier impair, U_n(P,Q) suite de Lucas, D = P² − 4Q, τ rang d'apparition de p) :
 pour toute classe (P₀,Q₀) mod p avec p ∤ Q₀·D₀, exactement p des p² relèvements
 (P,Q) mod p² vérifient U_τ(P,Q) ≡ 0 mod p² (« Lucas–Wieferich »). Proportion : 1/p.
+Généralisation : modulo p^(j+1), exactement p^j des p^(2j) relèvements ; proportion p^(−j).
 
 Résultat connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 Preuve informelle : notes/FA26_preuve_proportion_LW.md.
@@ -441,5 +442,155 @@ theorem dvd_U_iff (P Q : ℤ) (N n : ℕ) :
   rw [← h, ZMod.intCast_zmod_eq_zero_iff_dvd]
 
 end Principal
+
+/-! ## Généralisation modulo p^k
+
+Cadre abstrait : `R` anneau fini, `π : R → K` surjection vers un corps, et tout élément
+dont la réduction est non nulle est régulier (modèle : R = ℤ/p^(j+1), K = ℤ/p).
+Unicité par Taylor ; existence par comptage (une injection d'un ensemble fini dans
+lui-même est surjective). -/
+
+section HenselK
+
+variable {R K : Type*} [CommRing R] [Field K] (π : R →+* K)
+
+/-- Racine unique au-dessus de P₀, pour chaque relèvement Q de Q₀. -/
+theorem hensel_unique_root [Finite R] (hsurj : Function.Surjective π)
+    (hreg : ∀ x, π x ≠ 0 → ∀ h, x * h = 0 → h = 0)
+    {P₀ Q₀ : K} {n : ℕ} (hU : U P₀ Q₀ n = 0) (hd : dU P₀ Q₀ n ≠ 0)
+    {Q : R} (hQ : π Q = Q₀) : ∃! P : R, π P = P₀ ∧ U P Q n = 0 := by
+  obtain ⟨P₁, hP₁⟩ := hsurj P₀
+  have key : ∀ a b : R, π a = P₀ → π b = P₀ → U a Q n = U b Q n → a = b := by
+    intro a b ha hb hab
+    obtain ⟨c, hc⟩ := taylor a (b - a) Q n
+    have e1 : a + (b - a) = b := by ring
+    rw [e1] at hc
+    have h0 : (dU a Q n + (b - a) * c) * (b - a) = 0 := by
+      linear_combination (-1 : R) * hc - hab
+    have hne : π (dU a Q n + (b - a) * c) ≠ 0 := by
+      rw [map_add, map_mul, map_sub, ha, hb, sub_self, zero_mul, add_zero, map_dU, ha, hQ]
+      exact hd
+    have h1 := hreg _ hne _ h0
+    linear_combination (-1 : R) * h1
+  have hlift : ∀ h : {h : R // π h = 0}, π (P₁ + h.1) = P₀ := by
+    intro h
+    rw [map_add, hP₁, h.2, add_zero]
+  let g : {h : R // π h = 0} → {h : R // π h = 0} := fun h =>
+    ⟨U (P₁ + h.1) Q n, by rw [map_U, hlift h, hQ, hU]⟩
+  have ginj : Function.Injective g := by
+    intro h h' e
+    have e' : U (P₁ + h.1) Q n = U (P₁ + h'.1) Q n := congrArg Subtype.val e
+    exact Subtype.ext (add_left_cancel (key _ _ (hlift h) (hlift h') e'))
+  obtain ⟨h, hh⟩ := (Finite.injective_iff_surjective.1 ginj) ⟨0, map_zero π⟩
+  have hh' : U (P₁ + h.1) Q n = 0 := congrArg Subtype.val hh
+  refine ⟨P₁ + h.1, ⟨hlift h, hh'⟩, ?_⟩
+  rintro P ⟨hP, hPU⟩
+  exact key _ _ hP (hlift h) (hPU.trans hh'.symm)
+
+/-- Si chaque relèvement de Q₀ porte une unique racine, les solutions se comptent comme
+les relèvements de Q₀. -/
+theorem card_of_unique {P₀ Q₀ : K} {n : ℕ}
+    (H : ∀ Q : R, π Q = Q₀ → ∃! P : R, π P = P₀ ∧ U P Q n = 0) :
+    Nat.card {x : R × R // π x.1 = P₀ ∧ π x.2 = Q₀ ∧ U x.1 x.2 n = 0}
+      = Nat.card {Q : R // π Q = Q₀} := by
+  apply Nat.card_eq_of_bijective
+    (fun x : {x : R × R // π x.1 = P₀ ∧ π x.2 = Q₀ ∧ U x.1 x.2 n = 0} =>
+      (⟨x.1.2, x.2.2.1⟩ : {Q : R // π Q = Q₀}))
+  constructor
+  · rintro ⟨⟨P, Q⟩, hP, hQ, hPU⟩ ⟨⟨P', Q'⟩, hP', hQ', hPU'⟩ h
+    have hQQ : Q = Q' := congrArg Subtype.val h
+    subst hQQ
+    obtain ⟨P₂, -, huniq⟩ := H Q hQ
+    have hPP : P = P' := (huniq P ⟨hP, hPU⟩).trans (huniq P' ⟨hP', hPU'⟩).symm
+    subst hPP
+    rfl
+  · rintro ⟨Q, hQ⟩
+    obtain ⟨P, ⟨hP, hPU⟩, -⟩ := H Q hQ
+    exact ⟨⟨(P, Q), hP, hQ, hPU⟩, rfl⟩
+
+/-- |R| = |K| · |fibre|, pour chaque fibre de π. -/
+theorem card_eq_mul_fiber (hsurj : Function.Surjective π) (a : K) :
+    Nat.card R = Nat.card K * Nat.card {y : R // π y = a} := by
+  choose s hs using hsurj
+  rw [← Nat.card_prod]
+  apply Nat.card_eq_of_bijective
+    (fun x : R => ((π x, ⟨x - s (π x) + s a, by rw [map_add, map_sub, hs, hs, sub_self, zero_add]⟩) :
+      K × {y : R // π y = a}))
+  constructor
+  · intro x x' e
+    have e1 : π x = π x' := congrArg Prod.fst e
+    have e2 : x - s (π x) + s a = x' - s (π x') + s a :=
+      congrArg (fun t : K × {y : R // π y = a} => t.2.1) e
+    rw [e1] at e2
+    linear_combination e2
+  · rintro ⟨b, y, hy⟩
+    have hx : π (y - s a + s b) = b := by rw [map_add, map_sub, hy, hs, hs, sub_self, zero_add]
+    refine ⟨y - s a + s b, Prod.ext hx (Subtype.ext ?_)⟩
+    show y - s a + s b - s (π (y - s a + s b)) + s a = y
+    rw [hx]
+    ring
+
+end HenselK
+
+/-! ## Le théorème modulo p^(j+1) : proportion p^(−j) -/
+
+section Puissance
+
+variable (p : ℕ) [Fact p.Prime] (j : ℕ)
+
+/-- Réduction ℤ/p^(j+1) → ℤ/p. -/
+abbrev redk : ZMod (p ^ (j + 1)) →+* ZMod p :=
+  ZMod.castHom (dvd_pow_self p (Nat.succ_ne_zero j)) (ZMod p)
+
+theorem zreg (x : ZMod (p ^ (j + 1))) (hx : redk p j x ≠ 0) (h : ZMod (p ^ (j + 1)))
+    (hxh : x * h = 0) : h = 0 := by
+  have hp : p.Prime := Fact.out
+  have : NeZero (p ^ (j + 1)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  obtain ⟨a, rfl⟩ := ZMod.natCast_zmod_surjective x
+  obtain ⟨b, rfl⟩ := ZMod.natCast_zmod_surjective h
+  rw [map_natCast, Ne, ZMod.natCast_eq_zero_iff] at hx
+  rw [← Nat.cast_mul, ZMod.natCast_eq_zero_iff] at hxh
+  rw [ZMod.natCast_eq_zero_iff]
+  have hcop : Nat.Coprime (p ^ (j + 1)) a :=
+    Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hx)
+  exact hcop.dvd_of_dvd_mul_left hxh
+
+/-- Chaque classe modulo p a p^j relèvements modulo p^(j+1). -/
+theorem card_fiber_pow (a : ZMod p) :
+    Nat.card {y : ZMod (p ^ (j + 1)) // redk p j y = a} = p ^ j := by
+  have hp : p.Prime := Fact.out
+  have h := card_eq_mul_fiber (redk p j) (ZMod.castHom_surjective _) a
+  rw [Nat.card_zmod, Nat.card_zmod] at h
+  exact Nat.eq_of_mul_eq_mul_left hp.pos (h.symm.trans (pow_succ' p j))
+
+/-- **Théorème modulo p^(j+1) (FA26).** Soit p un premier impair, (P₀,Q₀) une classe
+modulo p avec Q₀ ≠ 0 et P₀² − 4Q₀ ≠ 0, et τ le rang d'apparition de p. Alors exactement
+p^j des p^(2j) couples (P,Q) modulo p^(j+1) au-dessus de (P₀,Q₀) vérifient
+U_τ(P,Q) ≡ 0 (mod p^(j+1)). Proportion : p^(−j), soit p^(−(k−1)) pour k = j + 1. -/
+theorem lucas_wieferich_count_pow (hp2 : p ≠ 2) (P₀ Q₀ : ZMod p) (hQ : Q₀ ≠ 0)
+    (hD : P₀ ^ 2 - 4 * Q₀ ≠ 0) (τ : ℕ) (hτ : IsRank P₀ Q₀ τ) :
+    Nat.card {x : ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)) //
+      redk p j x.1 = P₀ ∧ redk p j x.2 = Q₀ ∧ U x.1 x.2 τ = 0} = p ^ j := by
+  have hp : p.Prime := Fact.out
+  have : NeZero (p ^ (j + 1)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  rw [card_of_unique (redk p j) (fun Q hQ' =>
+    hensel_unique_root (redk p j) (ZMod.castHom_surjective _) (zreg p j) hτ.2.1
+      (dU_ne_zero p hp2 P₀ Q₀ hQ hD τ hτ) hQ'), card_fiber_pow]
+
+/-- Il y a p^(2j) relèvements de (P₀,Q₀) modulo p^(j+1). -/
+theorem card_all_lifts_pow (P₀ Q₀ : ZMod p) :
+    Nat.card {x : ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)) //
+      redk p j x.1 = P₀ ∧ redk p j x.2 = Q₀} = p ^ (2 * j) := by
+  have e : {x : ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)) //
+        redk p j x.1 = P₀ ∧ redk p j x.2 = Q₀}
+      ≃ {P : ZMod (p ^ (j + 1)) // redk p j P = P₀}
+        × {Q : ZMod (p ^ (j + 1)) // redk p j Q = Q₀} :=
+    { toFun := fun x => (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
+      invFun := fun y => ⟨(y.1.1, y.2.1), y.1.2, y.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [Nat.card_congr e, Nat.card_prod, card_fiber_pow, card_fiber_pow, ← pow_add, two_mul]
+
+end Puissance
 
 end Atlas.LucasWieferich
