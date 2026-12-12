@@ -81,3 +81,4 @@ FA26	Can W be bounded on average over Lucas lines, prime by prime?	リュカ直�
 FA27	The countdown: do strong hits pinch toward small primes?	カウントダウン：強いヒットは小さな素数へ収束するか
 FA28	Is the mean of W over Lucas lines, truncated at X^(3/2−δ), finite without abc? (proved statement)	X^(3/2−δ) で切ったルーカス直線上の W の平均は abc なしで有限か（証明済みの命題）
 FA30	Does the largest prime factor of aⁿ − bⁿ exceed n^(3/2) except for rare n? (Jaswal's statement tested)	aⁿ − bⁿ の最大素因数はまれな n を除き n^(3/2) を超えるか（Jaswal の主張の検証）
+FA29	On almost every Lucas line, where must the excess of a strong hit come from? (proved statement, one part conditional)	ほぼすべてのルーカス直線で、強いヒットの超過はどこから来るべきか（証明済みの命題、一部は条件付き）

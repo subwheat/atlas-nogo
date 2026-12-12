@@ -1,0 +1,380 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Nm}{N}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+
+\title[Strong hits on Lucas lines]{Where the excess of a strong hit must come from on almost every Lucas line}
+\author{Julien Tournier \& AI}
+\date{12 December 2026}
+
+\begin{document}
+\begin{abstract}
+We continue note FA28 on the norm triples $V_n^2+|D|U_n^2=4Q^n$ of the Lucas lines $(P,Q)$ of height
+$Q\le X$. Without any $abc$-type hypothesis we show:
+(i) for a proportion $1-o(1)$ of lines, simultaneously for all large $n$, a hit of quality $q_n>q_0$
+must draw an excess $\ge\frac c4n\log X$, $c=1-1/q_0$, from Lucas--Wieferich primes beyond
+$X^{3/2-\delta}$;
+(ii) for almost every line there is no hit with $q_n>q_0$ for $n\le10$ (any $q_0>1$), $n\le12$
+($q_0\ge11/9$) and $n\le16$ ($q_0\ge13/10$), via a counting lemma for large powers dividing a
+cyclotomic factor of fixed degree;
+(iii) a part of the Lucas--Wieferich weight beyond $X^{3/2}$ has mean $\ll X^{-1/100}$;
+(iv) on a fixed line, a late strong hit forces a Lucas--Wieferich prime with $\tau'_p>n/T(n)$ and
+$p>nT(n)$. None of this gives a window $N(X)\to\infty$.
+\end{abstract}
+\maketitle
+
+\section{Setting}
+Notation is that of FA28 \cite{FA28}. $B_X$ is the set of $(P,Q)\in\Z_{>0}^2$ with $1<Q\le X$, $P^2<4Q$,
+$\gcd(P,Q)=1$, with the uniform probability $\mathbb P_X$; $|B_X|\asymp X^{3/2}$. $D=P^2-4Q$,
+$\alpha,\beta=\bar\alpha$, $\gamma=\alpha/\beta$, $U_n,V_n$, the primitive triple $(a_n,b_n,c_n)$ of
+$V_n^2+|D|U_n^2=4Q^n$ (divided by $g_n\mid4$), $E_n=\log(c_n/\rad(a_nb_nc_n))$,
+$q_n=\log c_n/\log\rad(a_nb_nc_n)$. A \emph{good} prime is $p\nmid2QD$; for it $s=\tau_p$ (rank),
+$m=\tau'_p=s/\gcd(2,s)$, $r_p=v_p(U_s)$, $w_p=(r_p-1)\log p/m$, $W_Y=\sum_{p\le Y}w_p$ over good primes.
+Theorem~A of \cite{FA28}: for fixed $0<\delta<3/2$ and $Y=X^{3/2-\delta}$, $\mathbb E_{B_X}W_Y\to
+C_L<\infty$. By \cite[Prop.~2]{FA17},
+\begin{equation}\label{eq:dec}
+E_n=-\log|\sin2n\varphi|+\Delta(U_{2n})+K_n,\quad
+K_n=\log\tfrac2{g_n}+\tfrac12\log|D|-\log\rad(2QD)+\log\rad\gcd(2D,U_{2n}),
+\end{equation}
+with $\alpha=\sqrt Qe^{i\varphi}$ and $\Delta(t)=\log(|t|/\rad t)$; $|K_n|\ll\log Q$.
+The height of $\gamma$ is $h(\gamma)=\frac12\log Q$: its minimal polynomial is $QT^2-(P^2-2Q)T+Q$,
+primitive since $\gcd(Q,P^2-2Q)=1$, and $|\gamma|=1$.
+
+\section{A strong hit draws its excess from the tail}
+For $q_0>1$ put $c=1-1/q_0$ and, with $Y=X^{3/2-\delta}$,
+\[
+b^{>Y}_m=\sum_{\substack{p>Y\ \rm good\\ \tau'_p=m}}(r_p-1)\log p,\qquad B^{>Y}_n=\sum_{m\mid n}b^{>Y}_m .
+\]
+\begin{theorem}\label{thm:tail}
+There is $n_0(q_0)$, independent of the line, such that with probability $1-o(1)$ under $\mathbb P_X$,
+simultaneously for all $n\ge n_0(q_0)$:
+\[
+q_n>q_0\ \Longrightarrow\ B^{>Y}_n\ge\tfrac c4\,n\log X .
+\]
+\end{theorem}
+\begin{proof}[Proof (relies on cited results)]
+\emph{Angle, uniformly in the line.} $2|\sin2n\varphi|=|\gamma^{2n}-1|=\prod_{j\mid2n}|\Phi_j(\gamma)|$.
+Bilu--Gun--Hong \cite[Prop.~8.1(ii)]{BGH} gives, for $\gamma$ of degree $2$ not a root of unity,
+$\log|\Phi_j(\gamma)|\ge-10^{14}\cdot2^5\,h(\gamma)\,2^{\omega(j)}\log^*j$ with an absolute constant. Since
+$\sum_{j\mid N}2^{\omega(j)}=d(N^2)\le d(N)^2$,
+\[
+-\log|\sin2n\varphi|\le\log2+1.6\cdot10^{15}\log Q\;d(2n)^2\log^*(2n).
+\]
+No discriminant enters this bound; this is what makes $n_0(q_0)$ independent of the line.
+
+\emph{Valuations.} By Murru--Sanna \cite[Thm.~1.5]{MS} (with $b=-Q$, $\Delta=D$): for a good prime,
+$v_p(U_{2n})=r_p+v_p(2n)$ if $m\mid n$ and $0$ otherwise; for $p\mid D$, $p\ge5$, only $v_p(2n)$ remains;
+at $3\mid D$ the constant is $v_3(U_3)-1$, and at $2$ only $U_2=P$, $U_3$, $U_6$ enter, so these
+corrections are $O(\log Q)$. Primes of $Q$ do not divide $U_n$. The terms $v_p(2n)\log p$ add up to at most
+$\log2n$. Good primes $p\le Y$ with $m\mid n$ contribute $\sum m\,w_p\le nW_Y$. Hence
+\[
+E_n\le B^{>Y}_n+nW_Y+O\bigl(\log Q\,d(2n)^2\log(2n)\bigr)
+\]
+with an absolute implied constant.
+
+\emph{Probability.} By Theorem~A and Markov, $W_Y\le\sqrt{\log X}$ outside a proportion
+$O(1/\sqrt{\log X})$ of lines; $Q\ge\sqrt X$ outside a proportion $O(X^{-3/4})$. This event does not depend
+on $n$. Since $g_n\mid4$, $c_n\ge Q^n$, and $q_n>q_0$ iff $E_n>c\log c_n$. So $E_n>cn\log Q$. Choose $n_0$
+so that the error term is $\le\frac c4n\log Q$ for $n\ge n_0$; for $X$ large $nW_Y\le n\sqrt{\log X}\le
+\frac c4n\log Q$. Then $B^{>Y}_n\ge\frac c2n\log Q\ge\frac c4n\log X$.
+\end{proof}
+
+\begin{corollary}\label{cor:rank}
+On the event of Theorem~\ref{thm:tail}, for each such hit one prime $p>Y$ with $m=\tau'_p\mid n$ satisfies
+\[
+m\gg_{q_0}\frac n{d(n)},\qquad p(r_p-1)\gg_{q_0}\frac{n^2\log X}{d(n)^2\log^2(2n\log X)} .
+\]
+\end{corollary}
+\begin{proof}[Proof (elementary)]
+Some $m\mid n$ carries $b^{>Y}_m\ge\frac c4n\log X/d(n)$. Every good $p$ with $\tau'_p=m$ divides
+$U_{2m}$ with exponent $r_p$ (as $p\nmid2m$, since $m\mid p\pm1$), so $b^{>Y}_m\le\log|U_{2m}|\le m\log Q+\log2$;
+this gives the first bound and $m\ge3$. Let $T$ be the maximum of $p(r_p-1)$ over these primes. They satisfy
+$p\equiv\pm1\bmod m$, $p\ge m-1$, $p\le T$, so
+$b^{>Y}_m\le T\sum_{p\le T,\,p\equiv\pm1(m)}\frac{\log p}p\ll\frac Tm\log^2(2T)$. If $T\ge n^2\log X$ we are
+done; otherwise bound the logarithm and conclude.
+\end{proof}
+
+\begin{remark}[where it breaks]
+For $n\le Y^\theta$ every prime of Theorem~\ref{thm:tail} has $m\le n<p^\theta$: a large rank relative to
+$n$ may be a small rank relative to $p$. A giant prime with $r_p=2$ can weigh $\log p$ while being invisible
+in $W_Y$; $p^2\mid U_{2m}$ only gives $p^2\le2X^m$. Corollary~\ref{cor:rank} is a lower bound where an upper
+bound, or a count of exceptions, would be needed. A sufficient (open) statement for a growing window is
+$\mathbb P_X\{\max_{n_0\le n\le N(X)}B^{>Y}_n/n\ge\frac c4\log X\}=o(1)$.
+\end{remark}
+
+\section{Fixed index}
+Fix $n$, take $Y=X^{7/5}$ and $Z=X^{3/2}\sqrt{\log X}$. $O_P(1)$ denotes a family that is tight under
+$\mathbb P_X$.
+
+\begin{lemma}\label{lem:fact}
+For $s\ge3$ let $\vartheta_s=2+\zeta_s+\zeta_s^{-1}$, $d_s=\varphi(s)/2$, and
+$F_s(A,B)=\Nm_{\Q(\vartheta_s)/\Q}(A-\vartheta_sB)$. Then
+$U_{2n}=\pm P\prod_{s\mid2n,\,s\ge3}F_s(P^2,Q)$ and $|F_s(P^2,Q)|\ll_sX^{d_s}$. A good prime of rank $s\ge3$,
+$p>2n$, has all its valuation $r_p$ in $F_s$; good primes of rank $2$ divide $P$, and $p^2\nmid P$ for $p>Y$.
+\end{lemma}
+\begin{proof}[Proof (elementary)]
+$U_{2n}=\beta^{2n-1}\prod_{s\mid2n,s\ge2}\Phi_s(\gamma)$, $\Phi_2(\gamma)=P/\beta$, and pairing $\zeta,\zeta^{-1}$,
+$(\gamma-\zeta)(\gamma-\zeta^{-1})=\gamma(P^2/Q-\vartheta)$, so $\Phi_s(\gamma)=\gamma^{d_s}Q^{-d_s}F_s(P^2,Q)$.
+As $\sum_{s\mid2n,s\ge3}d_s=n-1$, the powers of $\alpha,\beta$ cancel. A prime $p\mid F_t$ has rank $t$ or
+$t=sp^i$; the latter is impossible for $p>2n$. Finally $P<2\sqrt X<\sqrt Y$.
+\end{proof}
+
+\begin{proposition}\label{prop:fixed}
+For fixed $n$: $E_n=-\frac32\log X+B^{>Z}_n+O_P(1)$ and $\log c_n=n\log X+O_P(1)$.
+\end{proposition}
+\begin{proof}[Proof (elementary, given Theorem~A)]
+Outside an arbitrarily small proportion of lines, $Q/X$, $|D|/X$ and $|\sin2n\varphi|$ are bounded away from
+$0$: after scaling $(P/\sqrt X,Q/X)$ their zeros lie on finitely many null curves. Since $\gcd(Q,D)=1$,
+$\log\rad(2QD)=\log Q+\log|D|-\Delta(Q)-\Delta(D)+O(1)$; $\Delta(Q)$ and $\Delta(D)$ are tight (the
+proportion with $\ell^j\mid Q$ or $\ell^j\mid D$ is $O(\ell^{-j}+X^{-1})$ by counting at fixed $P$, with a
+factor $4$ at $\ell=2$; the weighted sum over $\ell^j\le4X$ is $O(1)$). An odd prime dividing $D$ and $U_{2n}$
+divides $2n$ (modulo it $U_{2n}\equiv2n(P/2)^{2n-1}$), so $\log\rad\gcd(2D,U_{2n})\le\log4n$. Hence
+$K_n=-\frac32\log X+O_P(1)$. In $\Delta(U_{2n})$, the primes $2,3$ enter through the fixed polynomials
+$P$, $U_3=P^2-Q$, $U_6=PU_3(P^2-3Q)$, whose zero sets have $\ell$-adic measure $0$, and primitive classes
+are equidistributed \cite[Lemma~4]{FA28}: tight. Good primes $p\le Y$ give $\le nW_Y=O_P(1)$ (Theorem~A,
+$\delta=1/10$). For $Y<p\le Z$: for $p\nmid\disc\prod_{s\mid2n}f_s$ (a fixed nonzero integer), the residue
+$P^2/Q\bmod p^2$ is one of $O_n(1)$ simple roots, and two reduced fractions in $(0,4)$ in one class are at
+distance $\ge p^2/X^2>4$; so each root gives at most one line, and these primes cost
+$O_n(1)\pi(Z)=o(X^{3/2})$ lines.
+\end{proof}
+
+\section{Large powers in a cyclotomic factor of fixed degree}
+\begin{lemma}\label{lem:four}
+Fix $s$ with $d=d_s\ge4$, $e\ge2$ and $b>0$. Then
+\[
+\mathbb P_X\bigl\{\exists\,p>Z:\ p^e\mid F_s(P^2,Q),\ p^e\ge bX^{d-3/2}\bigr\}=o(1).
+\]
+\end{lemma}
+\begin{proof}[Proof (relies on cited results)]
+Write $\vartheta=\vartheta_s$, $\xi=P^2-\vartheta Q\in\Z[\vartheta]$, $F=\Nm\xi=F_s(P^2,Q)$.
+
+\emph{Preparation.} Fix a loss $\rho>0$. By the area argument of Proposition~\ref{prop:fixed} we may assume
+$|F|\gg_{\rho,s}X^d$. We may also assume $\prod_{\ell\le X^\epsilon}\ell^{v_\ell(F)}\le X^{1/10}$ for some
+$\epsilon=\epsilon(\rho,s)>0$: higher powers cost $O_P(1)$ in logarithm since $F\mid U_{2s}$
+(Proposition~\ref{prop:fixed} with $n=s$); for first powers, $\Pr(\ell\mid F)\ll_s1/\ell+1/X$ outside the
+fixed primes of the discriminant and of $\Nm\vartheta$ (fix $P$ and count roots in $Q$), so the expected
+weighted sum is $O_s(\epsilon\log X+1)$; apply Markov.
+
+\emph{Reduction in $\Z[\vartheta]$.} Work with $p$ in a dyadic range $R<p\le2R$, and put $H=R^{1/d}$,
+$M=X^d/R^e\ll_bX^{3/2}$. As $p\nmid\disc$, $p^e\mid F$ forces $t=P^2/Q\bmod p^e$ to be a simple root of the
+minimal polynomial $f_s$ of $\vartheta$. Among the $(\lceil p^{1/d}\rceil+1)^d>p$ polynomials of degree $<d$
+with coefficients in $[0,\lceil p^{1/d}\rceil]$, two take the same value at $t$ modulo $p$; their difference
+$\eta\ne0$ has coefficients $O_s(H)$, lies in the prime $(p,\vartheta-t)$, and $\Nm\eta=up$ with
+$1\le|u|\ll_s1$. Every conjugate of $\eta$ is $\asymp_sH$. Put $\lambda=\xi/\eta^e$.
+
+\emph{Denominators.} Modulo $p^e$, $\Z[\vartheta]/p^e$ splits into the component at $t$ and its complement
+(simple root). On the first, $\xi\equiv0\bmod p^e$; on the complement $\eta$ is invertible (otherwise
+$p^2\mid\Nm\eta$). So $\eta^*=\Nm\eta/\eta\in\Z[\vartheta]$ vanishes modulo $p$ on the complement, and
+$\xi(\eta^*)^e\in p^e\Z[\vartheta]$, i.e.\ $u^e\lambda\in\Z[\vartheta]$. Its conjugates are
+$O_s(X/H^e)=O_s(M^{1/d})$, so there are $O_{s,e}(M)$ choices of $u^e\lambda$ (as $M\gg_s1$).
+
+\emph{Geometry at fixed $\lambda$.} The directions $[\eta]\in\PP^{d-1}$ lie on
+$C_\lambda=\{[y]:\lambda y^e\in\langle1,\vartheta\rangle\}$, i.e.\ in embedding coordinates
+$\lambda_iy_i^e=a-b\vartheta_i$. The morphism $y\mapsto(\lambda_iy_i^e)$ is finite ($\lambda_i\ne0$), so every
+component of $C_\lambda$ dominates the line $\{(a-b\vartheta_i)\}$. Over $\overline\Q(x)$, $x=a/b$, the ratios
+$f_i=c_i(x-\vartheta_i)/(x-\vartheta_1)$, $i\ge2$, have independent divisors $(\vartheta_i)-(\vartheta_1)$ modulo
+$e$, so the Kummer extension has degree $e^{d-1}$ and group $\mu_e^{d-1}$: the generic fibre is transitive.
+$C_\lambda$ is a complete intersection of $d-2$ forms of degree $e$, Cohen--Macaulay and generically reduced,
+hence reduced: a geometrically integral curve of degree $e^{d-2}$. It lies in no hyperplane: the action
+$y_i\mapsto\zeta_iy_i$ ($\zeta_i\in\mu_e$, $e\ge2$) separates the coordinate functions into distinct characters.
+Each direction gives $O_s(1)$ vectors $\eta$, since the gcd $g'$ of the coefficients satisfies $g'^d\mid up$
+with $g'<p$.
+
+\emph{Case $M<X$.} By Castryck--Cluckers--Dittmann--Nguyen \cite[Thm.~2]{CCDN}, an integral projective
+curve of degree $D'$ in $\PP^{d-1}_\Q$ has at most $c(d-1)D'^4B^{2/D'}$ rational points of height $\le B$.
+Here this is $c(d-1)e^{4(d-2)}(C_sH)^{2/e^{d-2}}\ll_{s,e}H$ (as $2/e^{d-2}\le1/2$), uniformly in $\lambda$. The
+total per range is $\ll MH=X^{1/e}M^{1-1/(de)}\le X^{1+(d-1)/(de)}$, and $1+\frac{d-1}{de}<\frac32$ for
+$e\ge2$. Summed over $O(\log X)$ ranges this is $o(X^{3/2})$.
+
+\emph{Case $M\ge X$.} Then $R\le X^{(d-1)/e}$; this case is empty for $(d,e)=(4,2)$. Let
+$h=|F|/p^e\asymp_{\rho,s,e}M<p$ and let $g$ be the product of the exact prime powers $\ell^a\|h$ with
+$\ell>X^\epsilon$; by the preparation $g\gg_\rho X^{9/10}$ and $\omega(g)\ll_s1/\epsilon$. For such $\ell$,
+automatically $\ell\nmid\disc f_s$, $\ell\nmid Q$, $\ell\nmid u$, $\ell\ne p$. At fixed $\lambda,u$,
+$h=|u|^e|\Nm\lambda|$ is fixed. For $\ell^a\|g$, $\eta$ is an $\ell$-unit; modulo $\ell^a$ the linear factor
+where $P^2\equiv rQ$ is determined by $\lambda$, and then $\xi\equiv Q(r-\vartheta)$, so on the complementary
+factor $\eta^e$ is fixed up to a scalar. In an unramified splitting extension, each ratio of two coordinates
+has its $e$-th power fixed, hence at most $e$ values by Hensel: $\eta$ lies in $O_{s,e}(1)$ direction classes
+modulo $\ell^a$ (the scalars are Frobenius-invariant, so in $\Z/\ell^a$; alternatively compute in
+$W(\F_{\ell^f})/\ell^a$). Choices at all $\ell\mid g$ give $O_{\rho,s,e}(1)$ classes. In one class every
+determinant of $d$ vectors $\eta$ is divisible by $g^{d-2}$: modulo $\ell^a$ the vectors lie in a module
+generated by two elements, so after elimination $d-2$ columns vanish modulo $\ell^a$. The determinant is
+$O_s(H^d)=O_s(R)\le X^{(d-1)/e}$, while $g^{d-2}\gg X^{0.9(d-2)}$ and $0.9(d-2)-\frac{d-1}e\ge0.3$ for $d\ge4$,
+$e\ge2$. So it vanishes: the vectors of a class lie in a hyperplane, which meets $C_\lambda$ in
+$\le e^{d-2}$ points. Hence $O_{\rho,s,e}(1)$ lines per $\lambda$.
+
+\emph{Sieve on $\lambda$.} It remains to replace $O(M)$ by $o(M)$. Fix $u$. For a large prime
+$\ell\equiv1\bmod se$, $\Z[\vartheta]/\ell\cong\F_\ell^d$, and for fixed $\ell$ and large $X$, $\eta$ is invertible
+modulo $\ell$. If exactly one component $\lambda_1$ of $\lambda$ vanishes, then $P^2\equiv\vartheta_1Q$ and the
+$d-1$ values $\lambda_i/(\vartheta_1-\vartheta_i)$, $i\ne1$, must lie in one class of
+$\F_\ell^\times/\F_\ell^{\times e}$. The forbidden set (exactly one zero component with these values not in one
+class, or at least two zero components) has density at least
+$d(1-e^{-(d-2)})(1-1/\ell)^{d-1}/\ell$ among residues of $u^e\lambda$. By the Chinese remainder theorem on a
+fixed finite list of such $\ell$, and divergence of $\sum_{\ell\equiv1(se)}1/\ell$ \cite{W}, the density in
+boxes of side $\ge X^{1/d}$ tends to $0$, uniformly for $M\ge X$ once the list is fixed. The ranges with
+$M\ge X$ have $\sum M=O_b(X^{3/2})$ (geometric decay), so they contribute $o(X^{3/2})$. Let $\rho\to0$.
+\end{proof}
+
+\section{Guaranteed windows without strong hits}
+\begin{theorem}\label{thm:windows}
+$\mathbb P_X\{\exists\,1\le n\le N_*:\ q_n>q_0\}=o(1)$, where $N_*=10$ for $1<q_0<11/9$, $N_*=12$ for
+$11/9\le q_0<13/10$, and $N_*=16$ for $q_0\ge13/10$.
+\end{theorem}
+\begin{proof}[Proof (elementary, given the above)]
+By Proposition~\ref{prop:fixed}, a hit at fixed $n$ needs $B^{>Z}_n>(cn+\frac32)\log X-O_P(1)$, and
+$B^{>Z}_n$ is carried by squares of primes $p>Z$ in the factors $F_s$, $s\mid2n$, $s\ge3$
+(Lemma~\ref{lem:fact}). A factor of degree $\le3$ has no such square ($|F_s|\ll X^3<Z^2$). For degree $4$,
+Lemma~\ref{lem:four} with $e=2$ excludes them in probability. The $n$ all of whose factors have degree
+$\le4$ are exactly $1,\dots,10,12,15$; for these $B^{>Z}_n=0$ with probability $1-o(1)$, and no hit occurs.
+
+For degree $5$ or $6$ there is at most one such square per factor, since $Z^4=X^6\log^2X$; cubes are excluded
+by Lemma~\ref{lem:four} with $e=3$. With $e=2$ and $b=e^{-2L}$, the loss $\log p$ is $<\frac{d-3/2}2\log X-L$
+with probability $\to1$, for any fixed $L$. For $n=11$ (two factors of degree $5$),
+$E_{11}\le2\log X-2L+O_P(1)$; for $n=13$ (two of degree $6$), $E_{13}\le3\log X-2L+O_P(1)$. Letting $L\to\infty$
+after bounding the tight terms excludes the thresholds $11/9$ and $13/10$ themselves. For $n=14$ there is one
+factor of degree $6$: $E_{14}\le\frac34\log X+O_P(1)$, excluded for $q_0\ge56/53$. For $n=16$ only the factor of
+degree $8$ remains: two or more repeated primes $>Z$ give $B\le8\log X-2\log Z+O(1)=5\log X-\log\log X+O(1)$;
+a single one has $r\le4$ outside $o(1)$ (Lemma~\ref{lem:four}, $e=5$) and costs at most
+$\frac34(8-\frac32)\log X$. In both cases $E_{16}\le\frac72\log X+O_P(1)<\frac{48}{13}\log X$. For $n=17$ two
+factors of degree $8$ escape this argument.
+\end{proof}
+
+\section{Part of the tail beyond $X^{3/2}$}
+\begin{theorem}\label{thm:beyond}
+With $m=\tau'_p$,
+\[
+\mathbb E_{B_X}\sum_{\substack{X^{8/5}<p\le X^{19/10}\ \rm good\\ m\ge p^{199/200},\ 2\le r_p\le p^{3/4}}}
+\frac{(r_p-1)\log p}m\ll X^{-1/100}.
+\]
+For $r_p\ge3$ (same upper bound on $r_p$) the range can start at $X^{3/2}$.
+\end{theorem}
+\begin{proof}[Proof (elementary)]
+\emph{Products in one field.} Fix $p,m$ and $j,k\ge2$. Group the lines of reduced rank $m$ with $r_p\ge j$ by
+their imaginary quadratic field, of discriminant $-D_0$, $D_0\le4X$. In a group of size $M$, the orientation
+argument of \cite[Lemma~10]{FA28} keeps $MX^{-o(1)}$ lines with at most $X^{o(1)}$ representations per product
+$w$ of $k$ ratios. All such $w$ satisfy $w^{2m}\equiv1\bmod p^j$ at a fixed place above $p$: at most $2m$
+residues ($p\nmid2m$). If two distinct products are congruent, the cross-multiplied numerator $A$ satisfies
+$\bar A=-A$, hence lies in $p^jO_K$ ($A\in\mathfrak p^j$ and $\bar A\in\bar{\mathfrak p}^j$, $p\nmid D_0$); so
+$A/p^j$ is a nonzero algebraic integer of trace $0$, of modulus $\ge\sqrt{D_0}/2$. The denominators have
+product of modulus $\le X^k$ and the products lie on the unit circle, so there are
+$O(1+X^k/(p^j\sqrt{D_0}))$ of them per residue. Taking $k$-th roots and summing over $D_0$:
+\[
+\#\{(P,Q)\in B_X:\ p\ \text{good},\ \tau'_p=m,\ r_p\ge j\}\ll_kX^{1+o(1)}m^{1/k}\bigl(1+X^{k-1/2}/p^j\bigr)^{1/k}.
+\]
+\emph{Summation.} On a dyadic block $p\asymp X^a$ with $m\ge p^\theta$ and $j\le r_p\ll p^\beta$ ($m\mid p\pm1$
+gives $X^{o(1)}$ ranks per prime), the normalized mean is $\ll X^{F+o(1)}$ with
+$F=-\frac12+a(1+\beta-\theta+\theta/k)+(k-\frac12-ja)_+/k$, convex in $a$. With $\theta=199/200$:
+$(j,k,\beta)=(2,4,0)$ gives $F(8/5)=-0.019$ and $F(19/10)=-0.0179$, both $<-1/100$ (layer $r_p=2$);
+$(3,5,0)$ gives $F(3/2)=-0.194$ and $F(19/10)=-0.112$ (layers $3\le r_p<K$). For $r_p\ge K=5\cdot101\cdot4^{100}$,
+the product lemma of \cite[Lemma~10]{FA28} with $k=100$ (separation $p^K>(2X^k)^{4^k}$ holds for $p>X^{1/4}$),
+with at most $2m$ residues, gives $X^{o(1)}m^{1/100}$ lines at fixed rank, and the exponent
+$-\frac32+a(1+\frac34-\frac{99\theta}{100})$ is $-0.047$ at $a=19/10$. The $O(\log X)$ blocks are absorbed.
+\end{proof}
+
+\begin{remark}
+For $r_p>p^{3/4}$ the individual bound $r_p\log p/m\ll\log X$ loses the benefit of the large rank, and the
+product lemma with fixed $k$ gives the exponent $-\frac32+a(1+\frac1k)$, positive for $a>3/2$.
+Theorem~\ref{thm:beyond} covers neither these valuations nor the whole infinite tail.
+\end{remark}
+
+\section{A fixed line}
+For a good $p$ with $s=\tau_p$, a place $\mathfrak p\mid p$ and $a\ge1$:
+$v_{\mathfrak p}(\gamma^a-1)=0$ if $s\nmid a$ and $r_p+v_p(a/s)$ if $s\mid a$; the order of $\gamma$ modulo
+$\mathfrak p^K$ is $s\,p^{(K-r_p)_+}$ (since $\alpha-\beta$ and $\beta$ are units, by \cite{MS} or the binomial
+theorem).
+
+\begin{remark}[why powers do not replace lines]
+At a fixed prime with $r_p\ge K$, products of $k$ powers $\gamma^{e_1}\cdots\gamma^{e_k}$ take $|kE|$ values for
+an exponent set $E$; for $E=\{1,\dots,L\}$ only $k(L-1)+1$ values for $L^k$ lists, so the control of
+multiplicities is lost. A collision of exponents at distance $b$ forces $p^K\mid U_b$, and separation by size
+would need $K\log p>\frac12\operatorname{diam}(kE)\log Q+\log2$, while $K\log p\le\frac s2\log Q+\log2$: it only
+works for diameters $<s$, where distinct exponents are already distinct modulo $s$.
+\end{remark}
+
+\begin{theorem}\label{thm:line}
+Fix a line and $q_0>1$, and put $T=T(n)=\exp\bigl(10^{-4}\log n/\log\log n\bigr)$. For every hit $q_n>q_0$ with $n$
+large enough (depending on the line), there is an LW prime with $m\mid n$, $m>n/T$ and $p>nT$.
+\end{theorem}
+\begin{proof}[Proof (relies on cited results)]
+Ranks $m\le n/T$ cost
+\[\ll n\log Q\sum_{d\mid n,\,d\ge T}\frac1d\le n\log Q\,T^{-1/2}\prod_{\ell\mid n}(1-\ell^{-1/2})^{-1}
+\le n\log Q\,T^{-1/2}e^{O(\sqrt{\log n}/\log\log n)}=o(n\log Q).\] At most $T$ ranks remain, and for $p\le nT$ there
+are $O(T^2)$ candidates per rank ($p\equiv\pm1\bmod m$), all $>n/T-1$. Bilu--Gun--Hong \cite[Thm.~1.5]{BGH}
+($\gamma$ of degree $2$, norm $1$, not a root of unity; $p\ge p_0=\exp\exp(\max(10^8,2|D_K|))$) gives
+$r_p\le p\exp(-0.001\log p/\log\log p)h(\gamma)\log^*(2n)$. The total over these $O(T^3)$ primes is
+$\ll n\log Q\,T^4\exp(-0.001(1-o(1))\log n/\log\log n)\log^2n=o(n\log Q)$, as $4\cdot10^{-4}<10^{-3}$. Since
+$E_n>cn\log Q-O(\log n)$, the excess must come from ranks $m>n/T$ and primes $p>nT$. The threshold depends on
+the discriminant.
+\end{proof}
+
+\section{A result conditional on an unaudited theorem}
+\begin{proposition}[conditional]\label{prop:jaswal}
+Assume Theorem~6.3, formula (6.2), of Jaswal \cite{J}. Fix $2/3<\theta<1$ and $c_1>0$. On every line, uniformly,
+the mass $\sum_{m\mid n}b^{(\theta)}_m$ of good primes of reduced rank $m\ge p^\theta$ exceeds $c_1n\log Q$ for at
+most $O_{\theta,c_1}(N^{1/\theta-1/2})$ indices $n\le N$.
+\end{proposition}
+\begin{proof}[Sketch]
+Formula (6.2) of \cite{J} reads, for $\gamma$ of norm $1$ in a quadratic field, not a root of unity, admissible
+primes ($p\nmid D_K$, $\gamma$ a unit above $p$), depth $h_p(\gamma)=v_p(\gamma^{p-(D_K/p)}-1)$, $H=h(\gamma)$, $t=S/H$:
+$\sum_{R<p\le2R,\ h_p\ge S}\log p\le1184\,R\min\{1,((1+\log(2+t))/t)^{1/2}\}$. Good primes are admissible and their
+depth is $r_p$, as $(p-(D/p))/\tau_p$ is prime to $p$. If $M<m\le2M$ then $p\le(2M)^{1/\theta}$ and
+$r_p\log p\le\log|U_{2m}|\ll MH$; summing dyadic blocks of primes and levels $t$ gives
+$\sum_{M<m\le2M}b^{(\theta)}_m\ll_\theta HM^{1/\theta+1/2}$. For $N<n\le2N$ each $m\le2N$ occurs at most $2N/m$
+times; summing over $M$ and dividing by $c_1N\log Q$ gives the claim.
+\end{proof}
+Jaswal's paper is declared ``primarily AI-generated'' by its host, with no part declared checked and
+understood by a human. Proposition~\ref{prop:jaswal} is therefore conditional. Nothing else in this note uses
+it. A numerical test of Jaswal's headline statement (atlas FA30) found no exception beyond $n=252$ up to
+$n=10^5$ on three sequences; that tests the statement, not the proof.
+
+\section{What remains open}
+No window $N(X)\to\infty$ is proved. For $0<\theta<1/2$, on a fixed line the good primes in $(R,2R]$ with
+$m<p^\theta$ have $\sum\log p\ll_QR^{2\theta}$, hence a finite $\sum\log p/p$; finiteness of $W$ on the others
+would force $\sum_{p\ {\rm LW}}\log p/p<\infty$ and density zero of LW primes. A finite mean of the infinite
+tail over a box would impose this on every line of the box, by positivity.
+
+\section*{Provenance and checks}
+Statements and first proofs: an external working note written with ChatGPT (OpenAI), ``Trois d\'efis sur les
+lignes de Lucas'' (9 pages), supplied by Julien Tournier on 12 December 2026, in answer to a challenge from the
+atlas. Read line by line by Claude (Anthropic), who checked the citations on the texts (\cite{BGH}, \cite{CCDN})
+and located \cite{J} on Hexagon, not arXiv. Pages 1--8 then read blind and adversarially by Grok (xAI),
+verdict ``holds, with corrections'', no blocking gap. Its thirteen corrections are included: explicit constant in
+the angle bound; conventions of \cite{MS}; the explicit chain at the end of Theorem~\ref{thm:tail};
+$p\nmid2m$ and $p=m-1$ in Corollary~\ref{cor:rank}; the explicit form of $K_n$ and the polynomials at $2,3$;
+rank-$2$ primes and $t=sp^i$ in Lemma~\ref{lem:fact}; the meaning of ``simple and distinct roots'' and the gap
+$p^2/X^2>4$; the Kummer argument replacing an Eisenstein argument; the explicit CCDN bound; the automatic
+conditions on $\ell$, Frobenius-invariant scalars and the empty case $(d,e)=(4,2)$; the explicit forbidden
+set of the sieve; the bound at $n=16$; the notation $K=5\cdot101\cdot4^{100}$. Grok's checks: the list of $n$ with
+all degrees $\le4$ up to $500$; $U_{2n}=P\prod F_s$ on ten lines for $n\le40$; $2\,103$ rank tests and $20\,232$
+valuation tests without failure; margin $\ge0.3$ in $0.9(d-2)-(d-1)/e$; values and convexity of $F$.
+Proposition~\ref{prop:jaswal} was not part of the blind review.
+
+\begin{thebibliography}{99}
+\bibitem{BGH} Y. Bilu, S. Gun, H. Hong, Uniform explicit Stewart's theorem on prime factors of linear
+recurrences, arXiv:2108.09857v5, Prop.~8.1(ii) and Thm.~1.5.
+\bibitem{CCDN} W. Castryck, R. Cluckers, P. Dittmann, K. H. Nguyen, The dimension growth conjecture,
+polynomial in the degree and without logarithmic factors, Algebra Number Theory 14 (2020), arXiv:1904.13109,
+Thm.~2.
+\bibitem{FA17} J. Tournier \& AI, The mean radical excess along a Lucas norm line, note FA17, Atlas des no-go
+(sorry-abc.org), 2026.
+\bibitem{FA28} J. Tournier \& AI, The Lucas--Wieferich weight on average over Lucas lines, and the radical defect
+in two Roulleau families, note FA28, Atlas des no-go (sorry-abc.org), 2026.
+\bibitem{J} M. Jaswal, The largest prime factor of $a^n-b^n$ exceeds $n^{3/2-\varepsilon}$ for almost all $n$,
+Hexagon preprint hexagon:2612.00638v1 (7 Dec 2026), Thm.~6.3 (declared primarily AI-generated).
+\bibitem{MS} N. Murru, C. Sanna, On the $k$-regularity of the $k$-adic valuation of Lucas sequences,
+arXiv:1603.09310, Thm.~1.5.
+\bibitem{W} K. S. Williams, Mertens' theorem for arithmetic progressions, J. Number Theory 6 (1974), 353--359.
+\end{thebibliography}
+\end{document}
