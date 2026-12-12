@@ -14,6 +14,7 @@ SECTIONS = [
     ("abc", "abc et courbes de Frey"),
     ("farey", "Farey, pavages et 12-gone"),
     ("kit", "Le kit (section à part : ne borde aucun énoncé d'Alpöge)"),
+    ("lecture", "Lectures de l'archive (case c)"),
 ]
 CASES = {"a": "graines / statistique", "b": "recensement exhaustif", "c": "lecture"}
 COLORS = {"mort": "#b3261e", "indéterminé": "#8a6d00", "vivant": "#1b6e3a",
@@ -98,7 +99,7 @@ def main():
 
     intro = md(open(os.path.join(ROOT, "INTRO.md"), encoding="utf-8").read())
     rows = []
-    order = {"T": 0, "V": 1, "F": -1}
+    order = {"T": 0, "V": 1, "F": -1, "L": 3}
     key = lambda m: (order.get(m["id"][0], 2), int(re.sub(r"\D", "", m["id"]) or 0))
     for sec, label in SECTIONS:
         ms = sorted((m for m, _ in fiches if m["section"] == sec), key=key)
