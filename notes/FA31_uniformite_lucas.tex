@@ -1,0 +1,332 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Nm}{N}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cC}{\mathcal C}
+
+\title[Uniform large powers in cyclotomic factors]{Large powers in the cyclotomic factors of Lucas lines, uniformly in the degree, and why the threshold is still too high}
+\author{Julien Tournier \& AI}
+\date{12 December 2026}
+
+\begin{document}
+\begin{abstract}
+For a random Lucas line $(P,Q)$ of height $Q\le X$ and the cyclotomic factors
+$F_s=\Phi_s(\alpha,\beta)$ of degree $d_s=\varphi(s)/2$ in $(P^2,Q)$, we prove without any $abc$-type
+hypothesis that, outside a proportion $o(1)$ of lines, the largest $k$-th power dividing $F_s$ is
+$<X^{d_s-3/2}\exp(-t_s^3)$, simultaneously for all $3\le s\le(\log X)^{1/6}$ with $d_s\ge4$ and all
+$k\ge2$. This makes the counting lemma of FA29 uniform and extends it to composite powers. We then show
+that this threshold cannot exclude strong hits on any growing window: at rank $n=17$ two squares of size
+$X^6$, one in $F_{17}$ and one in $F_{34}$, satisfy every constraint and would give quality $34/25$.
+We isolate the exponent that would suffice.
+\end{abstract}
+\maketitle
+
+\section{Setting and statement}
+Let $B_X=\{(P,Q)\in\Z_{>0}^2:1<Q\le X,\ P^2<4Q,\ \gcd(P,Q)=1\}$, with the uniform probability; $|B_X|\asymp
+X^{3/2}$ (Möbius inversion on the region $0<P<2\sqrt Q$ of area $\frac43X^{3/2}$, error $O(X\log X)$), so
+an upper bound on the full rectangle suffices. Let $\alpha,\beta$ be the roots of $T^2-PT+Q$. For $s\ge3$
+let $\zeta_s$ be a primitive $s$-th root of unity and
+\[\vartheta=2+\zeta_s+\zeta_s^{-1},\quad d=d_s=\varphi(s)/2,\quad K=\Q(\vartheta),\quad
+F_s=\Phi_s(\alpha,\beta)=\Nm_{K/\Q}(P^2-\vartheta Q),\]
+with $\Phi_s$ homogeneous. We use that $\cO=\Z[\vartheta]=\Z[\zeta_s+\zeta_s^{-1}]$ is the ring of integers
+of $K$ (Washington, \emph{Cyclotomic fields}, Prop.~2.16) and that its discriminant has only prime factors
+dividing $s$. Also $\Nm\vartheta=\pm\Phi_s(-1)$ has only prime factors dividing $s$. The conjugates
+$\vartheta_i$ lie in $(0,4)$. For an integer $F\ne0$ and $k\ge2$ put $L_k(F)=\prod_pp^{k\lfloor
+v_p(F)/k\rfloor}$, the largest $k$-th power dividing $F$.
+
+\begin{theorem}[uniform threshold]\label{thm:U}
+For $X$ large put $T=\lfloor(\log X)^{1/6}\rfloor$, $L=(\log\log\log X)^{1/10}$, $t_s=\max(s,L)$. With
+probability $1-O(\log(2L)/L)$,
+\begin{equation}\label{U}
+L_k(F_s)<X^{d_s-3/2}\exp(-t_s^3)\qquad(3\le s\le T,\ d_s\ge4,\ k\ge2).
+\end{equation}
+One may replace $T$ by any $T\ge L$ with $T^5\log(2T)=o(\log X)$.
+\end{theorem}
+
+The exceptional probability tends to $0$ extremely slowly: the statement is qualitative. Its use is
+\eqref{U} with $p^k\ge bX^{d_s-3/2}$ excluded simultaneously for all $s$ in the range.
+
+\section{Removing small prime powers}
+Write $t=t_s$, $Z=X^{3/2}\sqrt{\log X}$, $y_s=X^{1/t^3}$. All implied constants are absolute.
+$F_s\ne0$ since $P^2/Q$ is reduced and not an integer. For $\ell\nmid s$ the reductions of the
+$\vartheta_i$ are distinct and nonzero, and $\ell\mid F_s$ implies $\ell\nmid Q$.
+
+\begin{lemma}\label{lem:three}
+Outside a proportion $O(\log(2L)/L)$ of lines, for all $3\le s\le T$:
+\begin{equation}\label{eq:three}
+X^d(\log X)^{-4d}\le|F_s|\le(4X)^d,\qquad\sum_{\ell\le y_s}v_\ell(F_s)\log\ell\le\tfrac1{10}\log X,\qquad
+\sum_{\ell\le Z,\ v_\ell(F_s)\ge2}v_\ell(F_s)\log\ell\le t^3 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{First condition.} At fixed $Q$, $|P^2-\vartheta_iQ|<X/(\log X)^4$ allows $O(1+\sqrt X/(\log X)^2)$
+integers $P$ (also when $\vartheta_iQ$ is small). Summing over $Q$ and the $\le T^2$ conjugates of all $s$
+costs $T^2(X^{-1/2}+(\log X)^{-2})=o(1/L)$.
+
+\emph{Second.} Embed in $\overline{\Q}_\ell$ with $v(\ell)=1$; put $w_i=v(P^2-\vartheta_iQ)$,
+$a_i=v(\vartheta_i)\ge0$. At fixed $P$, two values $Q,Q'$ with $w_i>a_i+j$ give $v(Q-Q')>j$, so one class
+modulo $\ell^{j+1}$, of probability $O(\ell^{-j-1}+1/X)$ (also for fractional valuations). Since
+$\sum_{\ell,i}a_i\log\ell=\log|\Nm\vartheta|\le d\log4$ and $0\le w_i\le v_\ell(F_s)\le d\log(4X)/\log\ell$,
+for $2\le y\le X^{1/4}$
+\begin{equation}\label{eq:mean}
+\mathbb E\sum_{\ell\le y}v_\ell(F_s)\log\ell\ll d+d\log(2y)+d^2y\log(4X)/X,
+\end{equation}
+using $\sum_{\ell\le y}\log\ell/(\ell-1)\ll\log(2y)$. Markov with $y=y_s$ and $\sum_{s\le T}d_s/t_s^3\ll1/L$
+gives the second condition.
+
+\emph{Third.} Primes $\ell\le s$ are covered by \eqref{eq:mean}. For $s<\ell\le X^{1/4}$: $P$ is a unit mod
+$\ell$ (as $\ell\nmid\Nm\vartheta$), $P^2/Q$ is a root of the minimal polynomial of $\vartheta$, which is
+separable mod $\ell$, so at fixed $P$ there are at most $d$ classes of $Q$ modulo $\ell^j$ with $\ell^j\mid
+F_s$. As $v\mathbf 1_{v\ge2}\le2\sum_{j\ge2}\mathbf 1_{v\ge j}$, the expectation of the third sum restricted to
+$\ell\le X^{1/4}$ is $\ll d\log(2s)+d^2X^{-3/4}\log(4X)$, and $\sum_{s\le T}s\log(2s)/t_s^3\ll\log(2L)/L$.
+For $X^{1/4}<\ell\le Z$, lifting the root modulo $\ell^2$, the number of lines with $\ell^2\mid F_s$ is
+$\ll d\min\bigl(\sqrt X(1+X/\ell^2),\,1+X^2/\ell^2\bigr)$: the first bound fixes $P$; the second uses that the
+reduced fractions $P^2/Q\in(0,4)$ are distinct and, in one class modulo $\ell^2$, spaced by $\ge\ell^2/X^2$
+(as $\ell^2\mid P_1^2Q_2-P_2^2Q_1\neq0$). Cutting at $X^{3/4}$ and using $\pi(Z)\ll Z/\log Z$, the
+probability of one such square, all $s$ together, is $\ll T^2(X^{-1/4}+1/\sqrt{\log X})$.
+\end{proof}
+
+\section{A composite power beyond $Z$ and a short algebraic element}
+Let $A=\prod_{p>Z}p^{\lfloor v_p(F_s)/k\rfloor}$. On \eqref{eq:three} the part of $L_k(F_s)$ on primes $\le Z$
+is $\le e^{t^3}$, so a violation of \eqref{U} gives
+\begin{equation}\label{eq:A}
+A^k\mid F_s,\qquad A^k\ge X^{d-3/2}e^{-2t^3},\qquad2\le k\le d,
+\end{equation}
+the bound on $k$ coming from $Z^k<(4X)^d$. In a dyadic range $R<A\le2R$ put $H=R^{1/d}$, $M=X^d/R^k$,
+$\xi=P^2-\vartheta Q$. Then $M\ge4^{-d}$.
+
+\begin{lemma}[short element]\label{lem:short}
+There is $\eta\in\cO\setminus\{0\}$ with $\eta(P^2/Q)\equiv0\bmod A$, $\Nm\eta=uA$, $1\le|u|\le C_d^d$ and
+$HC_d^{1-d}\le|\eta_i|\le C_dH$ for every conjugate, where $C_d=4d\,4^d$. Moreover $C_d^d<y_s<Z$ for $X$
+large.
+\end{lemma}
+\begin{proof}
+Evaluate at $P^2/Q\bmod A$ the polynomials of degree $<d$ with coefficients in $[0,\lceil A^{1/d}\rceil]$;
+two agree, and their difference $\eta$ has coefficients $\le4H$ in absolute value. The evaluation $\cO\to\Z/A\Z$
+is a surjective ring map vanishing on $\eta$, so it factors through $\cO/(\eta)$ and $A\mid\Nm\eta$. The upper
+bounds are immediate, the lower bound follows from the product. Finally $\log C_d^d\ll T^2$ and $\log y_s\ge
+\log X/T^3$, and $T^5=o(\log X)$.
+\end{proof}
+
+Put $\lambda=\xi/\eta^k$ and $\mu=u^k\lambda$. Since $\xi\ne0$, $\lambda\in K^*$: all its conjugates are
+nonzero.
+
+\begin{lemma}\label{lem:mu}
+$\mu\in\cO$, and the coordinates of $\mu$ in the basis $1,\vartheta,\dots,\vartheta^{d-1}$ are bounded by
+$B_{d,k}M^{1/d}$ with $B_{d,k}=4\,d!\,4^{d^2}C_d^{2kd}$, $\log B_{d,k}=O(kd^2)$. The number of pairs
+$(u,\mu)$ is $\le2C_d^d(3B_{d,k})^dM=\exp(O(kd^3))M$. For a fixed rational direction $[\eta]$ there are at most
+$2C_d$ vectors $\eta$.
+\end{lemma}
+\begin{proof}
+Let $\ell^a\parallel A$. As $\ell>Z>|u|$ and $\ell\nmid s$, $\cO\otimes\Z_\ell$ splits as $\Z_\ell$ (the
+factor lifting the simple root $P^2/Q$) times a complement of rank $d-1$; the lift agrees with $P^2/Q$ modulo
+$\ell^{ka}$ since $A^k\mid F_s$. On the first factor $\eta$ has valuation $\ge a$, hence exactly $a$ since
+$v_\ell(\Nm\eta)=a$; on the complement it is a unit. So $\lambda$ is $\ell$-integral. At other primes,
+$\mu=\xi(\Nm\eta/\eta)^k/A^k$ with $\Nm\eta/\eta\in\cO$ (the adjugate). As $\cO$ is the maximal order,
+$\mu\in\cO$. Bounds: $|\mu_i|\le4M^{1/d}C_d^{2kd}$, and the inverse Vandermonde matrix has absolute row sums
+$\le d!\,4^{d^2}$ (minors, and $\det^2$ is a nonzero integer). The content $c$ of $\eta$ is prime to $A$
+(unit on the complement) and $c^d\mid uA$, so $c^d\mid u$ and $|c|\le C_d$.
+\end{proof}
+
+\section{The curve of directions}
+In the rational basis, the directions $[\eta]$ are rational points of
+\[\cC_\lambda=\{[\eta]\in\PP^{d-1}:\lambda\eta^k\in\Q+\Q\vartheta\},\qquad\text{in embedded coordinates }
+\lambda_i\eta_i^k=a-b\vartheta_i .\]
+
+\begin{lemma}\label{lem:curve}
+For $\lambda\in K^*$, $\cC_\lambda$ is a geometrically integral curve of degree $D_\cC=k^{d-2}$, not
+contained in any hyperplane.
+\end{lemma}
+\begin{proof}
+$\cC_\lambda$ is the preimage of the line $\{(a-b\vartheta_i)_i\}$ under the finite map
+$[\eta]\mapsto[\lambda_i\eta_i^k]$, cut out by $d-2$ forms of degree $k$; it is a complete intersection of
+dimension one (no component in a finite fibre), hence Cohen--Macaulay, of degree $k^{d-2}$ by Bézout. Over
+$\overline\Q(t)$, $t=a/b$, its function field is obtained by adjoining $k$-th roots of the $d-1$ ratios
+$(t-\vartheta_i)/(t-\vartheta_1)$, which have simple zeros at distinct points: by Kummer theory they are
+independent modulo $k$-th powers, so the generic fibre is integral of degree $k^{d-1}$. The curve is
+generically reduced and irreducible, hence integral since Cohen--Macaulay. A linear relation $\sum
+c_i\eta_i=0$ on $\cC_\lambda$ would be invariant under the group $\mu_k^{d-1}$ acting on the $k$-th roots;
+averaging kills every coordinate ($k\ge2$), so none exists. Smoothness is not needed.
+\end{proof}
+
+\section{Counting when $M<X$}
+Project from three coordinates of the rational basis to $\PP^2$. The centre lies in a hyperplane and meets
+$\cC_\lambda$ in $\le D_\cC$ points; each fibre has $\le D_\cC$ points; the closure of the image is an
+integral plane curve of degree $D'$ with $2\le D'\le D_\cC$ (not a line, by Lemma~\ref{lem:curve}); the
+projective height does not increase. By Castryck--Cluckers--Dittmann--Nguyen \cite[Thm.~2]{CCDN},
+$N(C,B)\le c(n)D^4B^{2/D}$ for an integral curve of degree $D$ in $\PP^n_\Q$, so
+\[\#\cC_\lambda(\Q,4H)\le D_\cC+c(2)D_\cC D'^4(4H)^{2/D'}\ll k^{5(d-2)}H .\]
+Each $(\lambda,\eta)$ fixes $\xi$, hence $(P,Q)$ as $P>0$. With $2C_d$ vectors per direction, the number of lines
+in a range is $\le\exp(O(kd^3))MH$, and
+\[MH=X^{1/k}M^{1-1/(dk)}\le X^{1+(d-1)/(dk)}\le X^{3/2-1/(2d)} .\]
+There are $O(d\log X)$ ranges per $(s,k)$ and $kd^3\le T^4=o(\log X/d)$, so the total is $o(X^{3/2}/L)$.
+
+\section{Counting when $M\ge X$: the determinant}
+Fix $(u,\mu)$. Then $h=|F_s|/A^k=|\Nm\lambda|\,|u|^k$ is a fixed integer. Let $g$ be the part of $h$ made of
+the exact powers of primes $>y_s$. By \eqref{eq:three} and \eqref{eq:A},
+\[\frac{M}{2^k(\log X)^{4d}X^{1/10}}\le g\le h\le4^dX^{3/2}e^{2t^3},\]
+so $g\ge X^{0.85}$ and $\omega(g)\le2t^3$ for $X$ large.
+
+Let $\ell^a\parallel g$; then $\ell\nmid u$, $\ell>s,k$. On the linear component of $P^2/Q$ at $\ell$ the
+valuation of $\xi$ is $v_\ell(F_s)$, the others being units; that of $\eta$ is $v_\ell(A)$, and $\eta$ is a unit
+on the complement (by Lemma~\ref{lem:mu} if $\ell\mid A$, by the norm otherwise). So $\lambda$ has valuation $a$
+on that single component and is a unit elsewhere: $\lambda$ determines the component, and $P^2/Q$ modulo
+$\ell^a$. All values of $\xi$ are then proportional modulo $\ell^a$ by a scalar unit, so on the complement
+the ratios of the coordinates of $\eta$ have fixed $k$-th powers. In an unramified splitting extension each
+ratio has $\le k$ lifts ($\ell\nmid k$): at most $k^{d-2}$ directions on the complement.
+
+\begin{lemma}\label{lem:det}
+Fix these directions for every $\ell\mid g$. Then the determinant of any $d$ vectors $\eta$ of one class is
+divisible by $g^{d-2}$, hence zero.
+\end{lemma}
+\begin{proof}
+For $\ell^a\parallel g$, subtract from the other columns multiples of the first (with $\ell$-adic unit
+scalars) to kill their $d-1$ complementary coordinates modulo $\ell^a$; every $(d-1)$-minor of the remaining
+columns contains $d-2$ rows divisible by $\ell^a$. The change of basis to embedded coordinates is invertible
+at $\ell$ and the unramified extension keeps valuations. In absolute value the determinant is $\le
+d!\,4^dR$ with $R^k\le X^{d-1}$ (as $M\ge X$). Now $0.85(d-2)-(d-1)/k\ge1/5$ for $d\ge4$, $k\ge2$, with
+equality at $(4,2)$, and $\log(d!4^d)=o(\log X)$, so $g^{d-2}>d!4^dR$.
+\end{proof}
+
+So in each class the vectors lie in a hyperplane, which meets $\cC_\lambda$ in $\le D_\cC$ points. The cost
+per $(u,\mu)$ is at most
+\[2C_d\cdot k^{(d-2)(1+2t^3)}\]
+(the product of $2C_d$ and $k^{(d-2)(1+2t^3)}$), and the cost per range before sieving is
+$\exp(O(kd^3+dt^3\log k))M\le\exp(O(t^4\log(2t)))M$. This must be beaten by a sieve on $\mu$.
+
+\section{Sieving the coordinates of $\mu$}
+Let $\ell<Z$ be prime with $\ell\equiv1\bmod sk$ and $\ell\nmid u$. Then $\cO/\ell\cong\F_\ell^d$ and
+$\eta$ is invertible mod $\ell$ (as $\ell\nmid A$). For fixed $[P^2:Q]\in\PP^1(\F_\ell)$, each nonzero
+coordinate of $\mu=u^k\xi/\eta^k$ is $P^2-\vartheta_iQ$ times a common scalar (at most $k$ classes modulo
+$k$-th powers) times a nonzero $k$-th power. At most one coordinate vanishes (the $\vartheta_i$ are distinct
+mod $\ell$). Separating $j=d$ nonzero coordinates ($\ell+1-d$ points) and $j=d-1$ ($d$ points
+$P^2/Q\equiv\vartheta_i$), the allowed proportion is
+\begin{equation}\label{eq:prop}
+(\ell+1-d)k^{1-d}\Bigl(\tfrac{\ell-1}{\ell}\Bigr)^d+d\,k^{2-d}\frac{(\ell-1)^{d-1}}{\ell^d}\le(\ell+1)k^{1-d}
+\qquad(k<\ell).
+\end{equation}
+
+\emph{Case $s\ge L$.} Put $q=sk\le s^2/2$. The $q^8$ classes $1+jq\bmod q^9$ are distinct and invertible. By
+Xylouris \cite[Thm.~1.1]{X}, the least prime in a reduced class modulo $m$ is $\le Cm^{5.18}$ with $C$
+effective; so each class contains a prime $\le Cq^{46.62}\le s^{95}$ for $s$ large. We keep $s^4$ of them not
+dividing $u$ ($\log|u|=O(d^2)$). Since $\varphi(s)\ge\sqrt{s/2}$, $d\gg\sqrt s\gg\log s$ and
+\eqref{eq:prop} is $\le e^{-cd}$ for an absolute $c>0$ once $s$ is large. The combined gain is
+$\exp(-cds^4)$.
+
+\emph{Case $s<L$.} Here $t=L$. Put $q=sk\le L^2$, $w=\exp(10L^4)$, $z=\sqrt{\log X}$, and take all primes
+$w<\ell\le z$ with $\ell\equiv1\bmod q$; they exceed $|u|$ and $2d$. If exactly the $j$-th coordinate of
+$\mu$ vanishes then $P^2/Q\equiv\vartheta_j$ and the $d-1$ numbers $\mu_i/(\vartheta_j-\vartheta_i)$ must lie
+in one class modulo $k$-th powers. Over the $d$ disjoint choices of $j$ the forbidden proportion is
+\[\ge\frac d\ell(1-1/\ell)^{d-1}(1-k^{-(d-2)})\ge\frac d{4\ell}.\]
+Bennett--Martin--O'Bryant--Rechnitzer \cite[Thm.~1.2]{BMOR}: for $q\ge3$ and $\gcd(a,q)=1$,
+$|\theta(x;q,a)-x/\varphi(q)|<c_\theta(q)x/\log x$ for $x\ge x_\theta(q)$, with $c_\theta(q)\le1/160$,
+$x_\theta(q)=8\cdot10^9$ for $q\le10^5$ and $\exp(0.03\sqrt q\log^3q)$ beyond. Here $q=sk\ge30$ (as $d_s\ge4$
+forces $s\ge15$), and $x_\theta(q)<w$ for $q\le L^2$. Partial summation with weight $1/(x\log x)$ gives
+\[\sum_{\substack{w<\ell\le z\\\ell\equiv1\bmod q}}\frac1\ell=\frac{\log\log z-\log\log w}{\varphi(q)}+
+O\Bigl(\frac1{\log w}\Bigr)\gg L^8,\]
+as $\log\log z=L^{10}-\log2$ and $\log\log w=\log(10L^4)$. The gain is $\le\exp(-c'L^8)$.
+
+\emph{Why the gains multiply.} Let $J$ be the product of the chosen primes for fixed $u$. If $s\ge L$, $\log
+J\le95s^4\log s$; otherwise $\log J\le z\log z$. In both cases $J\le X^{1/d}\le M^{1/d}$. The power basis is in
+bijection with the split coordinates modulo each chosen prime; by the Chinese remainder theorem the allowed
+fraction $\rho$ modulo $J$ is at most the product of the local fractions, and the box of radius
+$B_{d,k}M^{1/d}$ contains at most $\rho J^d(1+2B_{d,k}M^{1/d}/J)^d\le\rho(3B_{d,k})^dM$ allowed vectors.
+
+\emph{Summation.} By \eqref{eq:A}, $M\le2^kX^{3/2}e^{2t^3}$ and the $M$ sum geometrically at fixed $(s,k)$.
+After division by $|B_X|$ the remaining costs are
+\[\ll L^2\exp\bigl(O(L^4\log(2L))-c'L^8\bigr)+\sum_{s\ge L}s\exp\bigl(O(s^4\log(2s))-cd_ss^4\bigr)=o(1/L).\]
+With Lemma~\ref{lem:three} and the case $M<X$ this proves Theorem~\ref{thm:U}. \qed
+
+\section{Translation to the quality, and the limit of the method}
+Let $D=P^2-4Q$, $U_n=(\alpha^n-\beta^n)/(\alpha-\beta)$, $V_n=\alpha^n+\beta^n$. The primitive triple
+$(a_n,b_n,c_n)$ comes from $(V_n^2,|D|U_n^2,4Q^n)$ by dividing by the gcd, which divides $4$ (no prime of $Q$
+divides $V_n\equiv P^n\bmod Q$). Let $q_n=\log c_n/\log\rad(a_nb_nc_n)$, $I(n)=\{s\ge3:s\mid2n\}$, and
+\[B_s=\sum_{p>Z}(v_p(F_s)-1)^+\log p,\qquad B(n)=\sum_{s\in I(n)}B_s .\]
+
+\begin{proposition}\label{prop:trans}
+With probability $1-o(1)$, uniformly for $1\le2n\le T$,
+\[\log c_n=n\log X+o(\log X),\qquad\log\rad(a_nb_nc_n)=(n+\tfrac32)\log X-B(n)+o(\log X).\]
+Hence, for $q_0>1$ and $c=1-1/q_0$, a hit $q_n>q_0$ forces $B(n)\ge(cn+\frac32-o(1))\log X$.
+\end{proposition}
+\begin{proof}
+Up to the prime $2$, the radical is that of $QDU_{2n}$, with $U_{2n}=U_nV_n=P\prod_{s\in I(n)}F_s$ and
+$\sum_{s\in I(n)}d_s=n-1$. Outside $o(1)$, $P\ge\sqrt X/(\log X)^2$ and $Q,|D|\ge X/(\log X)^2$; the mean of
+$\log(m/\rad m)$ for $m=P,Q,|D|$ is bounded. Overlaps between $P,Q,D$ are limited to $2$; a prime $p>T$
+dividing $F_s$ divides neither $P$ nor $D$ (primitive $s$-th roots are not $\pm1$ mod $p$) nor another
+$F_{s'}$, so overlaps cost $O(T^2\log(2T))$. By \eqref{eq:three} the loss at $p\le Z$ is $O(T^4)$ and the size
+error is $O(T^2\log\log X)$.
+\end{proof}
+
+\begin{proposition}[what the threshold gives]\label{prop:limit}
+$B_s=0$ if $d_s\le3$, and $B_s\le(d_s-3)\log X+O(d_s)$ if $d_s\ge4$. Hence, simultaneously for $1\le n\le T/2$,
+\[q_n\le\frac n{5/2+\sum_{s\in I(n)}\min(d_s,3)-o(1)} .\]
+For prime $n\ge11$ the denominator is $17/2-o(1)$, so the bound grows with $n$.
+\end{proposition}
+\begin{proof}
+$B_s\le\log L_2(F_s)$ as $v-1\le2\lfloor v/2\rfloor$. If $d_s\le3$, $Z^2>(4X)^3$. If $d_s\ge4$: two repeated
+primes $>Z$ leave $\ge Z^2$ in the radical; with one, of valuation $r$, $p^r\le L_r(F_s)$ by \eqref{U} and
+$\log p$ must still be removed from $r\log p$.
+\end{proof}
+
+\subsection*{The bordered no-go at $n=17$ (a logical test, no arithmetic example claimed)}
+$F_{17}$ and $F_{34}$ both have degree $8$. Suppose each contains a prime of valuation exactly $2$ with
+$p^2\asymp X^6$, the two primes distinct and the cofactors squarefree. These sizes respect \eqref{U}, whose
+threshold is $X^{6.5-o(1)}$. They give $B(17)\sim6\log X$, above the $(\frac32+\frac{51}{13})\log X=
+\frac{141}{26}\log X\approx5.423\log X$ required for $q_0=1.3$, and would give $q_{17}=17/(17+\frac32-6)=
+34/25=1.36$. The cofactors have size $X^{2+o(1)}$ and the box of Lemma~\ref{lem:mu} already costs more than
+the $X^{3/2}$ lines. So the method cannot exclude a hit at rank $17$.
+
+More generally, for any $q_0>1$ take an integer $r>q_0$ and $\epsilon>0$ with $(1-1/r)(1-\epsilon)>c$. For a
+fixed large prime $n$, $d=(n-1)/2$, a prime power $p^r$ of size $X^{(1-\epsilon)d}$ in each of the two factors,
+with squarefree rest prime to $p$, respects every threshold of \eqref{U} if $\epsilon d>3/2$, and the
+permitted loss exceeds what a hit requires. This measures the gap of the argument; it constructs no hit.
+
+\subsection*{What would suffice (speculation)}
+Fix $0<\eta<c$. It would suffice to show, outside $o(1)$, $L_2(F_s)\le X^{\eta d_s}$ for $s_0\le s\le T$:
+smaller factors cost $O_{s_0}(\log X)$ and $\sum d_s=n-1$ concludes for $n\ge n_0(q_0,s_0,\eta)$. For
+$q_0=1.3$ this means $\eta<3/13$. Even a non-explicit window needs every hit of fixed large rank to vanish in
+probability; conversely, if that holds rank by rank, a diagonal choice of $X_j$ gives a window. If the
+probability of exceeding $X^{\eta d_s}$ were $\le C(s)\rho(X)$ with $\rho\to0$, a union bound gives
+$N=o(\rho^{-1/(a+1)})$ when $C(s)\ll s^a$, and $2N\le(\log(1/\rho)/(2b))^{1/a}$ when $C(s)\ll e^{bs^a}$.
+
+\section*{Provenance and checks}
+Statements and first proofs: an external working note written with ChatGPT (OpenAI), ``Grandes puissances
+dans les facteurs cyclotomiques'' (file \texttt{Lucas\_uniformite.pdf}, 10 pages), supplied by Julien Tournier
+on 12 December 2026, continuing FA29 \cite{FA29}. Read line by line by Claude (Anthropic): holds; citations
+\cite{X} and \cite{BMOR} checked. Read blind and adversarially by Grok (xAI): ``holds, with corrections'', no
+blocking gap; CCDN, Xylouris and BMOR checked online. The corrections of both readings are included: the cost
+per $(u,\mu)$ written unambiguously as $2C_d\cdot k^{(d-2)(1+2t^3)}$; $\lambda\in K^*$ and the Kummer +
+Cohen--Macaulay argument in place of ``Eisenstein'' (smoothness dropped); $\Z[\vartheta]=\cO_K$ stated; the
+two-term form \eqref{eq:prop}; the factor $d$ in the count of Lemma~\ref{lem:three} and $2C_d$ per projective
+point; $q\ge30$ for BMOR and its range; $d\log(2y)$ in \eqref{eq:mean}; why $P$ is a unit; the qualitative
+nature of the exceptional probability. Grok's numerical checks: $\min(0.85(d-2)-(d-1)/k)=1/5$ at $(4,2)$ over
+$d\le3000$; $\varphi(s)\ge\sqrt{s/2}$ for $s\le2\cdot10^6$; \eqref{eq:prop} in exact fractions on a grid;
+$x_\theta(q)<w$ for $2\le L<2\cdot10^5$; the Markov sums at $L=10,100,1000$; $q=34/25$ and
+$\sum_{s\in I(n)}d_s=n-1$ for $n\le2000$. Bibliographic novelty not checked.
+
+\begin{thebibliography}{9}
+\bibitem{BMOR} M. A. Bennett, G. Martin, K. O'Bryant, A. Rechnitzer, Explicit bounds for primes in arithmetic
+progressions, Illinois J. Math. 62 (2018); arXiv:1802.00085, Thm.~1.2.
+\bibitem{CCDN} W. Castryck, R. Cluckers, P. Dittmann, K. H. Nguyen, The dimension growth conjecture,
+polynomial in the degree and without logarithmic factors, Algebra Number Theory 14 (2020); arXiv:1904.13109,
+Thm.~2.
+\bibitem{FA29} J. Tournier \& AI, Where the excess of a strong hit must come from on almost every Lucas line,
+note FA29, Atlas des no-go (sorry-abc.org), 2026.
+\bibitem{X} T. Xylouris, On the least prime in an arithmetic progression and estimates for the zeros of
+Dirichlet $L$-functions, Acta Arith. 150 (2011), no.~1, Thm.~1.1.
+\end{thebibliography}
+\end{document}
