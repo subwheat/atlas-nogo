@@ -68,3 +68,4 @@ FA13	Does the codec carry over to 25 Lucas lines? (Grok's extension, checked)	�
 FA14	What is left of the codec on real quadratic lines?	実二次直線ではコーデックに何が残るか
 FA15	Do troublesome primes have abnormally small ranks?	厄介な素数の階数は異常に小さいか
 FA16	A codec for the Roulleau family x³ + y² = z²? (Grok, checked)	ルロー族 x³ + y² = z² のコーデック（Grok、検証済み）
+FA17	Is the mean excess of a Lucas line finite? (proved statement)	ルーカス直線の平均超過は有限か（証明済みの命題）
