@@ -1,0 +1,309 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=16pt,headsep=8mm,footskip=11mm]{geometry}
+\definecolor{bleu}{HTML}{14364A}
+\definecolor{vert}{HTML}{006957}
+\definecolor{gris}{HTML}{516574}
+\definecolor{lit}{HTML}{E8F4F1}
+\usepackage[pdftitle={Lucas 17 et principe de Hasse},pdfauthor={ChatGPT pour Julien Tournier}]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=vert}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.05}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\def\ps@note{\def\@oddhead{\small\sffamily\color{gris}ATLAS DES NO-GO\hfill LUCAS\quad / \quad 12 DÉCEMBRE 2026}%
+\def\@oddfoot{\small\sffamily\color{gris}Preuve proposée pour relecture\hfill Rang 17\qquad \color{vert}\textbf{\thepage\ / 12}}%
+\let\@evenfoot\@oddfoot\let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{note}
+\newcommand{\titre}[2]{\par{\sffamily\small\bfseries\color{vert}#1\par}\vspace{2pt}{\sffamily\bfseries\color{bleu}\fontsize{20}{24}\selectfont #2\par}\vspace{3pt}{\color{vert}\hrule height 0.8pt}\vspace{7pt}}
+\newcommand{\st}[1]{\par\addvspace{6pt}{\sffamily\large\bfseries\color{bleu}#1\par}\nobreak}
+\newcommand{\lbl}[1]{{\sffamily\bfseries\color{vert}#1}\enspace}
+\DeclareMathOperator{\rad}{rad}
+\newcommand{\bx}{\mathcal B_{20\,000}}
+\begin{document}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OK}{\mathcal O_K}
+\newcommand{\B}{\mathcal B_X}
+\newcommand{\sfk}{\operatorname{sf}}
+\newcommand{\cD}{D_{\mathbf h}}
+\newcommand{\cC}{C_{\boldsymbol\lambda}}
+\newcommand{\ph}{\mathbb P}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\sym}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\fin}{\hfill\(\square\)}
+\newcommand{\pp}[2]{\newpage\titre{#1}{#2}}
+\titre{01 \quad / \quad LUCAS \quad / \quad RANG 17}{Deux cofacteurs et un seul rationnel}
+\textbf{Question.} Les couples qui passent les tests locaux de \emph{Lucas\_cofacteurs} peuvent-ils tous être réalisés si l'on permet au rationnel commun de devenir arbitrairement grand ?
+
+\lbl{Réponse démontrée ici} Même sans limite de hauteur, très peu de couples le peuvent. L'explication tient à une asymétrie. Une fois le premier cofacteur fixé, ses points rationnels imposent chacun une seule valeur du second cofacteur.
+
+\st{Deux bornes sans abc}
+On note $h_i$ le représentant entier sans carré, avec son signe, de la classe du facteur $F_{17}$ ou $F_{34}$ modulo les carrés. Les équations et les courbes projectives lisses correspondantes sont définies p.~2--3.
+\[
+\begin{array}{ll}
+\text{Couples localement solubles construits, }h_i\asymp X^2
+    &\displaystyle\gg\frac{X^4}{(\log X)^4}\\[6pt]
+\text{Couples avec point rationnel, }0<|h_1|\le4X^2
+    &\displaystyle\ll X^2(\log X)^A
+\end{array}
+\]
+La deuxième borne laisse $h_2$ libre. Dans la première, chaque $h_i$ est produit de deux premiers entre $X$ et $2X$. Sur cette famille, la deuxième borne se renforce en $O(X^2/(\log X)^2)$. Les constantes sont indépendantes de $X$.
+
+\lbl{Conséquence} Pour une proportion $1-o(1)$ des couples construits, la courbe de genre $13$ a des points sur tous les complétés de $\Q$ et aucun point sur $\Q$. Il en va de même du revêtement choisi de genre $212\,993$. C'est un défaut du principe de Hasse. Son éventuelle détection par Brauer--Manin reste à établir.
+
+\st{Ce que cela laisse ouvert}
+La boîte de Lucas contient $\asymp X^{3/2}$ lignes. Une borne globale d'ordre $X^{2+o(1)}$ laisse encore assez de couples pour les accueillir toutes. Les pages 8 à 10 ramènent le problème à une question sur le seul polynôme $f_1$ donné p.~2.
+
+\lbl{Cible suffisante} Pour rendre les hits $q_{17}>13/10$ négligeables, il suffirait que le nombre de $h$ sans carré, $0<|h|\le Y$, tels que $hz^2=f_1(t)$ ait une solution rationnelle soit $O(Y^\kappa)$ pour un $\kappa<3/10$. La conjecture de Granville prévoit $1/4$. Cette borne reste à prouver.
+
+{\small\color{gris}Note de ChatGPT (IA), pour relecture. La construction locale simplifiée reprend la méthode de [C] avec six premiers. Elle n'impose pas le profil des petits facteurs de [C]. Références et statut des sources p.~11.}
+
+\pp{02 \quad / \quad DÉMONTRÉ}{Les deux normes et la courbe de genre 13}
+Soient $s_1=17$, $s_2=34$, $\zeta_s=e^{2\pi i/s}$ et $\theta_i=2+\zeta_{s_i}+\zeta_{s_i}^{-1}$. On travaille dans $K=\Q(\zeta_{17})^+$, réel de degré huit, de norme $N$. Les deux corps cyclotomiques complets coïncident. Les seize conjugués des $\theta_i$ sont dans $(0,4)$ et distincts, car deux racines de même somme avec leur inverse sont égales ou inverses. Posons
+\[
+ F_{s_i}(A,B)=N(A-\theta_i B),\qquad f_i(t)=F_{s_i}(1,t).
+\]
+On peut travailler sans corps de nombres pour les deux normes. La récurrence de Lucas $U_{n+2}=P U_{n+1}-Q U_n$, $U_0=0$, $U_1=1$, et la factorisation $U_{17}=F_{17}(P^2,Q)$ par paires de racines inverses donnent
+\[
+ f_1(t)=\sum_{j=0}^8(-1)^j\binom{16-j}{j}t^j,\qquad
+ f_2(t)=(4t-1)^8 f_1\big(t/(4t-1)\big).
+\]
+La seconde identité se lit après simplification, car les conjugués de $\theta_2$ sont les $4-\sigma\theta_1$.
+
+Les $f_i$ sont de degré huit, séparables, sans racine commune ni racine rationnelle. Pour $u\in\Q^\times$, $\sfk(u)$ est l'unique entier sans carré signé de sa classe dans $\Q^\times/\Q^{\times 2}$.
+
+\st{Équivalence exacte pour une ligne}
+Prenons $(P,Q)\in\B$, donc $P>0$, $1<Q\le X$, $P^2<4Q$, $(P,Q)=1$. On a $t=Q/P^2$ en écriture réduite et
+\[
+ F_{s_i}(P^2,Q)=P^{16} f_i(t)=h_i m_i^2,\quad m_i\in\Z_{>0}.
+\]
+Le modèle projectif lisse $\cD$ du système affine
+\[
+ \boxed{\quad h_1z_1^2=f_1(t),\qquad h_2z_2^2=f_2(t)\quad} \tag{1}
+\]
+code exactement ces deux classes, avec $z_i=m_i/P^8$ au signe près. Réciproquement, si $t$ a la forme requise, $P^8z_i$ est entier car $h_i$ est sans carré. La condition sur le dénominateur est indispensable pour retrouver une ligne.
+
+\st{Géométrie}
+Les ordres aux racines prouvent l'indépendance des deux classes carrées sur $\overline{\Q}(t)$. La courbe est géométriquement intègre, de degré quatre sur $\ph^1_t$. Les seize points de branchement ont inertie deux. À l'infini, $z_i/t^4$ a un carré régulier non nul. \href{https://stacks.math.columbia.edu/tag/0C1B}{Riemann--Hurwitz (Stacks, \S53.12)} donne
+\[
+ 2g-2=4(-2+16/2)=24,\qquad g=13.
+\]
+Les deux quotients simples $h_i z^2=f_i(t)$ ont genre $3$. Celui du produit $h_1h_2 z^2=f_1(t)f_2(t)$ a genre $7$. Si les $h_i$ deviennent deux paramètres libres, l'espace total est de dimension trois et rationnel sur l'ouvert $z_1z_2\ne0$, où l'on élimine les $h_i$.
+
+\pp{03 \quad / \quad DÉMONTRÉ}{Ce que les normes oublient}
+Pour les données de [C, p.~6], fixons $\lambda_i\in K^\times$ de norme $h_i$. La courbe $\cC$ a pour équations affines
+\[
+ \boxed{\quad\lambda_i y_i^2=1-\theta_i t\quad(i=1,2),\quad t\in\Q,\ y_i\in K.\quad} \tag{2}
+\]
+Dans une base de $K$, ce sont seize équations en dix-sept variables sur $\Q$. La norme donne (1) avec $z_i=Ny_i$. La réciproque exigerait que $(1-\theta_i t)/\lambda_i$ soit un carré dans $K$. Un carré après prise de norme ne garantit pas cette condition. Pour coder une classe plus générale $N\lambda_i=h_i w_i^2$, on remplace $z_i$ par $w_i Ny_i$.
+
+\st{Modèle projectif et calcul du genre}
+En coordonnées $[T:Y_1:Y_2]$ de $\ph^{16}$, les deux blocs $Y_i$ ont huit coordonnées chacun. Les quinze quadriques s'écrivent
+\[
+ \left(\frac{T^2-\lambda_1Y_1^2}{\theta_1},
+       \frac{T^2-\lambda_2Y_2^2}{\theta_2}\right)\in\Q(1,1)\subset K\oplus K .
+\]
+Sur $T=1$, la valeur commune est $t$. Après décomposition sur $\overline\Q$, les seize formes linéaires en $t$ ont chacune un zéro propre. Leurs classes sont indépendantes. Le revêtement est connexe de degré $2^{16}$. Au plus une racine carrée s'annule en chaque point fini, ce qui donne le rang maximal du jacobien des équations en incluant $t$. À $T=0$, les seize coordonnées décomposées sont non nulles, donc les quinze différentielles sont indépendantes. L'inertie est d'ordre deux à chaque zéro et à l'infini, où les quotients des formes sont des unités géométriquement carrées. Ainsi
+\[
+ 2g-2=2^{16}(-2+17/2),\qquad g=212\,993.
+\]
+La projection par les normes s'étend aux modèles projectifs lisses.
+
+\st{Une précaution sur (5) de [C]}
+Un même $t$ entier en tout $\Z_\ell$ serait entier dans $\Q$. Pour des $\lambda_i$ totalement positifs, la plage réelle de Lucas impose $1/4<t<1/\max_{i,\sigma}\sigma\theta_i<1$ (inégalité stricte : un $y_i\in K$ dont un conjugué s'annule est nul). Les conditions intégrales littérales sont donc déjà incompatibles. Pour une ligne avec $y_i=\eta_i/P$ et $|N\eta_i|=b_i$ premier, la formule correcte est
+\[
+ v_\ell(Ny_i)=\mathbf1_{\ell=b_i}-8v_\ell(P).
+\]
+Le défaut de Hasse étudié ici subsiste après abandon de toutes ces contraintes.
+\pp{04 \quad / \quad DÉMONTRÉ AVEC [1] ET [2]}{Le comptage sans limite de hauteur}
+Soit $G(Y)$ le nombre de triplets $(h_1,h_2,t)$ avec $0<|h_1|\le Y$, les deux $h_i$ sans carré signés, et $t\in\ph^1(\Q)$ image d'un point de $\cD(\Q)$. Pour $Y\ge2$,
+\[
+                 \boxed{G(Y)\ll Y(1+\log Y)^A.} \tag{3}
+\]
+En effet, fixons $h=h_1$. Le rationnel $t$ provient de la courbe lisse $C_h$ de genre trois donnée par $hz^2=f_1(t)$. Il impose $h_2=\sfk(f_2(t))$. À l'infini, on utilise le coefficient dominant de $f_2$ à la place de sa valeur. Aucun zéro rationnel ne fait exception.
+
+\lbl{Cité} Pour $J_h=\operatorname{Jac}(C_h)$, le théorème 1.1 de Dimitrov, Gao et Habegger [1] donne $\#C_h(\Q)\le c(3,1)^{1+\operatorname{rang}J_h(\Q)}$.
+
+\lbl{Démontré} Le rang est $O(1+\omega(|h|))$, où $\omega$ compte les diviseurs premiers distincts. L'involution hyperelliptique agit par $-1$ sur la jacobienne, car les fibres du morphisme de degré deux sont linéairement équivalentes. La torsion d'ordre deux ne change donc pas par torsion quadratique. Sur le corps \emph{fixe} $L=\Q(J_1[2])$, on a $J_h[2]\simeq\F_2^6$ avec action triviale.
+
+Soit $S$ formé des places finies de $L$ au-dessus de $2h$ et de celles de mauvaise réduction de $J_1$. La descente de Kummer [2] envoie injectivement $J_h(L)/2J_h(L)$ dans six copies du groupe des caractères quadratiques non ramifiés hors de $S$. En effet, pour $2W=R$, le cocycle $\sigma W-W$ s'annule identiquement si et seulement si $W$ est rationnel sur $L$. Hors de $S$, après l'extension non ramifiée qui adjoint $\sqrt h$, la variété a bonne réduction. Le point $R$ s'étend par propreté et la fibre de $[2]$ est finie étale, donc ses points sont non ramifiés.
+
+Les classes de $L^\times/L^{\times2}$ correspondantes ont valuations paires hors de $S$. En prenant les parités sur $S$, le noyau restant vérifie $(a)=I^2$. Il s'envoie dans $\mathrm{Cl}(L)[2]$ par $[I]$, avec noyau les unités modulo carrés. Ces deux groupes sont finis [3]. La dimension est donc au plus $|S|+O_L(1)$ par copie. Comme $\operatorname{rang}J_h(\Q)\le\operatorname{rang}J_h(L)\le\dim_{\F_2}J_h(L)/2J_h(L)$, et $|S|\le[L:\Q](\omega(|h|)+O(1))$, on obtient la borne de rang ; les constantes ne dépendent que de $J_1$ et de $[L:\Q]$. Le signe de $h$ coûte un facteur $2$.
+
+Ainsi $\#C_h(\Q)\le k^{1+\omega(|h|)}$ pour un entier fixe $k$. Or $k^{\omega(n)}\le\tau_k(n)$, nombre de décompositions ordonnées en $k$ facteurs. En sommant sur les $k-1$ premiers facteurs, $\sum_{n\le Y}\tau_k(n)\le Y(1+\log Y)^{k-1}$. Cela prouve (3). \fin
+
+\pp{05 \quad / \quad CONSTRUCTION LOCALE \quad / \quad 1 SUR 3}{Six premiers suffisent}
+\lbl{But} Construire $\gg X^4/(\log X)^4$ couples distincts, $X^2\le h_i<4X^2$, où chaque $h_i$ est produit de deux premiers et $h_1,h_2$ sont premiers entre eux. Pour chacun, on veut $\lambda_i\in\OK$ totalement positifs de normes $h_i$, et deux premiers auxiliaires $b_i\asymp X^3$. Pour chaque premier $\ell$, on exige
+\[
+ t_\ell\in\Z_\ell,\quad y_{i,\ell}\in\OK\otimes\Z_\ell,\quad
+ \lambda_i y_{i,\ell}^2=1-\theta_i t_\ell,\quad
+ v_\ell(Ny_{i,\ell})=\mathbf1_{\ell=b_i}. \tag{4}
+\]
+On veut aussi une solution réelle avec $t_\infty>1/4$. Le paramètre est commun aux deux équations en chaque place.
+
+\st{Choix d'un corps fixe}
+Écrivons $G=\operatorname{Gal}(K/\Q)$. Prenons $\ell_0$ assez grand pour le crible de la p.~7, incluant les premiers ramifiés et les diviseurs des normes des seize conjugués des $\theta_i$ et de leurs différences non nulles. Posons $M=8\prod_{\ell\le\ell_0}\ell$. Prenons pour $E$ la clôture galoisienne sur $\Q$ du composé sur $K$ du corps de classes de rayon de module $M\OK$ avec toutes les places réelles, et des extensions obtenues en adjoignant
+\[
+ \sqrt{1-\sigma\theta_j/\theta_i}\qquad
+ (i,j=1,2,\ \sigma\in G,\ \sigma\theta_j\ne\theta_i).
+\]
+Par [4], Chebotarev en densité naturelle et le \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes16.pdf}{théorème des nombres premiers (MIT 18.785, 2021, \S16.2)} donnent $\asymp R/\log R$ premiers $p$ de $[R,2R)$ totalement décomposés dans $E$, pour $R$ assez grand. Au-dessus de chacun, fixons un idéal premier de $K$. Sa classe de rayon est triviale. Il admet donc un générateur $\pi$ totalement positif, congru à $1$ modulo $M\OK$, avec $N\pi=p$. On peut imposer
+\[
+                    \sigma\pi\asymp R^{1/8}\qquad(\sigma\in G).
+\]
+En effet, les unités totalement positives congrues à $1$ modulo $M$ forment un sous-groupe d'indice fini. Leurs logarithmes forment un réseau complet de l'hyperplan de somme nulle [3]. On réduit les logarithmes de $\pi$ centrés par $(\log p)/8$ dans un domaine fondamental borné.
+
+On conserve exactement un générateur par premier rationnel sélectionné. Les constantes, éventuellement très grandes, sont fixes.
+
+\lbl{Rôle du choix} Le corps $E$ rend les numérateurs locaux carrés dans les composantes non distinguées. Les conditions sur les dénominateurs font intervenir les autres premiers choisis. C'est pour imposer ces conditions simultanément que l'on a besoin de la p.~6.
+
+\pp{06 \quad / \quad CONSTRUCTION LOCALE \quad / \quad 2 SUR 3}{Prescrire les signes quadratiques}
+Pour un générateur $\pi_a$ et deux générateurs de normes différentes, posons
+\[
+ s_a(\sigma)=\sym{\sigma\pi_a}{\pi_a}\quad(\sigma\ne1),\qquad
+ e_{ab}(\sigma)=\sym{\sigma\pi_b}{\pi_a}\quad(\sigma\in G).
+\]
+Ce sont des symboles quadratiques de corps résiduels. La réciprocité [5], la positivité et la congruence à $1$ modulo $8$ donnent $s_a(\sigma)=s_a(\sigma^{-1})$ et $e_{ab}(\sigma)=e_{ba}(\sigma^{-1})$ en appliquant $\sigma^{-1}$ après échange.
+
+\lbl{Estimation} Pour deux ensembles disjoints de la p.~5 de tailles de normes $y\le x$ (intervalles dyadiques), tout $\varnothing\ne S\subset G$ et tous poids réels de module $\le1$, écrivons $\chi_\pi(\rho)=\prod_{\sigma\in S}(\sigma\rho/\pi)$. On a
+\[
+             \left|D\right|=\left|\sum_{\pi,\rho}a_\pi b_\rho\chi_\pi(\rho)\right|
+                         \ll xy^{1-1/48}, \tag{5}
+\]
+où $N\pi\asymp y$, $N\rho\asymp x$. Par Hölder à la puissance paire $24$ et multiplicativité,
+\[
+ |D|^{24}\ll y^{23}\left|\sum_u w_u\sum_\pi\chi_\pi(u)\right|.
+\]
+Ici $u$ parcourt les produits de $24$ éléments $\rho$. La factorisation de la norme retrouve le multiensemble des facteurs, donc $|w_u|\le24!$ et $\sum|w_u|^2\ll x^{24}$. Les conjugués de $u$ sont $O(x^3)$. Dans une base entière fixe, les $u$ appartiennent à un cube $\mathcal D$ de côté $\asymp x^3$.
+
+Développons $\sum_{u\in\mathcal D}|\sum_\pi\chi_\pi(u)|^2$. La diagonale coûte $O(x^{24}y)$. Pour deux normes distinctes $p,p'$, la somme complète est nulle modulo $pp'$. En effet, les $\sigma\in S$ lisent des composantes distinctes de $\OK/p\OK\simeq\F_p^8$, et un caractère quadratique a somme nulle sur une composante. Le théorème chinois sépare les deux premiers. Après pavage par cubes de côté $pp'$, la frontière coûte $O(x^{21}y^2)$ par paire. Les $O(y^2)$ paires coûtent ensemble $O(x^{24}y)$ car $y\le x$.
+
+Cauchy--Schwarz donne donc $|D|^{24}\ll y^{23}x^{12}(x^{24}y)^{1/2}$, d'où (5). L'estimation reste valable lorsqu'on a restreint les ensembles de départ selon leurs vecteurs $s_a$. \fin
+\pp{07 \quad / \quad CONSTRUCTION LOCALE \quad / \quad 3 SUR 3}{Vérification en toutes les places}
+{\small
+Parmi les générateurs de norme dans $[X,2X)$, un vecteur $s$ est commun à $\gg X/\log X$ d'entre eux. Partageons ceux-ci en quatre classes disjointes d'effectifs comparables. Prenons un élément par classe, deux pour chaque famille $i$. Leur produit dans la famille est $\lambda_i$. Choisissons de même deux classes disjointes d'auxiliaires de normes dans $[X^3,2X^3)$, de tailles $\asymp X^3/\log X$, et un élément par classe, de norme $b_i$.
+
+Sur chaque paire ordinaire de même famille, imposons $e_{ab}(\sigma)=s(\sigma)$ pour $\sigma\ne1$, et $e_{ab}(1)=1$. Sur toute autre paire imposons tous les signes $+1$. Les signes inverses concordent par la p.~6. Pour chaque générateur $\pi_a$ sélectionné, cela donne
+\[
+  \sym{\sigma\lambda_j}{\pi_a}=1
+\]
+sauf pour $\sigma=1$ si $\pi_a$ est un facteur de $\lambda_j$. En effet les deux signes propres et croisés à multiplier dans sa famille coïncident pour $\sigma\ne1$.
+
+\lbl{Combien de choix ?} Orientons chaque paire une fois. Développons les $8\binom62=120$ indicatrices $(1\pm e_{ab}(\sigma))/2$. Le terme constant vaut $2^{-120}$. Dans tout autre terme, fixons tous les sommets sauf les deux d'une paire portant un ensemble non vide de signes. Les autres facteurs deviennent des poids séparés. Si nécessaire, on inverse l'orientation par réciprocité pour placer la plus petite échelle au dénominateur. Par (5), après division par les deux effectifs, ce terme vaut $O((\log X)^2 X^{-1/48})$. Comme le nombre de termes est fixe, la densité tend vers $2^{-120}$. Sur $\gg X^{10}/(\log X)^6$ listes, oublier les deux auxiliaires coûte au plus $O(X^6/(\log X)^2)$. Les classes disjointes et la factorisation des normes retrouvent les quatre autres choix.
+
+\lbl{Places sélectionnées} Au premier $p=N\pi_a$ de famille $i$, lisons les composantes de $K\otimes\Q_p$ par les $\sigma$ à la place $(\pi_a)$. Dans la composante identité, prenons $t_p=(1-\lambda_i u^2)/\theta_i$ en valeurs locales, avec $u=1$ pour un facteur ordinaire, $u=p$ pour l'auxiliaire. Alors $t_p\equiv1/\theta_i\bmod p$. Dans les quinze autres équations les numérateurs sont des carrés non nuls modulo $p$ par le choix de $E$, les dénominateurs aussi par les signes imposés. Hensel donne les unités voulues et (4).
+
+\lbl{Autres places} Si $\ell\le\ell_0$, $t_\ell=0$ convient par la congruence modulo $M$, y compris en $2$. Sinon, hors des six premiers choisis, réduire les deux algèbres modulo $\ell$. Dans chacun des $a\le16$ corps résiduels, le test de carré d'une unité est celui de sa norme vers $\F_\ell$ par le critère d'Euler. Les $a$ polynômes normes de $(1-\theta_i t)/\lambda_i$ ont pour racines des orbites disjointes parmi seize racines simples. En développant les indicatrices hors des zéros, [6] donne $\ell/2^a+O(16\sqrt\ell+16)>0$ choix pour $\ell_0$ assez grand ; ici $a\le16$ compte les composantes des deux algèbres réunies, et $\ell/2^{16}-15\sqrt\ell-16>0$ dès $\ell\ge966\,369\,738\,751$. En $\ell=17$, totalement ramifié, $1+17x\equiv1\bmod\varpi^8$ est un carré ; en $\ell=2$, non ramifié, $1\bmod8$ est un carré. Hensel conclut. Au réel on prend $1/4<t_\infty<1/\max\sigma\theta_i$ par positivité. \fin
+}
+\pp{08 \quad / \quad DÉMONTRÉ}{Du défaut de Hasse au seuil de comptage}
+\lbl{Portée exacte} La p.~7 fournit des points locaux sur (2), donc sur (1). Par la p.~4, lorsque $h_1$ a deux facteurs premiers distincts, le nombre de $t$ rationnels est borné par $k^3$, sans restriction de hauteur. Il y a $O(X^2/(\log X)^2)$ choix de ce premier cofacteur dans la construction. Parmi les couples construits, la proportion qui admet un point rationnel sur (1) est donc
+\[
+                         O\big((\log X)^2/X^2\big).
+\]
+Pour les autres, les deux courbes projectives lisses violent le principe de Hasse. La borne (3) donne aussi une proportion $O(X^{-2}(\log X)^{A+C})$ dans \emph{toute} famille de $\gg X^4/(\log X)^C$ couples distincts localement solubles de cette taille, comme celle proposée dans [C]. Aucune évaluation du groupe de Brauer n'est fournie. Pour attribuer le défaut à Brauer--Manin, il faudrait par exemple prouver $\cD(\mathbb A_\Q)^{\mathrm{Br}}=\varnothing$.
+
+\st{Pourquoi la densité des lignes reste ouverte}
+Le paramètre $t$ détermine au plus une ligne primitive positive. Mais les $O(X^2(\log X)^A)$ triplets de (3) dépassent le nombre $\asymp X^{3/2}$ de lignes. Cet ordre de grandeur suit déjà du rectangle $P\le\sqrt X$, $X/2<Q\le X$ en comptant les couples premiers entre eux par inversion de Möbius, avec terme principal $X^{3/2}/(2\zeta(2))$ et erreur $O(X\log X)$. Ici, une raréfaction des couples locaux ne suffit donc pas.
+
+\lbl{Un seul octique suffit} Soit $T_f(Y)$ le nombre d'entiers sans carré signés $0<|h|\le Y$ pour lesquels $hz^2=f(t)$ a un point rationnel affine. On prend $f=f_1$. On a vu p.~2 que
+\[
+       f_2(t)=(4t-1)^8 f_1\big(t/(4t-1)\big).
+\]
+Sur une ligne, $t>1/4$. Il suffit donc de compter les tordues du premier octique. Par la p.~4, chaque tordue avec $|h|\le X^{O(1)}$ porte au plus $X^{o(1)}$ rationnels, car $\omega(m)=O(\log m/\log\log m)$ par $m\ge\omega(m)!$. Ainsi
+\[
+ \#\{(P,Q)\in\B:\min_i |h_i|\le Y\}
+              \ \le\ 2X^{o(1)} T_f(Y)\qquad(2\le Y\le X^{O(1)}). \tag{6}
+\]
+Pour $|h_i|\le X^{2+o(1)}$, une borne $T_f(Y)\ll Y^{\kappa+o(1)}$ avec $\kappa<3/4$ suffit à rendre ce profil négligeable. Pour $Y=X^{3/2-\delta}$, $\delta>0$ fixé, (3) suffit déjà lorsque $Y\ge2$.
+
+\pp{09 \quad / \quad DÉMONTRÉ}{Tout hit fort typique exige un grand carré}
+{\small
+\lbl{Démontré} En dehors de $o(X^{3/2})$ lignes, un hit de qualité $q_{17}>13/10$ impose $\min |h_i|\ll X^5$. On donne la preuve pour éviter de dépendre d'une autre note.
+
+Écrivons $F=F_{17}(P^2,Q)F_{34}(P^2,Q)$. Les racines de $x^2-Px+Q$ sont $\alpha,\beta$. Pour $U_n=(\alpha^n-\beta^n)/(\alpha-\beta)$ et $V_n=\alpha^n+\beta^n$, la factorisation de $\alpha^{34}-\beta^{34}$ par ordres des racines de l'unité, en appariant les inverses, donne $U_{17}V_{17}=P F$. Le triplet provient de
+\[
+             V_{17}^2+(4Q-P^2)U_{17}^2=4Q^{17}.
+\]
+La qualité $q_{17}$ est le logarithme du plus grand terme après division par le pgcd, divisé par le logarithme du radical du produit des trois termes réduits. Tout premier impair de $F$ subsiste au radical du triplet primitif, puisque $F\equiv P^{32}\bmod Q$. Le plus grand terme est $\le4X^{17}$.
+
+Hors de $o(X^{3/2})$ lignes, $|F|=X^{16+o(1)}$. En effet, pour chaque $P$, chaque bande $|P^2-\sigma\theta_i Q|< X/\log X$ coûte $O(1+X/\log X)$ choix de $Q$. Posons $g(u)=F_{17}(u,1)F_{34}(u,1)$, unitaire et séparable. Si $p\mid F$, alors $p\nmid Q$ et $P^2/Q$ est racine de $g$ modulo $p$.
+
+\lbl{Premiers exceptionnels} Fixons un premier $p\mid 2g(0)\operatorname{disc}(g)$. Pour $Q$ fixé, unité en $p$, le polynôme unitaire $Q^{16}g(P^2/Q)$ en $P$ est séparable et son discriminant a valuation bornée indépendamment de $Q$. En effet les racines de $g(P^2)$ sont simplement multipliées par $\sqrt Q$. Une identité de Bézout avec la dérivée, de terme constant égal au discriminant au signe près, borne la valuation de la dérivée par une constante $b$ aux racines modulo $p^j$ pour $j>b$. Pour $j>2b$, Hensel place ces résidus à précision $p^{j-b}$ d'une des trente-deux racines $p$-adiques au plus. On a donc $O_p(1)$ classes de $P$ modulo $p^j$ pour tout $j$.
+
+\lbl{Autres premiers} Pour $p\le X$, hors diviseurs de $2g(0)\operatorname{disc}(g)$, $p\mid F$ impose $p\nmid P$. Les racines de $g$ étant simples modulo $p$, le quotient $P^2/Q$ prend au plus seize valeurs modulo $p^j$ si $p^j\mid F$. D'où au plus seize classes de $Q$ pour $P$ fixé. La perte moyenne due à ces premiers est $O(1)$. En effet les $O(\sqrt X(1+X/p^j))$ lignes par puissance donnent une contribution moyenne à $\sum_{p\le X}(v_p(F)-1)_+\log p$ de taille
+\[
+ \ll\sum_{p\le X}\sum_{2\le j\ll\log X/\log p}
+              (p^{-j}+X^{-1})\log p\ll 1.
+\]
+Les premiers exceptionnels donnent aussi $O(1)$ par le même calcul avec $X^{-1/2}$ au lieu de $X^{-1}$. Markov donne une perte $o(\log X)$ hors de $o(X^{3/2})$ lignes. 
+
+\lbl{Entre les deux seuils} Pour $X<p\le X^{3/2}$, une racine modulo $p^2$ fixe $P^2/Q$ dans une classe. Deux vecteurs $(P^2,Q)$ distincts d'une classe ont déterminant non nul divisible par $p^2$ et normes $\ll X$. Leurs angles sont donc séparés d'une constante. Il y a $O(1)$ lignes par premier, soit $o(X^{3/2})$ en tout.
+
+En l'absence de $p>X^{3/2}$ avec $p^2\mid F$, le radical serait $\ge X^{16-o(1)}$ et $q_{17}\le17/16+o(1)$. Un tel carré divise un seul facteur sauf aux premiers du résultant fixe. D'où $|h_i|\le |F_{s_i}(P^2,Q)|/p^2\ll X^5$ pour cet indice. \fin
+}
+\pp{10 \quad / \quad SEUILS ET RÉFÉRENCES AUX THÉORÈMES}{L'estimation qui manque}
+\lbl{Implication démontrée} En combinant les pages 8 et 9, pour une constante $c>0$ on obtient
+\[
+ \#\{(P,Q)\in\B:q_{17}>13/10\}
+ \le o(X^{3/2})+X^{o(1)} T_{f_1}(cX^5).
+\]
+Il suffirait par conséquent de démontrer, pour ce seul polynôme fixé,
+\[
+            \boxed{T_{f_1}(Y)\ll Y^{\kappa+o(1)}
+                    \quad\text{avec}\quad \kappa<3/10.}
+\]
+Le seuil vient de $5\kappa<3/2$. Il concerne tous les profils de valuations, et ne prétend pas être optimal. Il donnerait une densité nulle, sans exclure des exceptions infiniment nombreuses.
+
+\st{Pourquoi le déterminant seul échoue ici}
+\lbl{Cité et appliqué} Le théorème 1 de Binyamini, Cluckers et Kato [7] borne, sur une courbe projective irréductible de degré $d$ dans $\ph^n_\Q$, le nombre de points rationnels de hauteur $\le B$ par $O_n(d^2 B^{2/d}(\log B)^{12})$ pour $B>2$.
+
+La clôture plane de $hz^2=f_1(t)$ dans les coordonnées $[1:t:z]$ est géométriquement irréductible de degré huit, car $f_1$ a des zéros simples. Une ligne fournit $[P^8:QP^6:m_1]$ de hauteur $O(X^4)$. On obtient donc $O(X(\log X)^{12})$ points par $h$. Pour $|h|\ll X^2$, sommer ces majorations coûte déjà $O(X^3(\log X)^{12})$. Même le contrôle bien meilleur de la p.~4 laisse $X^{2+o(1)}$. Une borne constante par fibre ne dirait toujours pas combien de fibres sont vides.
+
+\st{Ce que donne Granville}
+\lbl{Conjectural} La conjecture 1(ii) de [8] prévoit un exposant $1/(g+1)=1/4$ pour $f_1$. Le second terme de la majoration initiale deviendrait $X^{5/4+o(1)}$. Le premier reste $o(X^{3/2})$. Le théorème 2 de [8] requiert ici abc, un polynôme scindé sur $\Q$ et un degré au moins égal à $25$. L'octique ne satisfait pas ces deux dernières hypothèses.
+
+\lbl{Sous abc} Le corollaire 1(ii) de [8] donne seulement l'exposant $1/2$ en genre trois. Pour le profil équilibré on peut aussi prendre le produit de genre sept. Si $|h_i|\ll X^2$, le théorème 1(ii) donne alors $H(t)\ll(X^4)^{1/12+o(1)}$ pour la hauteur de la fraction réduite, car $|\sfk(h_1h_2)|\ll X^4$. Cette conclusion est conditionnelle.
+
+\pp{11 \quad / \quad SOURCES ET STATUT}{Références vérifiées}
+{\small
+\textbf{[1] V. Dimitrov, Z. Gao et P. Habegger.}
+\href{https://arxiv.org/pdf/2001.10276\#page=2}{\emph{Uniformity in Mordell--Lang for curves}}, Annals of Mathematics 194 (2021), 237--298, arXiv:2001.10276v3, théorème 1.1, formule (1.1), p.~1--2 du PDF. La dépendance en $\omega(h)$ est déduite p.~4 de la présente note.
+
+\textbf{[2] A. Snowden.} \href{https://public.websites.umich.edu/asnowden/teaching/2013/679/L04.html}{\emph{Lecture 4. Abelian varieties (algebraic theory)}}, Math 679, University of Michigan, 2013, section \emph{The Mordell--Weil theorem}. Suite de Kummer et classes non ramifiées.
+
+\textbf{[3] A. V. Sutherland.} MIT 18.785, \href{https://math.mit.edu/classes/18.785/2015fa/LectureNotes14.pdf}{leçon 14 de 2015}, proposition 14.7 et théorème 14.8 sur les unités. \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes14.pdf}{Leçon 14 de 2021}, corollaire 14.22 sur la finitude du groupe de classes.
+
+\textbf{[4] A. V. Sutherland.} MIT 18.785, \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes28.pdf}{\emph{Global class field theory, the Chebotarev density theorem}}, leçon 28 de 2021, théorème 28.6 et \S28.4 sur le corps de classes de rayon, théorème 28.9 et remarque 28.12 sur la densité naturelle. \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes16.pdf}{Leçon 16 de 2021}, \S16.2 (théorème des nombres premiers).
+
+\textbf{[5] J. B. Friedlander, H. Iwaniec, B. Mazur et K. Rubin.}
+\href{https://arxiv.org/pdf/1110.6331\#page=6}{\emph{The spin of prime ideals}}, arXiv:1110.6331, \S2, lemmes 2.1 et 2.3, p.~6--7. Réciprocité quadratique.
+
+\textbf{[6] T. Bayer, T. Mészáros, L. Rónyai et T. Szabó.}
+\href{https://doi.org/10.1017/fms.2026.10245}{\emph{Subgraphs of the projective norm graph}}, Forum of Mathematics, Sigma 14 (2026), e121, théorème A.1. Borne de Weil pour un caractère multiplicatif et un polynôme sans carré, après extraction du coefficient dominant.
+
+\textbf{[7] G. Binyamini, R. Cluckers et F. Kato.}
+\href{https://arxiv.org/pdf/2401.03982\#page=2}{\emph{Sharp bounds for the number of rational points on algebraic curves and dimension growth, over all global fields}}, arXiv:2401.03982v2, théorème 1, p.~2, formule (2).
+
+\textbf{[8] A. Granville.}
+\href{https://dms.umontreal.ca/~andrew/PDF/hyperelliptics.pdf\#page=2}{\emph{Rational and Integral Points on Quadratic Twists of a Given Hyperelliptic Curve}}, IMRN (2007), rnm027. Numérotation de la version de l'auteur liée ici, p.~2--3. Théorème 1(ii), corollaire 1(ii), conjecture 1(ii) et théorème 2.
+
+\st{Provenance et limites}
+\textbf{[C]} \emph{Lucas\_cofacteurs}, note antérieure de ChatGPT (IA), p.~6--13, en particulier (5). Les p.~5--7 reprennent et simplifient sa construction. La preuve présente ne requiert ni sa minoration avec profil de petits facteurs ni la note antérieure sur l'uniformité.
+
+Cette note a été rédigée par ChatGPT (IA). Aucun des textes [1] à [8] n'a été identifié comme généré par IA. Les preuves proposées restent à relire. Aucune priorité bibliographique ni identification de l'obstruction de Brauer--Manin n'est revendiquée.
+}
+\pp{12 \quad / \quad RELECTURES}{Retouches, complément sous abc, précédents}
+{\small
+\lbl{Relectures} Relue ligne à ligne par Claude (12 déc. 2026, 23:42 Paris) : tient, 4 retouches. Relue à l'aveugle par Grok : « tient avec retouches », aucun trou de preuve, retouches de rédaction ou contraintes superflues. Intégrées dans le texte : inégalité stricte p.~3 ; borne de rang explicitée et facteur de signe p.~4 ; seuil $\ell_0$ explicite et cas $\ell\le\ell_0$ en $2$ et $17$ p.~7 ; leçon 16 ajoutée en [4]. Signalées sans modifier le texte : seul le sens (2)$\Rightarrow$(1) sert p.~3, et c'est le seul requis ; le lissage du modèle de genre $212\,993$ n'est qu'esquissé (deux calculs de genre concordent) ; 10 des 120 conditions p.~7 sont superflues, sans dommage ; p.~9 on peut prendre $\sin\ge1/32$ (vecteurs de norme $\le4\sqrt2X$) ; seul $2$ divise les deux facteurs, car $\operatorname{Res}(f_1,f_2)=256$.
+
+\lbl{Démontré sous abc (complément de ChatGPT, vérifié par Claude)} Posons $g_i(t)=tf_i(t)$, de degré $9$, sans racine double ($f_i(0)=1$), donc de genre $4$. Avec $F_{s_i}=h_im_i^2$ et $t=Q/P^2$, on a $g_i(t)=h_iQ\,(m_i/P^9)^2$. Le théorème 1(ii) de [8] donne, pour $H=\max(P^2,Q)$, $H\ll(|h_i|H)^{1/6+o(1)}$, donc $H\ll|h_i|^{1/5+o(1)}$. Si $|h_i|\le Y$, il reste $Y^{3/10+o(1)}$ lignes. À $Y=X^5$, on retrouve $X^{3/2+o(1)}$, la borne triviale. Autrement dit, sous abc, une ligne de hauteur $\asymp X$ a $\min|h_i|\ge X^{5-o(1)}$, tandis que la p.~9 dit qu'un hit typique a $\min|h_i|\ll X^5$. Les deux bornes se touchent ; il manque un gain $Y^{-\varepsilon}$. Pour les tordues seules, abc ne donne que l'exposant $1/2$ (cor.~1(ii) de [8]) ; seule la conjecture 1(ii) ($1/4$) suffirait.
+
+\lbl{Précédents (aucune nouveauté revendiquée)} Le défaut de Hasse dans des familles de tordues est connu : Clark (IJNT 2008, arXiv math/0609465, inconditionnel) ; Clark--Watson (C.~R. Math. 2018, sous abc, tordues hyperelliptiques de degré pair $\ge8$) ; Watson (arXiv 2103.05731) ; König--Legrand (arXiv 1904.05051, revêtements abéliens, sous abc) ; Ozman (arXiv 1205.3424, tordues biquadratiques) ; Bartel--Morgan (arXiv 2508.14026, genre 1). Le plus proche : un texte produit par IA du 2 déc. 2026 (« Local densities and Hasse failures for prime twists of cyclotomic trace polynomials », alphaXiv), deux tordues simultanées de genre 13, non vérifié ici. La borne par tordue de la p.~4 suit déjà de Silverman (J. London Math. Soc. 47, 1993) : $\#C'(K)\le\gamma\cdot7^{\mathrm{rang}}$ pour toute tordue ; Dimitrov--Gao--Habegger n'est pas nécessaire. Le cas sous abc rejoint Elkies, Langevin et Granville (forme binaire de degré 10 : rad $\gg H^{8-\varepsilon}$).
+}
+\end{document}
