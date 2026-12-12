@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA15.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA15.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA15.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA15.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA15.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA15.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA15.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA15.md</h1><p>SHA-256 : <code>2cda83c6eaa3a3105e465fe886dfb4004a3a7a7b11314815e023e7bc5a8c331c</code></p><pre># PREREG FA15 — les premiers gênants (Lucas–Wieferich) ont-ils des rangs anormalement petits ?
+
+Scellé le 2026-12-12 à 11:24 (Paris), avant le calcul. Demande de Julien (11:19, « oui », chantier 1 de son message de 11:17). Déjà vus avant ce plan : 96 479 sur (1, 2), 65 519 sur (2, 3), 13 799 (rang 184) sur (6, 11).
+
+## Question
+Un premier p est « gênant » (Lucas–Wieferich) sur une ligne si p² divise U_z, z = z(p) son rang. Son poids dans l&#x27;excès moyen vaut à peu près log p / z, donc tout tient à l&#x27;indice k = (p − (D/p)) / z. Les premiers gênants ont-ils des indices k plus grands (rangs plus petits) que les premiers ordinaires de la même ligne ? Existe-t-il un verrou ou une répulsion ?
+
+## Lignes
+Les 25 lignes imaginaires de FA13 et les lignes réelles de FA14 (D non carré).
+
+## Calcul
+Premiers gênants p ≤ 10^8 par ligne (programme lwgen : U_(p − (D/p)) modulo p², p ∤ 2QD), avec z et k exacts (PARI).
+Nul par ligne : loi empirique de k sur tous les premiers p ≤ 10^6 de la ligne (p ∤ 2QD).
+Statistique : T = Σ log k sur tous les premiers gênants de toutes les lignes ; loi nulle par 100 000 tirages Monte-Carlo (pour chaque premier gênant, un k tiré dans la loi nulle de sa ligne).
+
+## Critère
+VIVANT (« verrou ou répulsion ») si la p-valeur bilatérale de T est &lt; 0,01.
+TUÉE (« les rangs des premiers gênants sont ceux de premiers ordinaires ») sinon.
+Exploratoire : même test par sous-famille (imaginaires/réelles, Q), nombre de premiers gênants contre λ = Σ 1/p.
+Pari de Claude : TUÉE.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>

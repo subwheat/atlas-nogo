@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA14.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA14.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA14.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA14.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA14.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA14.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA14.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA14.md</h1><p>SHA-256 : <code>d699721bbe56a41d186263e725f29e784db33d025c28599275e2d069f209f925</code></p><pre># PREREG FA14 — que reste-t-il du codec sur les lignes quadratiques réelles (P² − 4Q &gt; 0) ?
+
+Scellé le 2026-12-12 à 11:19 (Paris), avant tout calcul sur ces lignes. Demande de Julien (11:19, « oui », chantier 2 de son message de 11:17). Contexte : FA10, FA12, FA13 (lignes imaginaires : excès = angle + défaut + terme local).
+
+## Question
+Sur une ligne réelle, l&#x27;angle circulaire disparaît. Le codec se réduit-il à « défaut + terme local », sans rien qui remplace l&#x27;angle ? Cela séparerait ce qui vient du cercle de ce qui vient de l&#x27;arithmétique de Lucas.
+
+## Lignes
+Q = −1 avec P = 1 à 6 ; Q ∈ {2, 3, 5, 7} avec les trois plus petits P &gt; 2√Q, pgcd(P, Q) = 1, D = P² − 4Q non carré. Triplet : V_n² = D U_n² + 4Q^n, réordonné en a + b = c positifs, réduit par le pgcd.
+
+## Prédiction (dérivation de Claude, spéculation jusqu&#x27;au test)
+E_n = log(c / rad abc) = Δ(U_2n) + K_n + ε_n, avec ε_n = O(|β/α|^n) et K_n dans un ensemble fini de valeurs ½ log D − log r (r rationnel à facteurs premiers dans 2QD), fixé par n modulo de petits entiers. Donc moyenne limite c* = S + L + E[K], sans terme ln 2.
+
+## Calcul
+C1 : factorisation directe (PARI) pour 2 ≤ n ≤ 60 ; pour 30 ≤ n ≤ 60, K_n = E_n − Δ(U_2n).
+C2 : loi du défaut v_p(U_2n) = r_p + v_p(2n/z_p) (p ∤ 2QD), 2 ≤ n ≤ 60.
+
+## Critère
+TUÉE si, sur une ligne, {K_n : 30 ≤ n ≤ 60} arrondi à 10⁻⁹ a plus de 8 valeurs, ou si une valeur n&#x27;est pas de la forme ½ log D − log r (r à facteurs dans 2QD, numérateur et dénominateur ≤ 10⁶, à 10⁻⁹), ou si C2 a un écart.
+VIVANT sinon : le codec réel = défaut + terme local, l&#x27;angle n&#x27;a pas de remplaçant.
+Exploratoire : moyenne du défaut par crible (p ≤ 10³, n ≤ 20 000) comparée aux lignes imaginaires de FA13.
+Pari de Claude : VIVANT.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
