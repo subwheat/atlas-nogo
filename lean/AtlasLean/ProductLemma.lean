@@ -22,6 +22,8 @@ Il reste UNE hypothèse arithmétique non démontrée pour les données de Lucas
 nombre de représentations (places au-dessus des premiers de Q, théorie de Galois du compositum,
 unités, d_k(N)). La ramification de p n'est plus une hypothèse :
 `choose_le_of_lucas_lines_any` travaille modulo 𝔓^(eK), e = indice de ramification.
+Pour la borne r : `prod_Q_eq_of_prod_eq`, `card_same_prod_le` (un produit détermine
+N = ∏ Q_i, sous l'hypothèse de valuation aux places choisies).
 Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -892,5 +894,55 @@ theorem choose_le_of_lucas_lines_any {F : Type*} [Field F] [NumberField F]
   refine pow_sub_pow_mem_of_dvd_U (𝔓 ^ (e * K)) (P i) (Q i) (α i) (β i) (hP i hi) (hQ i hi) n
     ((p : ℤ) ^ K) ?_ (hU i hi)
   simpa using (hram K).1
+
+/-! ## Borne `r`, premier maillon : un produit détermine `N = ∏ Q_i` -/
+
+/-- **Les valuations déterminent `N`.** `γ i` : éléments d'un groupe commutatif ; pour chaque
+premier `ℓ`, `v ℓ` est une valuation (morphisme vers `Multiplicative ℤ`) et
+`v ℓ (γ i) = e ℓ · v_ℓ(Q i)` avec `e ℓ > 0` (places choisies au-dessus de `ℓ`, lignes gardées).
+Alors deux parties `S, S'` de même produit `∏ γ` ont le même `∏ Q`. -/
+theorem prod_Q_eq_of_prod_eq {G ι : Type*} [CommGroup G] (v : ℕ → G →* Multiplicative ℤ)
+    (e : ℕ → ℕ) (γ : ι → G) (Q : ι → ℕ) (T : Finset ι)
+    (hQ : ∀ i ∈ T, Q i ≠ 0) (he : ∀ ℓ, ℓ.Prime → 0 < e ℓ)
+    (hv : ∀ ℓ, ℓ.Prime → ∀ i ∈ T,
+      Multiplicative.toAdd (v ℓ (γ i)) = (e ℓ : ℤ) * (Q i).factorization ℓ)
+    (S S' : Finset ι) (hS : S ⊆ T) (hS' : S' ⊆ T)
+    (h : ∏ i ∈ S, γ i = ∏ i ∈ S', γ i) : ∏ i ∈ S, Q i = ∏ i ∈ S', Q i := by
+  have hne : ∀ U ⊆ T, ∏ i ∈ U, Q i ≠ 0 := fun U hU =>
+    Finset.prod_ne_zero_iff.2 fun i hi => hQ i (hU hi)
+  have key : ∀ ℓ, ℓ.Prime → ∀ U ⊆ T,
+      Multiplicative.toAdd (v ℓ (∏ i ∈ U, γ i)) = (e ℓ : ℤ) * (∏ i ∈ U, Q i).factorization ℓ := by
+    intro ℓ hℓ U hU
+    rw [map_prod, toAdd_prod, Nat.factorization_prod fun i hi => hQ i (hU hi)]
+    rw [Finsupp.coe_finsetSum, Finset.sum_apply, Nat.cast_sum, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i hi => hv ℓ hℓ i (hU hi)
+  apply Nat.eq_of_factorization_eq (hne S hS) (hne S' hS')
+  intro ℓ
+  by_cases hℓ : ℓ.Prime
+  · have h1 := key ℓ hℓ S hS
+    have h2 := key ℓ hℓ S' hS'
+    rw [h] at h1
+    have h3 : (e ℓ : ℤ) * (∏ i ∈ S, Q i).factorization ℓ
+        = (e ℓ : ℤ) * (∏ i ∈ S', Q i).factorization ℓ := h1.symm.trans h2
+    have he' : (e ℓ : ℤ) ≠ 0 := by have := he ℓ hℓ; omega
+    exact_mod_cast mul_left_cancel₀ he' h3
+  · simp [Nat.factorization_eq_zero_of_not_prime _ hℓ]
+
+open Classical in
+/-- Conséquence pour le squelette : le nombre de représentations d'un produit est au plus le
+nombre de parties de même `N = ∏ Q_i`. -/
+theorem card_same_prod_le {G ι : Type*} [CommGroup G] (v : ℕ → G →* Multiplicative ℤ)
+    (e : ℕ → ℕ) (γ : ι → G) (Q : ι → ℕ) (T : Finset ι)
+    (hQ : ∀ i ∈ T, Q i ≠ 0) (he : ∀ ℓ, ℓ.Prime → 0 < e ℓ)
+    (hv : ∀ ℓ, ℓ.Prime → ∀ i ∈ T,
+      Multiplicative.toAdd (v ℓ (γ i)) = (e ℓ : ℤ) * (Q i).factorization ℓ)
+    (k : ℕ) (S : Finset ι) (hS : S ⊆ T) :
+    ((T.powersetCard k).filter (fun S' => ∏ i ∈ S, γ i = ∏ i ∈ S', γ i)).card ≤
+      ((T.powersetCard k).filter (fun S' => ∏ i ∈ S', Q i = ∏ i ∈ S, Q i)).card := by
+  apply Finset.card_le_card
+  intro S' hS'
+  rw [Finset.mem_filter] at hS' ⊢
+  exact ⟨hS'.1, (prod_Q_eq_of_prod_eq v e γ Q T hQ he hv S S' hS
+    (Finset.mem_powersetCard.1 hS'.1).1 hS'.2).symm⟩
 
 end Atlas.ProductLemma
