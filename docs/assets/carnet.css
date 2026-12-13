@@ -108,3 +108,9 @@ input[type=range]{accent-color:var(--accent)}
 .console ol{list-style:none;margin:0;padding:0}.console li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
 .console li::before{content:"$ ";color:var(--accent)}.console .sha{color:var(--accent)}.console .d{color:var(--muted)}
 .console a{text-decoration:none}
+
+/* Fiches : tableaux larges et schémas SVG insérés dans la page */
+.tablewrap{overflow-x:auto;margin:1rem 0}
+figure.schema{margin:1.5rem 0;max-width:46rem}
+figure.schema svg{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--rule)}
+figure.schema figcaption{font:.85rem var(--sans);color:var(--muted);margin-top:.4rem}

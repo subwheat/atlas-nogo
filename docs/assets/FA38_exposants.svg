@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" role="img" aria-label="Rang 17 : exposant du nombre de lignes en fonction de la taille Y du noyau sans carré. Quatre droites de pentes 1, 1/2, 3/10 et 1/4 ; le plafond est 3/2, le nombre de lignes." font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12">
+  <!-- zone gagnante : sous le nombre de lignes -->
+  <rect x="70" y="190" width="580" height="150" fill="var(--vivant)" opacity=".09"/>
+  <!-- grille -->
+  <g stroke="var(--rule)" stroke-width="1">
+    <line x1="70" y1="290" x2="650" y2="290"/><line x1="70" y1="240" x2="650" y2="240"/>
+    <line x1="70" y1="140" x2="650" y2="140"/><line x1="70" y1="90" x2="650" y2="90"/><line x1="70" y1="40" x2="650" y2="40"/>
+  </g>
+  <!-- axes -->
+  <g stroke="var(--ink)" stroke-width="1.5" fill="none">
+    <line x1="70" y1="340" x2="650" y2="340"/><line x1="70" y1="340" x2="70" y2="40"/>
+  </g>
+  <g fill="var(--muted)" text-anchor="end">
+    <text x="62" y="344">0</text><text x="62" y="294">1/2</text><text x="62" y="244">1</text>
+    <text x="62" y="194" fill="var(--ink)" font-weight="600">3/2</text><text x="62" y="144">2</text><text x="62" y="94">5/2</text><text x="62" y="44">3</text>
+  </g>
+  <g fill="var(--muted)" text-anchor="middle">
+    <text x="70" y="358">0</text><text x="175.5" y="358">1</text><text x="280.9" y="358">2</text>
+    <text x="386.4" y="358">3</text><text x="491.8" y="358">4</text>
+  </g>
+  <!-- plafond : nombre de lignes -->
+  <line x1="70" y1="190" x2="650" y2="190" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="76" y="183" fill="var(--ink)" font-weight="600">nombre de lignes : X^(3/2)</text>
+  <text x="150" y="330" fill="var(--muted)">sous le plafond : hits négligeables</text>
+  <!-- verticales des deux routes -->
+  <g stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4">
+    <line x1="341.7" y1="340" x2="341.7" y2="40"/><line x1="597.3" y1="340" x2="597.3" y2="40"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle" font-weight="600">
+    <text x="341.7" y="358">67/26</text><text x="597.3" y="358">5</text>
+  </g>
+  <g fill="var(--muted)" text-anchor="middle">
+    <text x="341.7" y="374">FA37 : toute la condition de hit</text><text x="597.3" y="374">FA36 : un seul carré</text>
+    <text x="360" y="398" fill="var(--ink)">taille autorisée du noyau sans carré : Y = X^y</text>
+  </g>
+  <text transform="translate(22,190) rotate(-90)" text-anchor="middle" fill="var(--ink)">exposant du nombre de lignes</text>
+  <!-- les quatre droites -->
+  <g fill="none" stroke-width="2.2" stroke-linecap="round">
+    <line x1="70" y1="340" x2="386.4" y2="40" stroke="var(--mort)"/>
+    <line x1="70" y1="340" x2="650" y2="65" stroke="var(--indet)"/>
+    <line x1="70" y1="340" x2="650" y2="175" stroke="var(--accent)"/>
+    <line x1="70" y1="340" x2="650" y2="202.5" stroke="var(--vivant)"/>
+  </g>
+  <!-- points aux deux routes -->
+  <g stroke="var(--paper)" stroke-width="1.5">
+    <circle cx="341.7" cy="82.3" r="4.5" fill="var(--mort)"/>
+    <circle cx="341.7" cy="211.2" r="4.5" fill="var(--indet)"/>
+    <circle cx="341.7" cy="275.6" r="4.5" fill="var(--vivant)"/>
+    <circle cx="597.3" cy="90" r="4.5" fill="var(--indet)"/>
+    <circle cx="597.3" cy="190" r="6" fill="var(--accent)"/>
+    <circle cx="597.3" cy="215" r="4.5" fill="var(--vivant)"/>
+  </g>
+  <!-- étiquettes directes -->
+  <g fill="var(--ink)">
+    <text x="356" y="64" text-anchor="end">pente 1 : sans condition</text>
+    <text x="588" y="76" text-anchor="end">pente 1/2 : Granville sous abc</text>
+    <text x="350" y="228">1,29</text>
+    <text x="350" y="292">0,64</text>
+    <text x="589" y="108" text-anchor="end">5/2</text>
+    <text x="606" y="184" font-weight="600">3/2</text>
+    <text x="606" y="230">5/4</text>
+  </g>
+  <!-- les deux pentes basses, trop proches pour être étiquetées sur la droite -->
+  <g stroke-width="2.2" stroke-linecap="round">
+    <line x1="430" y1="296" x2="452" y2="296" stroke="var(--accent)"/>
+    <line x1="430" y1="316" x2="452" y2="316" stroke="var(--vivant)"/>
+  </g>
+  <text x="460" y="300" fill="var(--ink)" font-weight="600">pente 3/10 : abc touche le plafond</text>
+  <text x="460" y="320" fill="var(--ink)">pente 1/4 : conjecture de Granville</text>
+</svg>
