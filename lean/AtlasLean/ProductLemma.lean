@@ -20,8 +20,9 @@ conclusion. Ce fichier vérifie :
   si les lignes gardées vérifient C(M', k) ≤ R, alors M ≤ 2^w M' et (M' + 1 - k)^k ≤ k! R.
 Il reste UNE hypothèse arithmétique non démontrée pour les données de Lucas : la borne r sur le
 nombre de représentations (places au-dessus des premiers de Q, théorie de Galois du compositum,
-unités, d_k(N)). Reste aussi à relier p ∤ disc F à p ∤ D_i (discriminant d'un compositum),
-et les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
+unités, d_k(N)). La ramification de p n'est plus une hypothèse :
+`choose_le_of_lucas_lines_any` travaille modulo 𝔓^(eK), e = indice de ramification.
+Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -802,5 +803,94 @@ theorem card_bound_of_choices {Ω ι : Type*} [Fintype Ω] [Nonempty Ω] [Decida
   classical
   obtain ⟨ω, hω⟩ := exists_choice_card_mul_ge s E w hE
   exact ⟨_, hω, pow_le_of_choose_le _ k R (hkept ω)⟩
+
+/-! ## Sans hypothèse de ramification : travailler modulo `𝔓^(eK)` -/
+
+/-- **Ramification quelconque.** Soit `𝔓` maximal contenant le premier `p`. Il existe `e ≥ 1`
+(l'indice de ramification) tel que, pour tout `K`, `p^K ∈ 𝔓^(eK)` et tout entier rationnel de
+`𝔓^(eK)` est multiple de `p^K`. -/
+theorem exists_ramification_index {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓) :
+    ∃ e : ℕ, 1 ≤ e ∧ ∀ K : ℕ, ((p : 𝓞 F) ^ K ∈ 𝔓 ^ (e * K) ∧
+      ∀ m : ℤ, (m : 𝓞 F) ∈ 𝔓 ^ (e * K) → ((p ^ K : ℕ) : ℤ) ∣ m) := by
+  classical
+  have hp0 : (p : 𝓞 F) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hbot : 𝔓 ≠ ⊥ := by
+    intro h; apply hp0; rw [h] at hp𝔓; exact (Submodule.mem_bot _).1 hp𝔓
+  let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨𝔓, h𝔓.isPrime, hbot⟩
+  have hvp0 : v.intValuation (p : 𝓞 F) ≠ 0 := v.intValuation_ne_zero _ hp0
+  set ℓ := WithZero.log (v.intValuation (p : 𝓞 F)) with hℓ
+  have hℓ1 : ℓ ≤ -1 := by
+    have h1 : v.intValuation (p : 𝓞 F) ≤ WithZero.exp (-((1 : ℕ) : ℤ)) :=
+      (v.intValuation_le_pow_iff_mem _ 1).2 (by rw [pow_one]; exact hp𝔓)
+    rw [← WithZero.log_le_iff_le_exp hvp0] at h1
+    push_cast at h1; exact h1
+  refine ⟨(-ℓ).toNat, by omega, fun K => ⟨?_, ?_⟩⟩
+  · -- p^K ∈ 𝔓^(eK)
+    rw [← v.intValuation_le_pow_iff_mem, map_pow,
+      ← WithZero.log_le_iff_le_exp (pow_ne_zero _ hvp0), WithZero.log_pow, ← hℓ]
+    push_cast
+    simp only [nsmul_eq_mul]
+    have : ((-ℓ).toNat : ℤ) = -ℓ := Int.toNat_of_nonneg (by omega)
+    rw [this]; nlinarith
+  · intro m hm
+    by_cases hm0 : m = 0
+    · simp [hm0]
+    obtain ⟨a, u, hu, hmu⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.2 hm0) p
+      hp.one_lt.ne'
+    have hcop : Nat.Coprime u p := (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 hu))
+    have hvu : v.intValuation (u : 𝓞 F) = 1 :=
+      (v.intValuation_eq_one_iff_mem_primeCompl _).2
+        (natCast_notMem_of_coprime 𝔓 h𝔓.ne_top hp𝔓 hcop)
+    have hvm : v.intValuation (m : 𝓞 F) = v.intValuation (p : 𝓞 F) ^ a := by
+      have : ((m.natAbs : ℤ) : 𝓞 F) = (p : 𝓞 F) ^ a * (u : 𝓞 F) := by
+        rw [hmu]; push_cast; ring
+      rcases Int.natAbs_eq m with h | h
+      · rw [h, this, map_mul, map_pow, hvu, mul_one]
+      · rw [h, Int.cast_neg, Valuation.map_neg, this, map_mul, map_pow, hvu, mul_one]
+    have hle := (v.intValuation_le_pow_iff_mem _ _).2 hm
+    rw [hvm, ← WithZero.log_le_iff_le_exp (pow_ne_zero _ hvp0), WithZero.log_pow, ← hℓ] at hle
+    simp only [nsmul_eq_mul] at hle
+    push_cast at hle
+    have : ((-ℓ).toNat : ℤ) = -ℓ := Int.toNat_of_nonneg (by omega)
+    rw [this] at hle
+    have hKa : K ≤ a := by
+      by_contra hlt
+      push Not at hlt
+      have : (a : ℤ) * ℓ > -ℓ * K * (-1) * (-1) := by nlinarith
+      nlinarith
+    have : p ^ K ∣ m.natAbs := by
+      rw [hmu]; exact (Nat.pow_dvd_pow p hKa).mul_right u
+    exact Int.natCast_dvd.2 this
+
+open Classical in
+/-- **Squelette sur des lignes de Lucas, sans hypothèse de ramification.** Mêmes données que
+`choose_le_of_lucas_lines`, mais la condition de taille est `(2 c^(2k))^(4^k) < p^K` et aucune
+hypothèse sur la ramification de `p` dans `F` n'est faite : on travaille modulo `𝔓^(eK)`. -/
+theorem choose_le_of_lucas_lines_any {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ L, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ L, α i * β i = (Q i : 𝓞 F))
+    (hU : ∀ i ∈ L, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (E : ι → IntermediateField ℚ F) (hE : ∀ i ∈ L, Module.finrank ℚ (E i) ≤ 2)
+    (hαE : ∀ i ∈ L, (α i : F) ∈ E i) (hβE : ∀ i ∈ L, (β i : F) ∈ E i)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n := by
+  obtain ⟨e, he, hram⟩ := exists_ramification_index 𝔓 hp hp𝔓
+  have hK' : e * K ≠ 0 := Nat.mul_ne_zero (by omega) hK
+  refine choose_le_of_quadratic_lines 𝔓 hK' hn L k α β E hE hαE hβE hβ ?_ (p ^ K)
+    (hram K).2 c hc hα' hβ' hlt r hr
+  intro i hi
+  refine pow_sub_pow_mem_of_dvd_U (𝔓 ^ (e * K)) (P i) (Q i) (α i) (β i) (hP i hi) (hQ i hi) n
+    ((p : ℤ) ^ K) ?_ (hU i hi)
+  simpa using (hram K).1
 
 end Atlas.ProductLemma
