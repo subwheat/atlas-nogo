@@ -148,19 +148,41 @@ def parse(path):
 
 
 def md(s, up="../", heads=None):
-    out, inlist = [], False
-    for line in s.splitlines():
+    """Markdown minimal : titres ##, listes, gras, code, tableaux à barres verticales,
+    et ![légende](assets/x.svg) qui insère le SVG dans la page (il hérite ainsi des couleurs du thème)."""
+    out, inlist, rows = [], False, []
+    def inline(line):
         t = html.escape(line)
         t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
         t = re.sub(r"`(.+?)`", r"<code>\1</code>", t)
-        t = re.sub(r"plans/(PREREG_[\w]+)\.md", rf'<a href="{up}plans/\1.html">plans/\1.md</a>', t)
-        if line.startswith("## "):
+        return re.sub(r"plans/(PREREG_[\w]+)\.md", rf'<a href="{up}plans/\1.html">plans/\1.md</a>', t)
+    def flush():
+        nonlocal rows
+        if rows:
+            cells = [[inline(c.strip()) for c in r.strip().strip("|").split("|")] for r in rows]
+            body = [c for c in cells if not all(re.fullmatch(r":?-+:?", x) for x in c)]
+            out.append('<div class="tablewrap"><table><tr>' + "".join(f"<th>{c}</th>" for c in body[0]) + "</tr>"
+                       + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body[1:]) + "</table></div>")
+            rows = []
+    for line in s.splitlines():
+        if line.startswith("|"):
+            if inlist:
+                out.append("</ul>"); inlist = False
+            rows.append(line); continue
+        flush()
+        t = inline(line)
+        img = re.fullmatch(r"!\[(.*?)\]\(assets/([\w.-]+\.svg)\)", line.strip())
+        if img:
+            svg = open(os.path.join(ROOT, "assets", img.group(2)), encoding="utf-8").read()
+            out.append(("</ul>" if inlist else "") + f'<figure class="schema">{svg}<figcaption>{inline(img.group(1))}</figcaption></figure>'); inlist = False
+        elif line.startswith("## "):
             h = (heads or {}).get(line[3:].strip(), t[3:])
             out.append(("</ul>" if inlist else "") + f"<h2>{h}</h2>"); inlist = False
         elif line.startswith("- "):
             out.append(("" if inlist else "<ul>") + f"<li>{t[2:]}</li>"); inlist = True
         elif line.strip():
             out.append(("</ul>" if inlist else "") + f"<p>{t}</p>"); inlist = False
+    flush()
     if inlist:
         out.append("</ul>")
     return "\n".join(out)

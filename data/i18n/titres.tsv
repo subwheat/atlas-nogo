@@ -88,3 +88,4 @@ FA33	At rank 17, are the 36 lines with a double repetition in the box Q ≤ 20,0
 FA34	Does "Theorem B" of the OpenAI abc preprint close rank 17? (yes conditionally, but it is abc: rank 17 alone is already equivalent to abc)	OpenAI の abc プレプリントの「定理B」はランク17を閉じるか（条件付きで閉じるが、それは abc そのもの：ランク17だけで abc と同値）
 FA36	At rank 17, do the locally possible cofactor pairs have a rational point? (Hasse failure proved; the hit lead sits at the 3/10 frontier)	ランク17で、局所的に可能な余因子の組は有理点をもつか（ハッセ原理の破れを証明；ヒットの道筋は3/10の境界）
 FA37	How many primes does it take to "certify" a known abc hit? (two primes suffice for only 14% of hits)	既知のabcヒットを「証明」するには素数がいくつ必要か（2つの素数で足りるのはヒットの14%のみ）
+FA38	Is there a geometry behind the bounds of the abc families? (map of exponents: everything comes from the size of the family and a "−2")	abc族の評価の背後に幾何はあるか（指数の地図：すべては族の大きさと「−2」から来る）
