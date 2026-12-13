@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FA38 — abc族の評価の背後に幾何はあるか（指数の地図：すべては族の大きさと「−2」から来る） · sorry-abc</title><link rel="alternate" hreflang="en" href="../../fiches/FA38.html"><link rel="alternate" hreflang="fr" href="../../fr/fiches/FA38.html"><link rel="alternate" hreflang="ja" href="../../ja/fiches/FA38.html"><link rel="stylesheet" href="../../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">地図</a><a href="../hits.html">ヒット平面</a><a href="../fiches.html">カード</a><a href="https://github.com/subwheat/atlas-nogo">リポジトリ</a></nav><span class="sp"></span><span class="langs"><a href="../../fiches/FA38.html" hreflang="en" lang="en">EN</a> <a href="../../fr/fiches/FA38.html" hreflang="fr" lang="fr">FR</a> <a href="../../ja/fiches/FA38.html" hreflang="ja" lang="ja" aria-current=true>日本語</a></span><button class="theme" onclick="toggleTheme()">ライト / ダーク</button></header><main><p class="meta"><a href="../fiches.html">カード</a> · abc</p><h1>FA38 — abc族の評価の背後に幾何はあるか（指数の地図：すべては族の大きさと「−2」から来る）</h1><p><span class="v vrai-connu">真（既知）</span> · <span class=meta>区分 c : 読解 · 2026-12-13</span></p><p class="note">このカードの本文は現在フランス語のみです。タイトルと判定は翻訳済みです。</p><div lang="fr"><h2>問い</h2>
+<p>Les fiches FA16 à FA37 donnent une douzaine de bornes, chacune dans sa famille (tous les triplets, lignes de Lucas, rang 17, famille de Roulleau, certificats à peu de premiers) et avec son propre exposant : 3/2, 141/26, 5, 3/10, 39/67, 20/39… Mises sur une même échelle, ces bornes ont-elles une structure commune ? En particulier : abc tombe-t-il « pile sur le seuil » quand la famille est pleine, et avec de la marge quand elle est mince ?</p>
+<h2>封印された計画</h2>
+<ul><li>Fichier : — (synthèse de fiches et déduction ; contrôle par calcul formel fait après, non préenregistré)</li>
+<li>Empreinte SHA-256 : —</li>
+</ul><h2>対照</h2>
+<p>Les exposants déjà publiés dans l&#x27;atlas : si la structure proposée est juste, elle doit les redonner tous sans réglage (141/26 de FA31, Q^(3/2+η) de FA34, X⁵ et 3/10 de FA36, 39/67 et ab·c^(3/13) de FA37, −2 log B de FA28).</p>
+<h2>判定</h2>
+<p><strong>vrai (connu) : oui, il y a une géométrie, et c&#x27;est celle, classique, des applications de Belyi (Elkies, Granville). Elle redonne tous les exposants de l&#x27;atlas à partir de trois nombres par famille. Rien de neuf n&#x27;est revendiqué ; les déductions ci-dessous sont d&#x27;une seule main (Claude), non relues.</strong></p>
+<p><strong>1. Trois nombres par famille.</strong> On mesure tout en puissances de X, la hauteur des paramètres. w : taille du grand terme (c = X^w). ρ : taille du radical typique. δ : taille de la famille (X^δ membres de hauteur ≤ X).</p>
+<div class="tablewrap"><table><tr><th>Famille (fiches)</th><th>w</th><th>ρ</th><th>δ</th><th>ρ − δ</th></tr><tr><td>Tous les triplets a + b = c, X = c (FA37)</td><td>1</td><td>3</td><td>2</td><td>1</td></tr><tr><td>Roulleau x³ + y² = z², X = B (FA16, FA18, FA28)</td><td>6</td><td>8</td><td>2</td><td>6</td></tr><tr><td>Lignes de Lucas au rang n, X = Q (FA29 à FA36)</td><td>n</td><td>n + 3/2</td><td>3/2</td><td>n</td></tr><tr><td>Lignes à Q carré au rang n (FA34)</td><td>n</td><td>n + 1</td><td>1</td><td>n</td></tr></table></div>
+<p><strong>Résultat (calcul formel, ici).</strong> Dans chaque famille, ρ − δ = w. La raison : le rapport t = a/c, vu comme fonction du paramètre, n&#x27;est ramifié qu&#x27;au-dessus de 0, 1 et l&#x27;infini (application de Belyi). Vérifié pour les deux branches de Roulleau (degré 6) et pour les lignes de Lucas aux rangs 3, 5, 7, 13, 17, 19, 23 (degré n en P²/Q, n + 2 points au-dessus de 0, 1, ∞ : c&#x27;est le polynôme de Tchebychev).</p>
+<p><strong>2. Le plafond d&#x27;abc est la taille de la famille.</strong> Cité (Granville, prop. 1, lu à la source) : sous abc, une forme homogène G sans facteur répété vérifie rad G(r, s) ≫ max(|r|, |s|)^(deg G − 2 − o(1)). Le « −2 » est le même partout. <strong>Déduit :</strong> sous abc, la partie répétée totale (produit des termes divisé par son radical) est au plus X^(δ + ε). Autrement dit : la perte permise ne dépasse pas le nombre de membres de la famille. Contrôles : c^(2+ε) pour tous les triplets ; Q^(3/2+η) au rang 17 (se lit dans FA34 : radical ≥ Q^(17−η) pour un produit de taille Q^(37/2)) ; B^(2+ε) chez Roulleau.</p>
+<p><strong>3. Le seuil d&#x27;un hit.</strong> <strong>Déduit :</strong> un hit de qualité q₀ exige une perte d&#x27;au moins X^(δ + w(1 − 1/q₀)). Contrôles : au rang 17 et q₀ = 13/10, 3/2 + 51/13 = 141/26 (c&#x27;est le chiffre de FA31) ; pour tous les triplets, ab·c^(3/13) (c&#x27;est la définition du certificat de FA37) ; l&#x27;excès typique w − ρ vaut −2 chez Roulleau (c&#x27;est le −2 log B de FA28). Sur cette échelle, un hit 1,3 au rang 17 est à 51/13 ≈ 3,9 au-dessus du plafond d&#x27;abc ; un hit 1,3 ordinaire est à 3/13 ≈ 0,23.</p>
+<p><strong>4. Le 3/2 des lignes de Lucas est partout le même nombre : δ.</strong> Relevé dans les fiches : mur de la moyenne de W juste sous X^(3/2) (FA28, « on ne sait pas exclure une ligne par premier ») ; premiers &gt; X^(3/2)√log X (FA29) ; seuil X^(d − 3/2) par facteur (FA31) ; partie répétée ≤ Q^(3/2+η) sous le Théorème B (FA34) ; X⁵ = X^(8−3) (FA36). C&#x27;est chaque fois le nombre de lignes : sans abc, on sait traiter un premier tant qu&#x27;il y a moins de premiers que de lignes.</p>
+<p><strong>5. « abc tombe pile sur le seuil » (FA36) est une identité, pas un accident.</strong> <strong>Déduit (même calcul que FA36, à tout degré d ; non relu) :</strong> sous abc, la racine m de la partie carrée d&#x27;un facteur F de degré d vérifie m ≤ P·Q·X^ε ≤ X^(3/2+ε), donc |h| ≥ X^(d−3−ε). Sans abc, le crible force pour un hit un carré p² avec p &gt; X^(3/2), donc |h| ≤ X^(d−3). Les deux bornes se touchent en p ≈ m ≈ X^(3/2), le nombre de lignes, quel que soit le degré. Ce n&#x27;est donc pas lié au fait que la famille soit pleine ou mince.</p>
+<p><strong>6. Les comptes auxiliaires au rang 17.</strong> Si l&#x27;on compte les noyaux sans carré jusqu&#x27;à Y = X^y avec une borne Y^κ, il faut κ &lt; δ/y = (3/2)/y.</p>
+<div class="tablewrap"><table><tr><th>Route</th><th>y</th><th>Seuil (3/2)/y</th><th>Sans condition</th><th>Sous abc</th><th>Conjecture</th></tr><tr><td>FA36 : un seul carré</td><td>5</td><td>3/10</td><td>1</td><td>1/2 (tordues, Granville cor. 1(ii), genre 3) ; 3/10 + o(1) (lignes)</td><td>1/4 (Granville, conj. 1(ii))</td></tr><tr><td>FA37, partie 2 : toute la condition de hit, carrés</td><td>67/26</td><td>39/67 ≈ 0,58</td><td>1</td><td>1/2 (König–Legrand, d&#x27;après le plan)</td><td>—</td></tr><tr><td>FA37, partie 2 : cubes</td><td>—</td><td>2/5</td><td>—</td><td>1/3</td><td>—</td></tr></table></div>
+<figure class="schema"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" role="img" aria-label="Rang 17 : exposant du nombre de lignes en fonction de la taille Y du noyau sans carré. Quatre droites de pentes 1, 1/2, 3/10 et 1/4 ; le plafond est 3/2, le nombre de lignes." font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12">
+  <!-- zone gagnante : sous le nombre de lignes -->
+  <rect x="70" y="190" width="580" height="150" fill="var(--vivant)" opacity=".09"/>
+  <!-- grille -->
+  <g stroke="var(--rule)" stroke-width="1">
+    <line x1="70" y1="290" x2="650" y2="290"/><line x1="70" y1="240" x2="650" y2="240"/>
+    <line x1="70" y1="140" x2="650" y2="140"/><line x1="70" y1="90" x2="650" y2="90"/><line x1="70" y1="40" x2="650" y2="40"/>
+  </g>
+  <!-- axes -->
+  <g stroke="var(--ink)" stroke-width="1.5" fill="none">
+    <line x1="70" y1="340" x2="650" y2="340"/><line x1="70" y1="340" x2="70" y2="40"/>
+  </g>
+  <g fill="var(--muted)" text-anchor="end">
+    <text x="62" y="344">0</text><text x="62" y="294">1/2</text><text x="62" y="244">1</text>
+    <text x="62" y="194" fill="var(--ink)" font-weight="600">3/2</text><text x="62" y="144">2</text><text x="62" y="94">5/2</text><text x="62" y="44">3</text>
+  </g>
+  <g fill="var(--muted)" text-anchor="middle">
+    <text x="70" y="358">0</text><text x="175.5" y="358">1</text><text x="280.9" y="358">2</text>
+    <text x="386.4" y="358">3</text><text x="491.8" y="358">4</text>
+  </g>
+  <!-- plafond : nombre de lignes -->
+  <line x1="70" y1="190" x2="650" y2="190" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="76" y="183" fill="var(--ink)" font-weight="600">nombre de lignes : X^(3/2)</text>
+  <text x="150" y="330" fill="var(--muted)">sous le plafond : hits négligeables</text>
+  <!-- verticales des deux routes -->
+  <g stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4">
+    <line x1="341.7" y1="340" x2="341.7" y2="40"/><line x1="597.3" y1="340" x2="597.3" y2="40"/>
+  </g>
+  <g fill="var(--ink)" text-anchor="middle" font-weight="600">
+    <text x="341.7" y="358">67/26</text><text x="597.3" y="358">5</text>
+  </g>
+  <g fill="var(--muted)" text-anchor="middle">
+    <text x="341.7" y="374">FA37 : toute la condition de hit</text><text x="597.3" y="374">FA36 : un seul carré</text>
+    <text x="360" y="398" fill="var(--ink)">taille autorisée du noyau sans carré : Y = X^y</text>
+  </g>
+  <text transform="translate(22,190) rotate(-90)" text-anchor="middle" fill="var(--ink)">exposant du nombre de lignes</text>
+  <!-- les quatre droites -->
+  <g fill="none" stroke-width="2.2" stroke-linecap="round">
+    <line x1="70" y1="340" x2="386.4" y2="40" stroke="var(--mort)"/>
+    <line x1="70" y1="340" x2="650" y2="65" stroke="var(--indet)"/>
+    <line x1="70" y1="340" x2="650" y2="175" stroke="var(--accent)"/>
+    <line x1="70" y1="340" x2="650" y2="202.5" stroke="var(--vivant)"/>
+  </g>
+  <!-- points aux deux routes -->
+  <g stroke="var(--paper)" stroke-width="1.5">
+    <circle cx="341.7" cy="82.3" r="4.5" fill="var(--mort)"/>
+    <circle cx="341.7" cy="211.2" r="4.5" fill="var(--indet)"/>
+    <circle cx="341.7" cy="275.6" r="4.5" fill="var(--vivant)"/>
+    <circle cx="597.3" cy="90" r="4.5" fill="var(--indet)"/>
+    <circle cx="597.3" cy="190" r="6" fill="var(--accent)"/>
+    <circle cx="597.3" cy="215" r="4.5" fill="var(--vivant)"/>
+  </g>
+  <!-- étiquettes directes -->
+  <g fill="var(--ink)">
+    <text x="356" y="64" text-anchor="end">pente 1 : sans condition</text>
+    <text x="588" y="76" text-anchor="end">pente 1/2 : Granville sous abc</text>
+    <text x="350" y="228">1,29</text>
+    <text x="350" y="292">0,64</text>
+    <text x="589" y="108" text-anchor="end">5/2</text>
+    <text x="606" y="184" font-weight="600">3/2</text>
+    <text x="606" y="230">5/4</text>
+  </g>
+  <!-- les deux pentes basses, trop proches pour être étiquetées sur la droite -->
+  <g stroke-width="2.2" stroke-linecap="round">
+    <line x1="430" y1="296" x2="452" y2="296" stroke="var(--accent)"/>
+    <line x1="430" y1="316" x2="452" y2="316" stroke="var(--vivant)"/>
+  </g>
+  <text x="460" y="300" fill="var(--ink)" font-weight="600">pente 3/10 : abc touche le plafond</text>
+  <text x="460" y="320" fill="var(--ink)">pente 1/4 : conjecture de Granville</text>
+</svg>
+<figcaption>Rang 17. Chaque droite est une borne Y^κ ; elle gagne si elle passe sous le plafond 3/2 à l&#x27;abscisse de la route. À y = 5 (FA36), abc donne exactement 3/2. À y = 67/26 (FA37), la pente 1/2 passe dessous (1,29).</figcaption></figure>
+<p>Lecture : la marge ne vient pas d&#x27;abc, elle vient de y. FA37 utilise toute la condition de hit, ce qui ramène y de 5 à 67/26 et fait passer le seuil de 3/10 à 39/67, au-dessus de 1/2. Les exposants de Granville (cités, lus à la source) sont 1/(g − 1) sous abc et 1/(g + 1) en conjecture, pour le genre g : ils sortent du même « −2 » (la prop. 1 appliquée à la forme de degré 2g + 2).</p>
+<p><strong>7. Compter les hits (q &gt; 13/10), en exposant de X.</strong></p>
+<div class="tablewrap"><table><tr><th>Famille</th><th>Taille</th><th>Sans condition</th><th>Sous abc</th></tr><tr><td>Tous les triplets, c ≤ X</td><td>2</td><td>20/39 ≈ 0,513 (borne triviale de de Bruijn, 2λ/3 à λ = 10/13)</td><td>0 (fini)</td></tr><tr><td>Certificats B ≤ c^η (FA37)</td><td>—</td><td>η + o(1) ; deux premiers : 1/26 + ρ au lieu de 1/13</td><td>fini à S fixé (sans abc)</td></tr><tr><td>Lignes de Lucas, rang 17</td><td>3/2</td><td>3/2 (aucun hit exclu ; rangs ≤ 16 : o(X^(3/2)), FA29)</td><td>0 (fini, FA34)</td></tr><tr><td>Lignes à Q carré, un rang fixé</td><td>1</td><td>1</td><td>0, et la finitude à tous les seuils équivaut à abc (FA34)</td></tr><tr><td>Roulleau, u, v ≤ B (q &gt; 1)</td><td>2</td><td>4/3 + ε (FA28, relu une fois)</td><td>0 ; abc équivaut à abc sur la famille (Roulleau)</td></tr></table></div>
+<p>Cité (Bernert–Browning–Lichtman–Teräväinen, arXiv 2410.12234v2, lu) : la borne triviale est X^(2λ/3+ε) (prop. 1.1) ; leur théorème 1.2 donne X^((23λ+3)/40+ε), meilleur seulement pour λ &gt; 9/11 ; leur théorème 1.3 donne X^(0,6+ε) pour λ &lt; 1, meilleur seulement pour λ &gt; 9/10. <strong>Déduit :</strong> à λ = 10/13 (q &gt; 13/10), 269/520 ≈ 0,517 &gt; 20/39 : la meilleure borne connue reste la borne triviale. La borne X^(10/13) des certificats de FA37 (η = 10/13) est donc plus faible que la triviale ; les certificats ne gagnent que pour η &lt; 20/39. Descriptif : le catalogue passe de 29 hits (c ≤ 10⁶) à 74 (c ≤ 3·10⁷), soit une pente locale de 0,28.</p>
+<p><strong>8. Réponse à la question.</strong> En qualité, aucune famille n&#x27;a de marge : toutes sont des applications de Belyi, et abc y donne exactement q ≤ 1 + ε. Les « marges » et les « pile sur le seuil » des fiches sont des propriétés des méthodes (quelle part de la condition de hit on utilise), pas des familles. Et les familles qui portent tout abc sont de densité nulle : les lignes à Q carré (X sur X^(3/2)), la famille de Roulleau.</p>
+<p><strong>Spéculations (non démontrées).</strong></p>
+<ul><li>Le plafond δ serait le degré anticanonique : « perte ≤ nombre de points », c&#x27;est la forme que prennent ensemble les conjectures de Vojta (radical) et de Manin (comptage) sur la droite, avec un demi-point en moins quand un paramètre est un carré (2 − 1/2 = 3/2). Cadre connu, non relu à la source.</li>
+<li>« abc équivaut à abc sur la famille » serait vrai pour toute application de Belyi rationnelle, aux petits seuils 1 + ε (démontré dans deux cas seulement : Roulleau, FA34).</li>
+<li>La route de FA36 ne se transporte pas à tout rang : le seuil vaut (3/2)/(d − 3), et la conjecture de Granville 1/(g + 1) ne passe dessous que pour un genre petit (g &lt; 5 en degré pair, g &lt; 7 en degré impair). Elle suffirait aux rangs 17, 19, 23, plus au rang 29. Extrapolation non relue.</li>
+<li>Il manque, pour les lignes, l&#x27;analogue de de Bruijn et de Bernert et al. : compter les lignes selon la taille de leur radical.</li>
+</ul><h2>縁取る命題（アルペーゲのアーカイブ）</h2>
+<p>4</p>
+<h2>再現</h2>
+<p>Synthèse demandée par Julien (« il y a peut-être une géométrie derrière », 13 déc. 2026). Sources relues pour cette fiche : Granville, « Rational and Integral Points on Quadratic Twists of a Given Hyperelliptic Curve » (version de l&#x27;auteur : th. 1, cor. 1, conj. 1, prop. 1) ; Bernert–Browning–Lichtman–Teräväinen, arXiv 2410.12234v2 (prop. 1.1, th. 1.2, th. 1.3). Les autres exposants sont repris des fiches FA16, FA18, FA28, FA29, FA31, FA34, FA36, FA37 et du plan relu de FA37, sans nouvelle vérification. Calcul formel (sympy) : fa38_belyi.py, dans le dossier FA38 du projet (valeurs critiques dans {0, 1} ; nombre de points au-dessus de 0, 1, ∞ égal à n + 2). Pas de relecture indépendante : les points 2, 3, 5 et 7 (parties « déduit ») sont à faire relire. Correction d&#x27;une comparaison antérieure : 20/39 est la borne triviale à λ = 10/13, pas une borne de Bernert et al.</p></div></main><footer class="foot">論文 C のノーゴー・アトラス · Julien Tournier &amp; AI· 本文 CC BY 4.0、コード MIT · <a href="https://github.com/subwheat/atlas-nogo">ソース</a></footer></div><script>window.ROOT="../../";window.LANG="ja";window.LP="../";window.T={"locale": "ja-JP", "band_farey": "ファレイ、タイリング、12 角形：アーカイブ外", "band_kit": "キット：どの命題も縁取らない", "band_other": "その他のカード：どの命題も縁取らない", "enonce": "命題", "constantes": "定数", "ends": "末尾は", "bornes1": "枚の縁取り", "bornesN": "枚の縁取り", "none": "この命題を縁取るカードはまだない。", "bordered": "縁取る命題", "open": "カードを開く →", "case": "区分", "filter": "判定で絞り込む", "xlab": "c（対数目盛）", "ylab": "質 q = log c / log rad(abc)", "ntrip": "三つ組 {n} 個中 {i} 番 · 質の順位 {r}", "qual": "質 q", "link": "直接リンク：", "nq": "q ≥ {q} の三つ組 {k} 個", "nohit": "c = {c} のヒットはない（c ≤ {m}）。"};</script></body></html>
