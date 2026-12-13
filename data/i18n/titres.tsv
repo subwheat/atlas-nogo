@@ -92,3 +92,4 @@ FA38	Is there a geometry behind the bounds of the abc families? (map of exponent
 FA35	At prime ranks 5 to 23, where do the strong hits of Lucas lines stop? (17 is a threshold, but held up by a single triple)	素数ランク5から23で、リュカ直線の強いヒットはどこで止まるか（17は閾値だが、ただ1つの三つ組に支えられている）
 FA39	At equal sizes, is the configuration of repeated primes in a hit typical? (no: the three terms share out the small primes)	大きさが同じなら、ヒットの重複素数の配置は典型的か（否：三つの項が小さな素数を分け合う）
 FA40	In information geometry, do the terms of a hit stand apart? (a residue: they sit closer to the centre than their controls)	情報幾何で見ると、ヒットの項は特別か（残差：対照より中心に近い）
+FA41	Is there an abc hit certified by two primes of small product? (none up to 2^299; overnight run replicated, identical lists)	積の小さい2つの素数で証明されるabcヒットは存在するか（2^299まで皆無。夜間計算を再現、リストは一致）
