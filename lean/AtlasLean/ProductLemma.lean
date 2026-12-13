@@ -24,6 +24,8 @@ unités, d_k(N)). La ramification de p n'est plus une hypothèse :
 `choose_le_of_lucas_lines_any` travaille modulo 𝔓^(eK), e = indice de ramification.
 Pour la borne r : `prod_Q_eq_of_prod_eq`, `card_same_prod_le` (un produit détermine
 N = ∏ Q_i, sous l'hypothèse de valuation aux places choisies).
+`card_units_le_six`, `ncard_generators_le_six` : dans un corps quadratique imaginaire, au plus
+6 unités, donc un idéal principal a au plus 6 générateurs.
 Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -34,6 +36,9 @@ import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
 import Mathlib.NumberTheory.RamificationInertia.Ramification
 import Mathlib.RingTheory.Unramified.LocalRing
+import Mathlib.NumberTheory.NumberField.Units.Basic
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.Tactic.IntervalCases
 import AtlasLean.LucasWieferich
 
 namespace Atlas.ProductLemma
@@ -914,7 +919,7 @@ theorem prod_Q_eq_of_prod_eq {G ι : Type*} [CommGroup G] (v : ℕ → G →* Mu
       Multiplicative.toAdd (v ℓ (∏ i ∈ U, γ i)) = (e ℓ : ℤ) * (∏ i ∈ U, Q i).factorization ℓ := by
     intro ℓ hℓ U hU
     rw [map_prod, toAdd_prod, Nat.factorization_prod fun i hi => hQ i (hU hi)]
-    rw [Finsupp.coe_finsetSum, Finset.sum_apply, Nat.cast_sum, Finset.mul_sum]
+    rw [FunLike.coe_sum, Finset.sum_apply, Nat.cast_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i hi => hv ℓ hℓ i (hU hi)
   apply Nat.eq_of_factorization_eq (hne S hS) (hne S' hS')
   intro ℓ
@@ -944,5 +949,158 @@ theorem card_same_prod_le {G ι : Type*} [CommGroup G] (v : ℕ → G →* Multi
   rw [Finset.mem_filter] at hS' ⊢
   exact ⟨hS'.1, (prod_Q_eq_of_prod_eq v e γ Q T hQ he hv S S' hS
     (Finset.mem_powersetCard.1 hS'.1).1 hS'.2).symm⟩
+
+/-! ## Borne `r`, deuxième maillon : au plus 6 unités dans un corps quadratique imaginaire -/
+
+/-- Si `φ(n) ≤ 2` (et `n > 0`), alors `n ≤ 6`. -/
+theorem le_six_of_totient_le_two {n : ℕ} (hn : 0 < n) (h : n.totient ≤ 2) : n ≤ 6 := by
+  have hpos : 0 < n.totient := Nat.totient_pos.2 hn
+  -- tout premier divisant n vaut 2 ou 3
+  have hprime : ∀ q, q.Prime → q ∣ n → q = 2 ∨ q = 3 := by
+    intro q hq hqn
+    have h1 : q.totient ∣ n.totient := Nat.totient_dvd_of_dvd hqn
+    rw [Nat.totient_prime hq] at h1
+    have h2 : q - 1 ≤ 2 := (Nat.le_of_dvd hpos h1).trans h
+    have := hq.two_le
+    have hq3 : q ≤ 3 := by omega
+    interval_cases q <;> simp_all
+  have h8 : ¬ 8 ∣ n := by
+    intro h8
+    have := Nat.le_of_dvd hpos (Nat.totient_dvd_of_dvd h8)
+    have e : Nat.totient 8 = 4 := by decide
+    omega
+  have h9 : ¬ 9 ∣ n := by
+    intro h9
+    have := Nat.le_of_dvd hpos (Nat.totient_dvd_of_dvd h9)
+    have e : Nat.totient 9 = 6 := by decide
+    omega
+  obtain ⟨a, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'
+  have ha : a ≤ 2 := by
+    by_contra ha
+    apply h8
+    exact Dvd.dvd.mul_right (show 8 ∣ 2 ^ a from
+      (pow_dvd_pow 2 (by omega : 3 ≤ a))) _
+  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
+  obtain ⟨b, m', hm', rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm0 3 (by norm_num)
+  have hb : b ≤ 1 := by
+    by_contra hb
+    apply h9
+    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (show 9 ∣ 3 ^ b from
+      (pow_dvd_pow 3 (by omega : 2 ≤ b))) _) _
+  have hm'1 : m' = 1 := by
+    by_contra hne
+    obtain ⟨q, hq, hqm⟩ := Nat.exists_prime_and_dvd hne
+    rcases hprime q hq (Dvd.dvd.mul_left (Dvd.dvd.mul_left hqm _) _) with rfl | rfl
+    · exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 (Dvd.dvd.mul_left hqm _))
+    · exact hm' hqm
+  subst hm'1
+  interval_cases a <;> interval_cases b <;> simp_all; (revert h; decide)
+
+open NumberField NumberField.InfinitePlace NumberField.Units in
+/-- **Unités d'un corps quadratique imaginaire.** Si `[F:ℚ] = 2` et si `F` n'a pas de place
+réelle, toute unité est une racine de l'unité, et il y a au plus `6` unités. -/
+theorem card_units_le_six {F : Type*} [Field F] [NumberField F]
+    (h2 : Module.finrank ℚ F = 2) (hreal : nrRealPlaces F = 0) :
+    Nat.card (𝓞 F)ˣ ≤ 6 := by
+  classical
+  -- une seule place, complexe
+  have hc : nrComplexPlaces F = 1 := by
+    have := card_add_two_mul_card_eq_rank F; omega
+  have hcard : Fintype.card (InfinitePlace F) = 1 := by
+    rw [card_eq_nrRealPlaces_add_nrComplexPlaces, hreal, hc]
+  obtain ⟨w0, hw0⟩ := Fintype.card_eq_one_iff.1 hcard
+  have hnotreal : ∀ w : InfinitePlace F, ¬ IsReal w := by
+    intro w hw
+    have : 0 < nrRealPlaces F := Fintype.card_pos_iff.2 ⟨⟨w, hw⟩⟩
+    omega
+  -- toute unité est de torsion
+  have htors : ∀ u : (𝓞 F)ˣ, u ∈ torsion F := by
+    intro u
+    rw [mem_torsion]
+    intro w
+    rw [hw0 w]
+    have hprod := prod_eq_abs_norm (u : F)
+    rw [Units.norm, Fintype.prod_eq_single w0 (fun w hw => absurd (hw0 w) hw)] at hprod
+    have hm : mult w0 = 2 := by simp [mult, hnotreal w0]
+    rw [hm] at hprod
+    have hpos := (pos_at_place u w0).le
+    have h1 : w0 ((algebraMap (𝓞 F) F) ↑u) ^ 2 = 1 := by exact_mod_cast hprod
+    exact (pow_eq_one_iff_of_nonneg hpos (n := 2) (by norm_num)).1 h1
+  have htop : torsion F = ⊤ := eq_top_iff.2 fun u _ => htors u
+  have hcardT : Nat.card (𝓞 F)ˣ = torsionOrder F := by
+    rw [torsionOrder, htop]; exact (Nat.card_congr (Subgroup.topEquiv).toEquiv).symm
+  rw [hcardT]
+  -- un générateur de la torsion est une racine primitive d'ordre torsionOrder
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := torsion F)
+  have hord : orderOf g = torsionOrder F := orderOf_eq_card_of_forall_mem_zpowers hg
+  have hprim : IsPrimitiveRoot ((g : (𝓞 F)ˣ) : F) (torsionOrder F) := by
+    rw [IsPrimitiveRoot.coe_coe_iff, ← hord]
+    rw [← Subgroup.orderOf_coe g]
+    exact IsPrimitiveRoot.orderOf _
+  have hT : 0 < torsionOrder F := torsionOrder_pos F
+  have hdeg : (Nat.totient (torsionOrder F)) ≤ 2 := by
+    rw [← Polynomial.natDegree_cyclotomic (torsionOrder F) ℚ,
+      Polynomial.cyclotomic_eq_minpoly_rat hprim hT, ← h2]
+    exact minpoly.natDegree_le _
+  exact le_six_of_totient_le_two hT hdeg
+
+section Generateurs
+
+open NumberField NumberField.InfinitePlace NumberField.Units
+
+/-- Dans un corps quadratique imaginaire, toute unité est de torsion ; le groupe des unités est
+donc fini. -/
+theorem finite_units_of_imag_quadratic {F : Type*} [Field F] [NumberField F]
+    (h2 : Module.finrank ℚ F = 2) (hreal : nrRealPlaces F = 0) : Finite (𝓞 F)ˣ := by
+  classical
+  have hc : nrComplexPlaces F = 1 := by
+    have := card_add_two_mul_card_eq_rank F; omega
+  have hcard : Fintype.card (InfinitePlace F) = 1 := by
+    rw [card_eq_nrRealPlaces_add_nrComplexPlaces, hreal, hc]
+  obtain ⟨w0, hw0⟩ := Fintype.card_eq_one_iff.1 hcard
+  have hnotreal : ∀ w : InfinitePlace F, ¬ IsReal w := by
+    intro w hw
+    have : 0 < nrRealPlaces F := Fintype.card_pos_iff.2 ⟨⟨w, hw⟩⟩
+    omega
+  have htors : ∀ u : (𝓞 F)ˣ, u ∈ torsion F := by
+    intro u
+    rw [mem_torsion]
+    intro w
+    rw [hw0 w]
+    have hprod := prod_eq_abs_norm (u : F)
+    rw [Units.norm, Fintype.prod_eq_single w0 (fun w hw => absurd (hw0 w) hw)] at hprod
+    have hm : mult w0 = 2 := by simp [mult, hnotreal w0]
+    rw [hm] at hprod
+    have hpos := (pos_at_place u w0).le
+    have h1 : w0 ((algebraMap (𝓞 F) F) ↑u) ^ 2 = 1 := by exact_mod_cast hprod
+    exact (pow_eq_one_iff_of_nonneg hpos (n := 2) (by norm_num)).1 h1
+  have htop : torsion F = ⊤ := eq_top_iff.2 fun u _ => htors u
+  have : Finite (⊤ : Subgroup (𝓞 F)ˣ) := htop ▸ (inferInstance : Finite (torsion F))
+  exact Finite.of_equiv _ (Subgroup.topEquiv).toEquiv
+
+/-- **Générateurs d'un idéal principal.** Dans un corps quadratique imaginaire, un idéal a au
+plus `6` générateurs : `α_i` est déterminé par l'idéal `(α_i)` à l'une d'au plus six unités près. -/
+theorem ncard_generators_le_six {F : Type*} [Field F] [NumberField F]
+    (h2 : Module.finrank ℚ F = 2) (hreal : nrRealPlaces F = 0) (I : Ideal (𝓞 F)) :
+    {x : 𝓞 F | Ideal.span {x} = I}.ncard ≤ 6 := by
+  classical
+  have := finite_units_of_imag_quadratic h2 hreal
+  rcases Set.eq_empty_or_nonempty {x : 𝓞 F | Ideal.span {x} = I} with he | ⟨x0, hx0⟩
+  · rw [he, Set.ncard_empty]; omega
+  have hsub : {x : 𝓞 F | Ideal.span {x} = I} ⊆
+      (fun u : (𝓞 F)ˣ => x0 * (u : 𝓞 F)) '' Set.univ := by
+    intro x hx
+    have hx0' : Ideal.span {x0} = I := hx0
+    have hass : Associated x0 x := Ideal.span_singleton_eq_span_singleton.1 (hx0'.trans hx.symm)
+    obtain ⟨u, hu⟩ := hass
+    exact ⟨u, Set.mem_univ _, hu⟩
+  calc {x : 𝓞 F | Ideal.span {x} = I}.ncard
+      ≤ ((fun u : (𝓞 F)ˣ => x0 * (u : 𝓞 F)) '' Set.univ).ncard :=
+        Set.ncard_le_ncard hsub (Set.toFinite _)
+    _ ≤ (Set.univ : Set (𝓞 F)ˣ).ncard := Set.ncard_image_le (Set.toFinite _)
+    _ = Nat.card (𝓞 F)ˣ := Set.ncard_univ _
+    _ ≤ 6 := card_units_le_six h2 hreal
+
+end Generateurs
 
 end Atlas.ProductLemma
