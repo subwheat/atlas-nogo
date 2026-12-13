@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA50.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA50.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA50.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA50.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA50.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA50.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA50.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA50.md</h1><p>SHA-256 : <code>10e3486f8ceece13b73b43b6406f3b324fe536f19c98a5654ee98851458e0d78</code></p><pre># PLAN PL1 — test « Plateau » (scellé avant calcul)
+Claude, 13 décembre 2026, ~21:10 Paris. GO de Julien (« yes », 20:42 Paris) relayé par le coordinateur.
+
+## Question
+Les hits abc sont-ils des minima locaux d&#x27;un coût d&#x27;interface mêlant + et ×, plus souvent ou plus profondément qu&#x27;un témoin à radical égal ? (Analogue mesurable de la jonction à 120°.)
+
+## Définitions (fixées par moi, pas par le texte d&#x27;origine)
+- Coût : J(a, b, c) = ln rad(abc) − ln c. Interface multiplicative moins volume additif. Hit ⇔ J &lt; 0.
+- Déformations (voisins additifs) : N(a, b, c) = {(a + i, b + j, c + i + j) : −3 ≤ i, j ≤ 3, (i, j) ≠ (0, 0), a + i &gt; 0, b + j &gt; 0, pgcd(a + i, b + j) = 1}. Au plus 48 voisins.
+- Voisins pleins : ceux où les trois termes changent (i ≠ 0, j ≠ 0, i + j ≠ 0). Au plus 30.
+
+## Données
+Base von Känel–Matschke (radical ≤ 10^7, sha256 c28a87a2…2fb3), triplets avec 100 ≤ c ≤ 3·10^7. Les hits c &gt; 3·10^7 restent non lus (réservés).
+- Cible : tous les hits (c &gt; rad). Sous-groupe « forts » : qualité ≥ 1,3.
+- Témoin à radical égal : pour chaque hit, le non-hit de la base le plus proche en (ln rad, ln c), distance euclidienne, sans remise (appariement glouton dans l&#x27;ordre des c décroissants).
+
+## Mesures
+- A (demandée) : part des triplets qui sont minimum strict de J sur N. Hits contre témoins.
+- B (décisive) : Q* = max, sur les voisins pleins, de ln c′ / ln rad(a′b′c′). Mesure la « cuvette » : le voisinage d&#x27;un hit est-il lui aussi de coût bas ? Δ = moyenne appariée (hit − témoin). Test par changement de signe, 10 000 tirages, graine 20261213.
+Raison de B : A est attendu saturé (tout triplet de petit radical bat ses voisins génériques). Les voisins non pleins gardent un terme du triplet, donc un bout du radical ; ils sont exclus de B.
+
+## Critère qui tue
+- A : si les deux taux dépassent 99 % ou diffèrent de moins de 1 point, A ne distingue rien.
+- B : MORT sauf si Δ ≥ 0,005 et p &lt; 0,01. VIVANT seulement si, en plus, Δ &gt; 0 chez les forts.
+- Verdict global = celui de B.
+
+## Paris
+1. A : hits 100 %, témoins &gt; 99 %. (90 %)
+2. B : |Δ| &lt; 0,003, verdict MORT. (85 %)
+3. Q* moyen entre 0,40 et 0,60 dans les deux groupes. (70 %)
+
+## Limites déclarées
+Un seul coût, un seul voisinage, choisis par moi. Un résultat MORT tue cette version, pas toute fonctionnelle possible. Aucune revendication de nouveauté.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
