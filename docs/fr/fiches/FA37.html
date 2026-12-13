@@ -18,8 +18,8 @@
 <li>Une étape du cas « deux premiers » est fausse telle qu&#x27;écrite (exposants différents : 2⁸ − 3⁵ = 13) ; réparée sans perte, à exposant fixé.</li>
 <li>Au rang 17, la réduction cubes / carrés améliore FA36 (min |h_i| ≤ X^(67/26) au lieu de X⁵), mais sa préparation n&#x27;est qu&#x27;annoncée.</li>
 <li>L&#x27;équivalence « récurrence linéaire ⇔ nombre fini de premiers de Lucas–Wieferich » est juste et quasi formelle.</li>
-</ul><h2>Complément : calcul de nuit sur la famille à deux premiers (non répliqué)</h2>
-<p>Calcul et code de ChatGPT (IA), lancés sur le Mac de Julien dans la nuit du 13 déc. 2026, plan fixé avant le lancement (PROTOCOLE.md, sha256 bf801da2…fc7d, concordant). <strong>Non répliqué</strong> : le code n&#x27;a été ni relu ligne à ligne ni rejoué ; seuls le bilan final et les deux cas proches ont été contrôlés.</p>
+</ul><h2>Complément : calcul de nuit sur la famille à deux premiers (répliqué dans FA41)</h2>
+<p>Calcul et code de ChatGPT (IA), lancés sur le Mac de Julien dans la nuit du 13 déc. 2026, plan fixé avant le lancement (PROTOCOLE.md, sha256 bf801da2…fc7d, concordant). <strong>Répliqué depuis par un second moteur, sous plan scellé : listes identiques jusqu&#x27;à 2^299, voir FA41.</strong> Le code de la nuit lui-même n&#x27;a pas été relu ligne à ligne.</p>
 <p>Famille : b = u·p^k, c = v·q^ℓ (ou l&#x27;inverse), p ≠ q premiers, k, ℓ ≥ 2, multiplicateurs u, v libres, coût (pq)^13 ≤ c. Certificat ⇔ D = a·u·v·p·q / c^(10/13) &lt; 1. Recherche annoncée exhaustive par réduites de fractions continues, tranche par tranche.</p>
 <p>Bilan final (SUIVI.md, arrêt prévu à 08:00, sha256 7bf674b8…c3b0) : tranches finies jusqu&#x27;à <strong>c ≤ 2^299</strong> ; 3 500 770 295 couples de puissances ; <strong>0 certificat (D &lt; 1)</strong> ; 2 cas avec D &lt; 4, aucun au-delà de c = 2^65, et plus rien ne passe le filtre intermédiaire après 2^78.</p>
 <p>Les deux cas proches, vérifiés par Claude en entiers exacts et par factorisation complète :</p>
