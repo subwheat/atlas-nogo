@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA41.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA41.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA41.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA41.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA41.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA41.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA41.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA41.md</h1><p>SHA-256 : <code>9ed6e7918a8962203137d5fb42f8fa9244f4734a34568d9f135defd3d2b5aeee</code></p><pre># PREREG FA41 : réplication indépendante du calcul « deux premiers mobiles »
+Scellé le 13 13 déc. 2026, 13:38 (Paris), avant le grand calcul et avant d&#x27;ouvrir l&#x27;archive finale Atlas_abc_20261213_final.zip. Auteur : Claude. Demande : Julien (feu vert du 13 déc.), d&#x27;après la proposition ABC_replique_a_sceller.md de ChatGPT (IA).
+
+## Question
+Énumérer tous les a + b = c primitifs, 0 &lt; a ≤ b, c ≤ N, et tous les couples (premier r sur b, premier s sur c), r ≠ s, avec b = u·r^k, c = v·s^ℓ, k, ℓ ≥ 2, pgcd(uv, rs) = 1, (rs)^13 ≤ c, et (a·u·v·r·s)^13 &lt; K^13·c^10. K = 1 (résultat principal), K = 4 (contrôle secondaire). Les deux orientations sont couvertes puisque (r, s) est ordonné.
+
+## Déjà vu (déclaré)
+- Bilan final SUIVI.md de la nuit (0 certificat strict jusqu&#x27;à 2^299, 2 cas D &lt; 4 : 23 + 3^26 = 2^15·77571589 et 8139 + 2^44·2461 = 7^14·63835), table par tranche.
+- Premier zip (instantané de 01:03), dont le code de ChatGPT, lu ce matin : je sais qu&#x27;il parcourt des réduites de fractions continues. Je n&#x27;ai pas rouvert ce code pour écrire le mien.
+- Note « Ce qu&#x27;on peut cartographier exactement » : son moteur passe par t = −B·A⁻¹ mod C et les réduites de t/C.
+- Non ouvert : Atlas_abc_20261213_final.zip.
+
+## Mon moteur (fa41.c, C + GMP) et sa preuve de couverture
+Différences voulues : je développe r^k/s^ℓ directement (pas d&#x27;inverse modulaire), un seul développement par couple de puissances pour toutes les hauteurs (pas de découpage par tranche), premier passage sur les restes d&#x27;Euclide seuls.
+1. pgcd(u, v) divise a et b, donc vaut 1. v/u − r^k/s^ℓ = a/(u·s^ℓ) &gt; 0.
+2. La condition donne a·u &lt; K·c^(10/13)/(rs·v) = s^ℓ·K/(rs·c^(3/13)). Comme rs ≥ 6 et c^(3/13) ≥ 2^(3/13)·… on a rs·c^(3/13) ≥ 2K dans tous les cas traités (budget : c^(3/13) ≥ (rs)^3 ≥ 216 ; contrôles sans budget : K = 1, ou K = 4 avec c ≥ 4). Donc a/(u·s^ℓ) &lt; 1/(2u²) : par Legendre, v/u est une réduite de r^k/s^ℓ, d&#x27;indice impair (au-dessus).
+3. Pour la réduite d&#x27;indice i, |ρ − h_i/k_i| &gt; 1/(k_i²(a_(i+1) + 2)), donc a_(i+1) &gt; rs·c^(3/13)/K − 2.
+4. Passe 1 : Euclide sur (s^ℓ, r^k mod s^ℓ), restes seuls. À l&#x27;étape j (pair), la réduite i = j − 1 a c &gt; r^k·s^ℓ/(2x_j) ; le couple est marqué si le quotient a_j atteint ⌊rs·2^⌊3·cb/13⌋/K⌋ − 2, où 2^cb minore c. Arrêt quand b dépasse N à coup sûr.
+5. Passe 2 (couples marqués) : toutes les réduites, plus la réduite de l&#x27;écriture longue, tests exacts en entiers GMP (positivité, a ≤ b, c ≤ N, budget, valuations exactes, primitivité, inégalité à la puissance 13).
+6. Rejet préalable d&#x27;un couple : nécessaire (2K·r^k·s^ℓ)^13 &gt; (rs)^13·cmin^16, cmin = max((rs)^13, s^ℓ, r^k + 1) ; appliqué prudemment par longueurs en bits.
+Limites en bits : aucune (GMP) ; rs ≤ 2^23 tient dans un entier machine.
+
+## Contrôles déjà faits (avant scellé, petits domaines seulement)
+- Énumération directe (brute.py, sans rapport avec le moteur) jusqu&#x27;à c = 4 600 : sans budget et avec (rs)^2 ≤ c, K = 1 et K = 4 : listes identiques (4, 30, 3, 18 certificats). 3 + 125 = 128 retrouvé hors budget.
+- Idem jusqu&#x27;à c = 20 000, K = 4, sans budget (38) et avec (rs)^2 ≤ c (25) : identiques.
+- Moteur avec et sans la passe 1 (option noflag) pour N = 2^104 et 2^156, budget 13, K = 4 : listes identiques (2 cas, 0 strict).
+Ces contrôles m&#x27;ont déjà montré les 2 cas connus jusqu&#x27;à 2^156. Ce qui reste inconnu de moi : mes listes au-delà de 2^208.
+
+## Grand calcul
+- Paramètres : fa41 Nbits 13 4 0 4 r (4 processus, r = 0..3), Nbits = 260 (j = 20) puis 299 (j = 23). Les listes pour Nbits = 260 doivent être incluses dans celles de 299.
+- Règle d&#x27;arrêt : cible j = 23. Si le calcul à 299 ne finit pas, seule la couverture c ≤ 2^260 est annoncée.
+- Sorties : liste triée des tuples (a, b, c, r, k, u, s, ℓ, v, strict) rangée par tranche 2^(13(j−1)) &lt; c ≤ 2^(13j), nombre de certificats et de triplets distincts par tranche et par seuil. Empreintes des sorties prises avant d&#x27;ouvrir l&#x27;archive.
+- Toute correction de code : nouvelle version, nouveau scellé, recalcul.
+
+## Comparaison (après)
+Ouvrir l&#x27;archive finale, comparer domaine par domaine les listes exactes (K = 1 et K = 4) pour j = 3..23. Les compteurs d&#x27;itérations ne sont pas comparables. Verdict « concorde » ssi les listes sont identiques sur chaque tranche ; sinon localiser la première tranche divergente.
+
+## Paris de Claude
+1. Listes identiques à celles de la nuit sur j = 3..23 : oui.
+2. Aucun cas D &lt; 4 au-delà de 2^78 : oui (modèle aléatoire de FA37 : 0,03 attendu).
+3. Aucun certificat strict : oui.
+
+## Empreintes des sources
+- fa41.c : 4dd256ea813345007d0c210d1f2e4dc842ab5276db35db256ad42fd0b9b9506a
+- brute.py : b24fdf87484c595b0ae95fc43fee7a304b108c210d47875baa0a9e630381fe56
+- cmp.py : 2558479b3c90a3575dc3387b479193aa7df1045171aad9ece45a18f92ffe0bf8
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
