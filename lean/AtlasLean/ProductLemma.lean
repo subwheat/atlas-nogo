@@ -3,10 +3,17 @@ Atlas des no-go — papier « Lucas », lemme des produits (Lemma 5.7) : verrous
 
 Le lemme 5.7 borne le nombre de lignes (P,Q) de hauteur ≤ X sur lesquelles p^K divise U_τ.
 Sa preuve a cinq étapes : résidus, séparation, choix des places, comptage des représentations,
-conclusion. Ce fichier vérifie, sous forme abstraite, les étapes « résidus », « séparation »,
-l'inégalité de tailles et le comptage final. Il ne vérifie PAS le choix des places ni le
-comptage des représentations (théorie de Galois du compositum), ni l'assemblage du lemme.
-Aucun `sorry`, aucun axiome ajouté.
+conclusion. Ce fichier vérifie :
+* les étapes « résidus » et « séparation » (deux versions, dont une qui ne dépend que du degré
+  de l'élément et pas du corps ambiant), l'inégalité de tailles, le comptage final ;
+* leur assemblage en un « squelette » du lemme (`choose_le_of_lines`) : C(M, k) ≤ r·n, sous
+  des hypothèses explicites ;
+* un lemme de moyenne (`exists_choice_card_ge`) pour le choix des places et un lemme des signes
+  (`inverted_set_empty`) pour le comptage des représentations.
+Il ne vérifie PAS que les données de Lucas satisfont les hypothèses du squelette : existence et
+décomposition des places au-dessus des premiers de Q, théorie de Galois du compositum (borne r
+sur le nombre de représentations), non-ramification en p, degré ≤ 4^k des différences croisées.
+Le lemme 5.7 n'est donc pas certifié de bout en bout. Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -123,6 +130,83 @@ theorem eq_zero_of_mem_pow_of_conj_le (A : 𝓞 F) (𝔓 : Ideal (𝓞 F)) (h�
       _ ≤ B ^ Module.finrank ℚ F := h4 ▸ h5
   exact absurd hlt (not_lt.2 h6)
 
+/-- Module d'un produit de complexes tous de module `≤ B`. -/
+theorem norm_multiset_prod_le (s : Multiset ℂ) (B : ℝ) (h : ∀ z ∈ s, ‖z‖ ≤ B) :
+    ‖s.prod‖ ≤ B ^ Multiset.card s := by
+  induction s using Multiset.induction_on with
+  | empty => simp
+  | cons a s ih =>
+    rw [Multiset.prod_cons, norm_mul, Multiset.card_cons, pow_succ']
+    exact mul_le_mul (h a (Multiset.mem_cons_self a s))
+      (ih fun z hz => h z (Multiset.mem_cons_of_mem hz)) (norm_nonneg _)
+      ((norm_nonneg a).trans (h a (Multiset.mem_cons_self a s)))
+
+/-- **Séparation, version sans le degré du corps ambiant.** Soit `J` un idéal de `𝓞 F` dont les
+entiers rationnels sont tous multiples de `N` (pour `J = 𝔓^K` avec `𝔓` non ramifié au-dessus de
+`p` : `N = p^K`). Soit `A ∈ J` de degré `≤ d` sur `ℚ` (degré du polynôme minimal), dont tous les
+conjugués complexes sont de module `≤ B`, avec `B ≥ 1`. Si `B^d < N`, alors `A = 0`.
+Le degré de `F` n'intervient pas : seul compte le degré de `A`. -/
+theorem eq_zero_of_mem_of_degree_le (A : 𝓞 F) (J : Ideal (𝓞 F)) (N : ℕ)
+    (hJ : ∀ m : ℤ, (m : 𝓞 F) ∈ J → (N : ℤ) ∣ m) (hA : A ∈ J) (B : ℝ) (hB1 : 1 ≤ B)
+    (hB : ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (A : F)‖ ≤ B) (d : ℕ) (hd : (minpoly ℤ A).natDegree ≤ d)
+    (hlt : B ^ d < (N : ℝ)) : A = 0 := by
+  have hint : IsIntegral ℤ A := NumberField.RingOfIntegers.isIntegral A
+  have hintF : IsIntegral ℤ (A : F) := NumberField.RingOfIntegers.isIntegral_coe A
+  set P := minpoly ℤ A with hP
+  -- le terme constant est dans J
+  have hmem : ((P.coeff 0 : ℤ) : 𝓞 F) ∈ J := by
+    have h : Polynomial.aeval A (P.divX * Polynomial.X + Polynomial.C (P.coeff 0)) = 0 := by
+      rw [Polynomial.divX_mul_X_add]; exact minpoly.aeval ℤ A
+    simp only [map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C] at h
+    have h' : ((P.coeff 0 : ℤ) : 𝓞 F) = -(Polynomial.aeval A P.divX) * A := by
+      rw [← eq_intCast (algebraMap ℤ (𝓞 F))]; linear_combination h
+    rw [h']
+    exact J.mul_mem_left _ hA
+  have hdiv : (N : ℤ) ∣ P.coeff 0 := hJ _ hmem
+  -- borne du terme constant par les conjugués
+  set Pc := P.map (Int.castRingHom ℂ) with hPc
+  have hmonic : Pc.Monic := (minpoly.monic hint).map _
+  have hsplit : Pc.Splits := IsAlgClosed.splits _
+  have hroots : ∀ z ∈ Pc.roots, ‖z‖ ≤ B := by
+    intro z hz
+    have hmin : (minpoly ℚ (A : F)).map (algebraMap ℚ ℂ) = Pc := by
+      rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hintF,
+        NumberField.RingOfIntegers.minpoly_coe, Polynomial.map_map]
+      congr 1
+    have hzset : z ∈ (minpoly ℚ (A : F)).rootSet ℂ := by
+      rw [Polynomial.rootSet_def, Finset.mem_coe, Multiset.mem_toFinset, Polynomial.aroots_def,
+        hmin]
+      exact hz
+    rw [← Algebra.IsAlgebraic.range_eval_eq_rootSet_minpoly] at hzset
+    obtain ⟨σ, rfl⟩ := hzset
+    exact hB σ
+  have hbound : ((|P.coeff 0| : ℤ) : ℝ) ≤ B ^ d := by
+    have h0 : Pc.coeff 0 = ((P.coeff 0 : ℤ) : ℂ) := by
+      rw [hPc, Polynomial.coeff_map, eq_intCast]
+    have h1 : ‖((P.coeff 0 : ℤ) : ℂ)‖ ≤ B ^ P.natDegree := by
+      rw [← h0, hsplit.coeff_zero_eq_prod_roots_of_monic hmonic, norm_mul, norm_pow, norm_neg,
+        norm_one, one_pow, one_mul]
+      have hc : Multiset.card Pc.roots = P.natDegree := by
+        rw [← hsplit.natDegree_eq_card_roots, hPc,
+          (minpoly.monic hint).natDegree_map]
+      rw [← hc]
+      exact norm_multiset_prod_le _ _ hroots
+    calc ((|P.coeff 0| : ℤ) : ℝ) = ‖((P.coeff 0 : ℤ) : ℂ)‖ := by
+          rw [Complex.norm_intCast]; push_cast; rfl
+      _ ≤ B ^ P.natDegree := h1
+      _ ≤ B ^ d := pow_le_pow_right₀ hB1 hd
+  have h0 : P.coeff 0 = 0 := by
+    apply Int.eq_zero_of_abs_lt_dvd hdiv
+    have : ((|P.coeff 0| : ℤ) : ℝ) < ((N : ℤ) : ℝ) := by
+      push_cast; push_cast at hbound; exact lt_of_le_of_lt hbound hlt
+    exact_mod_cast this
+  have hq : (minpoly ℚ (A : F)).coeff 0 = 0 := by
+    rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hintF,
+      NumberField.RingOfIntegers.minpoly_coe, Polynomial.coeff_map, ← hP, h0, map_zero]
+  have hAF : (A : F) = 0 :=
+    (minpoly.coeff_zero_eq_zero (Algebra.IsIntegral.isIntegral (A : F))).1 hq
+  exact_mod_cast hAF
+
 end Separation
 
 /-! ## Inégalité de tailles utilisée dans la séparation -/
@@ -160,5 +244,217 @@ theorem choose_le_of_fibers {α β : Type*} [DecidableEq α] [DecidableEq β] (L
   calc (L.powersetCard k).card ≤ r * ((L.powersetCard k).image f).card :=
         Finset.card_le_mul_card_image _ _ (fun v hv => hr v (himg hv))
     _ ≤ r * V.card := Nat.mul_le_mul_left _ (Finset.card_le_card himg)
+
+/-! ## Assemblage « résidus + séparation » dans un corps de nombres -/
+
+section Assemblage
+
+/-- Un élément hors d'un idéal maximal `𝔓` est inversible modulo `𝔓^K`. -/
+theorem isUnit_mk_pow_of_notMem {A : Type*} [CommRing A] (𝔓 : Ideal A) [h𝔓 : 𝔓.IsMaximal] (K : ℕ)
+    {y : A} (hy : y ∉ 𝔓) : IsUnit (Ideal.Quotient.mk (𝔓 ^ K) y) := by
+  obtain ⟨z, i, hi, hz⟩ := h𝔓.exists_inv hy
+  have hnil : IsNilpotent (Ideal.Quotient.mk (𝔓 ^ K) i) :=
+    ⟨K, by rw [← map_pow]; exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.pow_mem_pow hi K)⟩
+  have h1 : Ideal.Quotient.mk (𝔓 ^ K) z * Ideal.Quotient.mk (𝔓 ^ K) y
+      = 1 - Ideal.Quotient.mk (𝔓 ^ K) i := by
+    rw [← map_mul, ← map_one (Ideal.Quotient.mk (𝔓 ^ K)), ← map_sub]
+    congr 1
+    linear_combination hz
+  have h2 : IsUnit (Ideal.Quotient.mk (𝔓 ^ K) z * Ideal.Quotient.mk (𝔓 ^ K) y) := by
+    rw [h1]; exact hnil.isUnit_one_sub
+  exact isUnit_of_mul_isUnit_right h2
+
+variable {F : Type*} [Field F] [NumberField F]
+
+omit [NumberField F] in
+open Classical in
+/-- **Résidus + séparation + comptage, assemblés.** Soit `𝔓` un idéal maximal de `𝓞 F`,
+`K ≥ 1` et `n` premier à `𝔓`. Soit une famille de « fractions » `a s / b s` (`b s ∉ 𝔓`)
+avec `(a s)^n ≡ (b s)^n mod 𝔓^K`. Si une différence croisée
+`a s * b t - a t * b s` qui tombe dans `𝔓^K` est nulle (séparation), et si chaque fraction est
+répétée au plus `r` fois dans la famille, alors la famille a au plus `r * n` éléments. -/
+theorem card_le_mul_of_pow_congr (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal]
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (T : Finset ι) (a b : ι → 𝓞 F)
+    (hb : ∀ s ∈ T, b s ∉ 𝔓)
+    (hab : ∀ s ∈ T, a s ^ n - b s ^ n ∈ 𝔓 ^ K)
+    (hsep : ∀ s ∈ T, ∀ t ∈ T, a s * b t - a t * b s ∈ 𝔓 ^ K → a s * b t = a t * b s)
+    (r : ℕ) (hr : ∀ s ∈ T, (T.filter (fun t => a s * b t = a t * b s)).card ≤ r) :
+    T.card ≤ r * n := by
+  classical
+  let : Field (𝓞 F ⧸ 𝔓) := Ideal.Quotient.field 𝔓
+  let mk := Ideal.Quotient.mk (𝔓 ^ K)
+  let π : (𝓞 F ⧸ 𝔓 ^ K) →+* (𝓞 F ⧸ 𝔓) := Ideal.Quotient.factor (Ideal.pow_le_self hK)
+  have hunit : ∀ x : 𝓞 F ⧸ 𝔓 ^ K, π x ≠ 0 → IsUnit x := by
+    intro x hx
+    obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
+    apply isUnit_mk_pow_of_notMem
+    intro hy
+    apply hx
+    change Ideal.Quotient.factor _ (Ideal.Quotient.mk _ y) = 0
+    rw [Ideal.Quotient.factor_mk]
+    exact Ideal.Quotient.eq_zero_iff_mem.2 hy
+  have hn' : ((n : ℕ) : 𝓞 F ⧸ 𝔓) ≠ 0 := by
+    intro h0
+    apply hn
+    rw [← map_natCast (Ideal.Quotient.mk 𝔓)] at h0
+    exact Ideal.Quotient.eq_zero_iff_mem.1 h0
+  have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at hn')
+  let g : ι → 𝓞 F ⧸ 𝔓 ^ K := fun s => mk (a s) * Ring.inverse (mk (b s))
+  let φ : ι → 𝓞 F ⧸ 𝔓 := fun s => π (g s)
+  have hinv : ∀ s ∈ T, Ring.inverse (mk (b s)) * mk (b s) = 1 := fun s hs =>
+    Ring.inverse_mul_cancel _ (isUnit_mk_pow_of_notMem 𝔓 K (hb s hs))
+  have hg : ∀ s ∈ T, g s ^ n = 1 := by
+    intro s hs
+    have e : mk (a s) ^ n = mk (b s) ^ n := by
+      rw [← map_pow, ← map_pow]
+      exact (Ideal.Quotient.eq).2 (hab s hs)
+    change (mk (a s) * Ring.inverse (mk (b s))) ^ n = 1
+    rw [mul_pow, e, ← mul_pow, mul_comm, hinv s hs, one_pow]
+  -- même résidu ⇒ même fraction
+  have hkey : ∀ s ∈ T, ∀ t ∈ T, φ s = φ t → a s * b t = a t * b s := by
+    intro s hs t ht hst
+    have hgst : g s = g t := root_unique π hunit hn' (hg s hs) (hg t ht) hst
+    have hcross : mk (a s) * mk (b t) = mk (a t) * mk (b s) := by
+      have h1 := hinv s hs
+      have h2 := hinv t ht
+      have h3 : mk (a s) * Ring.inverse (mk (b s)) = mk (a t) * Ring.inverse (mk (b t)) := hgst
+      linear_combination (mk (b s) * mk (b t)) * h3 - mk (a s) * mk (b t) * h1
+        + mk (a t) * mk (b s) * h2
+    have hmem : a s * b t - a t * b s ∈ 𝔓 ^ K := by
+      apply (Ideal.Quotient.eq).1
+      simpa [mk] using hcross
+    exact hsep s hs t ht hmem
+  have himg : T.image φ ⊆ (Polynomial.nthRoots n (1 : 𝓞 F ⧸ 𝔓)).toFinset := by
+    intro c hc
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hc
+    change π (g s) ∈ _
+    rw [Multiset.mem_toFinset, Polynomial.mem_nthRoots hn0, ← map_pow, hg s hs, map_one]
+  have hfib : ∀ c ∈ T.image φ, (T.filter (fun t => φ t = c)).card ≤ r := by
+    intro c hc
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hc
+    refine le_trans (Finset.card_le_card ?_) (hr s hs)
+    intro t ht
+    rw [Finset.mem_filter] at ht ⊢
+    exact ⟨ht.1, hkey s hs t ht.1 ht.2.symm⟩
+  calc T.card ≤ r * (T.image φ).card := Finset.card_le_mul_card_image T r hfib
+    _ ≤ r * n := Nat.mul_le_mul_left r <|
+        (Finset.card_le_card himg).trans <|
+          (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots n 1)
+
+open Classical in
+/-- **Squelette du lemme des produits.** `L` : ensemble fini de lignes, chacune avec ses deux
+racines `α i, β i ∈ 𝓞 F` ; `𝔓` maximal, `β i ∉ 𝔓`,
+`(α i)^n ≡ (β i)^n mod 𝔓^K` ; les entiers rationnels de `𝔓^K` sont multiples de `N`
+(`N = p^K` si `𝔓` est non ramifié au-dessus de `p`) ; tous les conjugués des `α i, β i` de module
+`≤ c` (`c = √X` dans l'article) ; chaque différence croisée de deux produits de `k` facteurs est
+de degré `≤ d` sur `ℚ` (`d = 4^k` dans l'article) ; `(2 c^(2k))^d < N` ; chaque produit de `k`
+fractions `α i / β i` a au plus `r` représentations. Alors `C(|L|, k) ≤ r * n`.
+Le degré de `F` (le compositum de toutes les lignes) n'intervient pas. -/
+theorem choose_le_of_lines (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal]
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (α β : ι → 𝓞 F)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (hαβ : ∀ i ∈ L, α i ^ n - β i ^ n ∈ 𝔓 ^ K)
+    (N : ℕ) (hunram : ∀ m : ℤ, (m : 𝓞 F) ∈ 𝔓 ^ K → (N : ℤ) ∣ m)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (d : ℕ)
+    (hdeg : ∀ S ∈ L.powersetCard k, ∀ S' ∈ L.powersetCard k,
+      (minpoly ℤ ((∏ i ∈ S, α i) * (∏ i ∈ S', β i) - (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).natDegree
+        ≤ d)
+    (hlt : (2 * c ^ (2 * k)) ^ d < (N : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n := by
+  classical
+  rw [← Finset.card_powersetCard k L]
+  have hprod : ∀ (f : ι → 𝓞 F), (∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (f i : F)‖ ≤ c) →
+      ∀ S ∈ L.powersetCard k, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ ((∏ i ∈ S, f i : 𝓞 F) : F)‖ ≤ c ^ k := by
+    intro f hf S hS σ
+    obtain ⟨hSL, hSk⟩ := Finset.mem_powersetCard.1 hS
+    push_cast
+    rw [map_prod, norm_prod, ← hSk, ← Finset.prod_const]
+    exact Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) (fun i hi => hf i (hSL hi) σ)
+  have hc0 : 0 ≤ c := zero_le_one.trans hc
+  refine card_le_mul_of_pow_congr 𝔓 hK hn (L.powersetCard k)
+    (fun S => ∏ i ∈ S, α i) (fun S => ∏ i ∈ S, β i) ?_ ?_ ?_ r hr
+  · intro S hS hmem
+    obtain ⟨i, hi, hi'⟩ := (h𝔓.isPrime.prod_mem_iff).1 hmem
+    exact hβ i ((Finset.mem_powersetCard.1 hS).1 hi) hi'
+  · intro S hS
+    apply (Ideal.Quotient.eq).1
+    rw [← Finset.prod_pow, ← Finset.prod_pow, map_prod, map_prod]
+    exact Finset.prod_congr rfl fun i hi =>
+      (Ideal.Quotient.eq).2 (hαβ i ((Finset.mem_powersetCard.1 hS).1 hi))
+  · intro S hS S' hS' hmem
+    have hB1 : (1 : ℝ) ≤ 2 * c ^ (2 * k) := by
+      have := one_le_pow₀ hc (n := 2 * k)
+      linarith
+    refine sub_eq_zero.1 (eq_zero_of_mem_of_degree_le _ (𝔓 ^ K) N hunram hmem (2 * c ^ (2 * k))
+      hB1 ?_ d (hdeg S hS S' hS') hlt)
+    intro σ
+    have e : c ^ (2 * k) = c ^ k * c ^ k := by rw [two_mul, pow_add]
+    have h1 := hprod α hα' S hS σ
+    have h2 := hprod β hβ' S' hS' σ
+    have h3 := hprod α hα' S' hS' σ
+    have h4 := hprod β hβ' S hS σ
+    have hck : 0 ≤ c ^ k := pow_nonneg hc0 k
+    push_cast
+    rw [map_sub, map_mul, map_mul]
+    calc _ ≤ ‖σ ((∏ i ∈ S, α i : 𝓞 F) : F) * σ ((∏ i ∈ S', β i : 𝓞 F) : F)‖
+          + ‖σ ((∏ i ∈ S', α i : 𝓞 F) : F) * σ ((∏ i ∈ S, β i : 𝓞 F) : F)‖ := by
+          push_cast; exact norm_sub_le _ _
+      _ ≤ c ^ k * c ^ k + c ^ k * c ^ k := by
+          rw [norm_mul, norm_mul]
+          exact add_le_add (mul_le_mul h1 h2 (norm_nonneg _) hck)
+            (mul_le_mul h3 h4 (norm_nonneg _) hck)
+      _ = 2 * c ^ (2 * k) := by rw [e]; ring
+
+end Assemblage
+
+/-! ## Étape « choix des places » : un choix garde au moins la moyenne -/
+
+/-- **Lemme de moyenne.** `Ω` : ensemble fini (non vide) des choix ; `E i` : choix pour lesquels
+la ligne `i` est gardée. Alors un choix `ω` garde au moins `∑ |E i| / |Ω|` lignes. -/
+theorem exists_choice_card_ge {Ω ι : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
+    (s : Finset ι) (E : ι → Finset Ω) :
+    ∃ ω : Ω, ∑ i ∈ s, (E i).card ≤ Fintype.card Ω * (s.filter (fun i => ω ∈ E i)).card := by
+  classical
+  obtain ⟨ω, -, hω⟩ := Finset.exists_max_image (univ : Finset Ω)
+    (fun ω => (s.filter (fun i => ω ∈ E i)).card) univ_nonempty
+  refine ⟨ω, ?_⟩
+  calc ∑ i ∈ s, (E i).card = ∑ i ∈ s, ∑ ω' : Ω, (if ω' ∈ E i then 1 else 0) := by simp
+    _ = ∑ ω' : Ω, ∑ i ∈ s, (if ω' ∈ E i then 1 else 0) := Finset.sum_comm
+    _ = ∑ ω' : Ω, (s.filter (fun i => ω' ∈ E i)).card := by simp only [Finset.card_filter]
+    _ ≤ (univ : Finset Ω).card • (s.filter (fun i => ω ∈ E i)).card :=
+        Finset.sum_le_card_nsmul _ _ _ (fun ω' _ => hω ω' (mem_univ _))
+    _ = Fintype.card Ω * (s.filter (fun i => ω ∈ E i)).card := by simp
+
+/-! ## Étape « comptage des représentations » : lemme des signes -/
+
+/-- **Lemme des signes.** Soit `v l` des valuations (morphismes vers un groupe ordonné) telles que
+`v l (γ j) ≥ 1` (« positif ») pour tout `l` et tout `j ∈ S`, et telles que chaque `γ j` ait une
+valuation `> 1`. Si l'on inverse les facteurs d'une partie `T ⊆ S` sans changer le produit, alors
+`T` est vide : un automorphisme qui fixe le produit fixe chaque facteur. -/
+theorem inverted_set_empty {G H ι Λ : Type*} [CommGroup G] [CommGroup H] [LinearOrder H]
+    [IsOrderedMonoid H] [DecidableEq ι] (v : Λ → G →* H) (γ : ι → G) (S T : Finset ι)
+    (hnn : ∀ l, ∀ j ∈ S, 1 ≤ v l (γ j)) (hpos : ∀ j ∈ S, ∃ l, 1 < v l (γ j)) (hT : T ⊆ S)
+    (h : ∏ j ∈ S, (if j ∈ T then (γ j)⁻¹ else γ j) = ∏ j ∈ S, γ j) : T = ∅ := by
+  by_contra hne
+  obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hne
+  obtain ⟨l, hl⟩ := hpos i (hT hi)
+  have h' := congrArg (v l) h
+  rw [map_prod, map_prod] at h'
+  have hlt : ∏ j ∈ S, v l (if j ∈ T then (γ j)⁻¹ else γ j) < ∏ j ∈ S, v l (γ j) := by
+    apply Finset.prod_lt_prod
+    · intro j hj
+      split_ifs
+      · rw [map_inv]; exact (inv_le_one.2 (hnn l j hj)).trans (hnn l j hj)
+      · exact le_rfl
+    · exact ⟨i, hT hi, by rw [ite_eq_left hi, map_inv]; exact (inv_lt_one.2 hl).trans hl⟩
+  exact hlt.ne h'
 
 end Atlas.ProductLemma
