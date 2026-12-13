@@ -29,6 +29,8 @@ N = ∏ Q_i, sous l'hypothèse de valuation aux places choisies).
 Places : `not_both_mem`, `intValuation_eq_of_notMem`, `card_le_two_mul_card_not`,
 `card_piFinset_le_two_pow_mul` (copremiers, valuation en une place qui évite β, moitié des
 places sous un automorphisme échangeant α et β, fraction 2^(-ω) des choix).
+Branchement Galois : `exists_algEquiv_swap` (σ(α) = β dans F galoisien),
+`card_primes_le_two_mul_avoid`, `card_primes_le_two_mul_avoid_of_lucas`.
 Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -1187,5 +1189,86 @@ theorem card_piFinset_le_two_pow_mul {Λ X : Type*} [Fintype Λ] [DecidableEq Λ
         Finset.prod_mul_distrib
     _ = 2 ^ D.card * ∏ ℓ, (if ℓ ∈ D then G ℓ else S ℓ).card := by
         rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
+
+/-! ## Places : branchement sur un automorphisme -/
+
+open Classical in
+/-- **Moitié des places (anneau).** `σ` : automorphisme de l'anneau `R` avec `σ α = β` ; `S` :
+les idéaux maximaux contenant `ℓ` (supposés en nombre fini) ; `α, β` jamais tous deux dans un
+même `𝔩 ∈ S`. Alors au moins la moitié des `𝔩 ∈ S` évitent `β`. -/
+theorem card_primes_le_two_mul_avoid {R : Type*} [CommRing R] (σ : R ≃+* R) (α β : R)
+    (hσ : σ α = β) (ℓ : ℕ) (S : Finset (Ideal R))
+    (hS : ∀ 𝔩, 𝔩 ∈ S ↔ 𝔩.IsMaximal ∧ (ℓ : R) ∈ 𝔩)
+    (hdisj : ∀ 𝔩 ∈ S, ¬ (α ∈ 𝔩 ∧ β ∈ 𝔩)) :
+    S.card ≤ 2 * (S.filter (fun 𝔩 => β ∉ 𝔩)).card := by
+  classical
+  let f : Ideal R → Ideal R := fun 𝔩 => Ideal.comap (σ.symm : R →+* R) 𝔩
+  have hsymm : σ.symm β = α := by rw [← hσ]; simp
+  refine card_le_two_mul_card_not S f ?_ ?_ (fun 𝔩 => α ∈ 𝔩) (fun 𝔩 => β ∈ 𝔩) ?_ hdisj
+  · intro 𝔩 h𝔩
+    obtain ⟨hmax, hℓ⟩ := (hS 𝔩).1 h𝔩
+    refine (hS _).2 ⟨?_, ?_⟩
+    · exact (Ideal.isMaximal_comap_iff_of_bijective _ σ.symm.bijective).2 hmax
+    · show σ.symm (ℓ : R) ∈ 𝔩
+      rw [map_natCast]; exact hℓ
+  · intro 𝔩 _ 𝔩' _ h
+    have h' := congrArg (Ideal.comap (σ : R →+* R)) h
+    simp only [f, Ideal.comap_comap] at h'
+    have e : (σ.symm : R →+* R).comp (σ : R →+* R) = RingHom.id R := by
+      ext x; simp
+    rwa [e, Ideal.comap_id, Ideal.comap_id] at h'
+  · intro 𝔩 _
+    show α ∈ 𝔩 ↔ σ.symm β ∈ 𝔩
+    rw [hsymm]
+
+/-- **Existence de l'automorphisme.** Dans un corps de nombres galoisien `F`, si `α + β = P`,
+`α β = Q` (rationnels) et `α ∉ ℚ`, il existe `σ ∈ Gal(F/ℚ)` avec `σ α = β`. -/
+theorem exists_algEquiv_swap {F : Type*} [Field F] [NumberField F] [IsGalois ℚ F]
+    (P Q : ℚ) (α β : F) (hP : α + β = algebraMap ℚ F P) (hQ : α * β = algebraMap ℚ F Q)
+    (hirr : α ∉ (algebraMap ℚ F).range) : ∃ σ : F ≃ₐ[ℚ] F, σ α = β := by
+  classical
+  open Polynomial in
+  let f : ℚ[X] := X ^ 2 - C P * X + C Q
+  have hfmon : f.Monic := by
+    simp only [f]; monicity!
+  have hfdeg : f.natDegree = 2 := by
+    simp only [f]; compute_degree!
+  have hroot : ∀ x : F, (x = α ∨ x = β) → Polynomial.aeval x f = 0 := by
+    rintro x (rfl | rfl)
+    · simp only [f, map_add, map_sub, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
+      linear_combination x * hP - hQ
+    · simp only [f, map_add, map_sub, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
+      linear_combination x * hP - hQ
+  have hint : IsIntegral ℚ α := Algebra.IsIntegral.isIntegral α
+  have hdvd : minpoly ℚ α ∣ f := minpoly.dvd ℚ α (hroot α (Or.inl rfl))
+  have h2 : 2 ≤ (minpoly ℚ α).natDegree := (minpoly.two_le_natDegree_iff hint).2 hirr
+  have heq : f = minpoly ℚ α :=
+    Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hfmon hdvd (by omega)
+  have hβ : Polynomial.aeval β (minpoly ℚ α) = 0 := by
+    rw [← heq]; exact hroot β (Or.inr rfl)
+  obtain ⟨σ, hσ⟩ := minpoly.exists_algEquiv_of_root' (Algebra.IsAlgebraic.isAlgebraic α) hβ
+  exact ⟨σ, hσ⟩
+
+open Classical in
+/-- **Moitié des places, version corps de nombres.** `F` galoisien, `α, β ∈ 𝓞 F` racines de
+`X² − P X + Q` avec `P, Q` entiers premiers entre eux et `α ∉ ℚ`. Pour tout premier `ℓ`, au moins
+la moitié des idéaux maximaux de `𝓞 F` au-dessus de `ℓ` évitent `β`. -/
+theorem card_primes_le_two_mul_avoid_of_lucas {F : Type*} [Field F] [NumberField F]
+    [IsGalois ℚ F] (P Q : ℤ) (hPQ : IsCoprime P Q) (α β : 𝓞 F)
+    (hP : α + β = (P : 𝓞 F)) (hQ : α * β = (Q : 𝓞 F))
+    (hirr : (α : F) ∉ (algebraMap ℚ F).range) (ℓ : ℕ) (S : Finset (Ideal (𝓞 F)))
+    (hS : ∀ 𝔩, 𝔩 ∈ S ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 F) ∈ 𝔩) :
+    S.card ≤ 2 * (S.filter (fun 𝔩 => β ∉ 𝔩)).card := by
+  have hPF : (α : F) + (β : F) = algebraMap ℚ F P := by
+    have := congrArg (fun x : 𝓞 F => (x : F)) hP; simpa using this
+  have hQF : (α : F) * (β : F) = algebraMap ℚ F Q := by
+    have := congrArg (fun x : 𝓞 F => (x : F)) hQ; simpa using this
+  obtain ⟨σ, hσ⟩ := exists_algEquiv_swap (P : ℚ) (Q : ℚ) (α : F) (β : F) hPF hQF hirr
+  let τ : 𝓞 F ≃+* 𝓞 F := NumberField.RingOfIntegers.mapRingEquiv (σ : F ≃+* F)
+  have hτ : τ α = β := by
+    apply NumberField.RingOfIntegers.ext
+    simp [τ, hσ]
+  exact card_primes_le_two_mul_avoid τ α β hτ ℓ S hS
+    (fun 𝔩 h𝔩 => not_both_mem 𝔩 ((hS 𝔩).1 h𝔩).1.ne_top P Q hPQ α β hP hQ)
 
 end Atlas.ProductLemma
