@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA47.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA47.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA47.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA47.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA47.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA47.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA47.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA47.md</h1><p>SHA-256 : <code>57bef487b27745e4b141453d9b0ed6951caa30d0fd642f5a54c60752a0be5ba3</code></p><pre># PLAN P2 — de p | d_j à p² | d_j : une information de plus sur le départ ? (scellé avant calcul)
+Claude, 13 décembre 2026, ~21:05 Paris. GO de Julien (« yes », 20:59 Paris) relayé par le coordinateur.
+
+## Population
+Départs primitifs a &lt; b, a + b = c impair, c ≤ X = 6000 (≈ 3,6 millions). Réplique à X = 3000.
+
+## Couples (premier, date) fixés à l&#x27;avance
+Date j + 1 avec p ≡ ±1 mod 2^(j+2) :
+- j = 1 : p = 7, 17, 23, 31, 41, 47
+- j = 2 : p = 17, 31, 47, 79, 97
+- j = 3 : p = 31, 97, 127, 191, 193
+
+## Cible et témoins
+Récurrence signée D_0 = b − a, C_0 = c, D_{i+1} = 2D_i² − C_i², C_{i+1} = C_i² (|D_j| = d_j).
+Pour un départ avec p | d_j, poser u = D_j / C_j mod p², donc u = p·k, k dans Z/p.
+- Cible : k = 0, c&#x27;est-à-dire p² | d_j.
+- Témoins négatifs : les p − 1 classes k ≠ 0. Même premier, même date, même condition modulo p, même quantité d&#x27;information lue sur l&#x27;écart brut (son deuxième chiffre p-adique), mais pas de carré. Par Hensel (racines simples), chaque classe k contient exactement un relèvement par direction : les p classes ont la même taille attendue.
+
+## Mesure
+Caractères du départ, fixés :
+- F1 : (a mod 4, c mod 8) ;
+- F2 : a/c en 8 tranches égales de (0, 1/2) ;
+- F3 : c/X en 4 tranches égales ;
+- F4 : (a mod 3, c mod 3) ;
+- F5 : (a mod 5, c mod 5).
+Pour chaque classe k : G_k = somme sur F1…F5 de 2·N_k·KL(loi de F dans la classe k ‖ loi de F parmi tous les départs avec p | d_j), en nats. Information en bits : I_k = G_k / (2 N_k ln 2).
+Rang de G_0 parmi les p valeurs ; valeur p du couple = (nombre de k avec G_k ≥ G_0) / p.
+Combinaison des 15 couples : méthode de Fisher (les valeurs p discrètes la rendent prudente).
+
+## Critère
+VIVANT seulement si : Fisher p &lt; 0,01 ET médiane sur les couples de G_0 / médiane_k(G_k) &gt; 1,2, aux deux tailles X.
+Sinon MORT : à premier, date et condition locale fixés, le carré ne dit rien de plus sur ces caractères que n&#x27;importe quel autre deuxième chiffre.
+
+## Paris
+1. MORT. (90 %)
+2. Médiane du rapport G_0 / médiane(G_k) entre 0,7 et 1,4. (80 %)
+3. Aucun couple avec valeur p individuelle &lt; 1/p·2 (c.-à-d. G_0 jamais premier ou deuxième) dans plus de 2 couples sur 15. (70 %)
+
+## Limites déclarées
+Cinq caractères choisis par moi : un MORT ne couvre que ceux-là. Boîte finie : pour p = 191, 193, p² ≈ 37 000 et chaque classe ne compte que quelques centaines de départs. SR1 / SR1b (49 | d_1) avaient déjà donné MORT pour p = 7, j = 1 : ce test l&#x27;étend à 15 couples et à d&#x27;autres caractères. Aucune revendication de nouveauté.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
