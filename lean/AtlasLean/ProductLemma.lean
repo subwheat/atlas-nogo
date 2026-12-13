@@ -12,15 +12,22 @@ conclusion. Ce fichier vérifie :
   (`inverted_set_empty`) pour le comptage des représentations.
 * le branchement sur des lignes de Lucas (`choose_le_of_lucas_lines`) : le degré ≤ 4^k des
   différences croisées et le lien entre p^K | U_n et la congruence des racines sont démontrés.
-Il reste DEUX hypothèses non démontrées pour les données de Lucas : la non-ramification en p
-(𝔓^K ∩ ℤ ⊆ p^K ℤ) et la borne r sur le nombre de représentations (places au-dessus des premiers
-de Q, théorie de Galois du compositum, unités, d_k(N)).
-Le lemme 5.7 n'est donc pas certifié de bout en bout. Aucun `sorry`, aucun axiome ajouté.
+* la non-ramification (`pow_dvd_of_mem_pow`, `notMem_sq_of_not_dvd_discr`) : si p ∤ disc F,
+  alors p ∉ 𝔓², et alors les entiers rationnels de 𝔓^K sont multiples de p^K ;
+  d'où `choose_le_of_lucas_lines_disc`.
+Il reste UNE hypothèse arithmétique non démontrée pour les données de Lucas : la borne r sur le
+nombre de représentations (places au-dessus des premiers de Q, théorie de Galois du compositum,
+unités, d_k(N)). Reste aussi à relier p ∤ disc F à p ∤ D_i (discriminant d'un compositum) et à
+passer de C(M', k) ≤ r·n à M ≪ p^(1/k) X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+import Mathlib.NumberTheory.NumberField.Discriminant.Different
+import Mathlib.NumberTheory.RamificationInertia.Ramification
+import Mathlib.RingTheory.Unramified.LocalRing
 import AtlasLean.LucasWieferich
 
 namespace Atlas.ProductLemma
@@ -593,5 +600,154 @@ theorem choose_le_of_lucas_lines {F : Type*} [Field F] [NumberField F]
     ((p : ℤ) ^ K) ?_ (hU i hi)
   have := Ideal.pow_mem_pow hp𝔓 K
   simpa using this
+
+/-! ## Non-ramification : si `p ∉ 𝔓²`, les entiers de `𝔓^K` sont multiples de `p^K` -/
+
+section NonRamification
+
+variable {F : Type*} [Field F] [NumberField F]
+
+omit [NumberField F] in
+/-- Un entier rationnel premier à `p` n'est pas dans un idéal propre contenant `p`. -/
+theorem natCast_notMem_of_coprime (𝔓 : Ideal (𝓞 F)) (h𝔓 : 𝔓 ≠ ⊤) {p u : ℕ}
+    (hp𝔓 : (p : 𝓞 F) ∈ 𝔓) (hcop : Nat.Coprime u p) : (u : 𝓞 F) ∉ 𝔓 := by
+  intro hu
+  obtain ⟨x, y, hxy⟩ := Nat.isCoprime_iff_coprime.2 hcop
+  have h1 : ((x * u + y * p : ℤ) : 𝓞 F) = 1 := by rw [hxy]; simp
+  push_cast at h1
+  apply h𝔓
+  rw [Ideal.eq_top_iff_one, ← h1]
+  exact 𝔓.add_mem (𝔓.mul_mem_left _ hu) (𝔓.mul_mem_left _ hp𝔓)
+
+/-- **Non-ramification.** Soit `𝔓` un idéal maximal de `𝓞 F` contenant le premier `p`, avec
+`p ∉ 𝔓²` (indice de ramification `1`). Alors tout entier rationnel de `𝔓^K` est multiple
+de `p^K`. -/
+theorem pow_dvd_of_mem_pow (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime)
+    (hp𝔓 : (p : 𝓞 F) ∈ 𝔓) (hp2 : (p : 𝓞 F) ∉ 𝔓 ^ 2) (K : ℕ) (m : ℤ)
+    (hm : (m : 𝓞 F) ∈ 𝔓 ^ K) : ((p ^ K : ℕ) : ℤ) ∣ m := by
+  classical
+  by_cases hm0 : m = 0
+  · simp [hm0]
+  have hp0 : (p : 𝓞 F) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hbot : 𝔓 ≠ ⊥ := by
+    intro h; apply hp0; rw [h] at hp𝔓; exact (Submodule.mem_bot _).1 hp𝔓
+  let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨𝔓, h𝔓.isPrime, hbot⟩
+  -- valuation de p : exactement exp (-1)
+  have hvp0 : v.intValuation (p : 𝓞 F) ≠ 0 := v.intValuation_ne_zero _ hp0
+  have hvp : WithZero.log (v.intValuation (p : 𝓞 F)) = -1 := by
+    have h1 : v.intValuation (p : 𝓞 F) ≤ WithZero.exp (-((1 : ℕ) : ℤ)) :=
+      (v.intValuation_le_pow_iff_mem _ 1).2 (by rw [pow_one]; exact hp𝔓)
+    have h2 : ¬ v.intValuation (p : 𝓞 F) ≤ WithZero.exp (-((2 : ℕ) : ℤ)) :=
+      fun h => hp2 ((v.intValuation_le_pow_iff_mem _ 2).1 h)
+    rw [← WithZero.log_le_iff_le_exp hvp0] at h1 h2
+    push_cast at h1 h2
+    omega
+  -- décomposition |m| = p^a u
+  obtain ⟨a, u, hu, hmu⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.2 hm0) p
+    hp.one_lt.ne'
+  have hcop : Nat.Coprime u p := (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 hu))
+  have hu0 : (u : 𝓞 F) ≠ 0 := by
+    intro h; apply hm0
+    have : u = 0 := by exact_mod_cast h
+    rw [← Int.natAbs_eq_zero, hmu, this, mul_zero]
+  have hvu : v.intValuation (u : 𝓞 F) = 1 :=
+    (v.intValuation_eq_one_iff_mem_primeCompl _).2
+      (natCast_notMem_of_coprime 𝔓 h𝔓.ne_top hp𝔓 hcop)
+  have hvm : v.intValuation (m : 𝓞 F) = v.intValuation (p : 𝓞 F) ^ a := by
+    have : ((m.natAbs : ℤ) : 𝓞 F) = (p : 𝓞 F) ^ a * (u : 𝓞 F) := by
+      rw [hmu]; push_cast; ring
+    rcases Int.natAbs_eq m with h | h
+    · rw [h, this, map_mul, map_pow, hvu, mul_one]
+    · rw [h, Int.cast_neg, Valuation.map_neg, this, map_mul, map_pow, hvu, mul_one]
+  have hle : v.intValuation (m : 𝓞 F) ≤ WithZero.exp (-(K : ℤ)) :=
+    (v.intValuation_le_pow_iff_mem _ K).2 hm
+  rw [hvm, ← WithZero.log_le_iff_le_exp (pow_ne_zero _ hvp0), WithZero.log_pow, hvp] at hle
+  simp only [smul_neg, nsmul_eq_mul, mul_one] at hle
+  have hKa : K ≤ a := by omega
+  have : p ^ K ∣ m.natAbs := by
+    rw [hmu]; exact (Nat.pow_dvd_pow p hKa).mul_right u
+  exact Int.natCast_dvd.2 this
+
+end NonRamification
+
+open Classical in
+/-- **Squelette sur des lignes de Lucas, non-ramification démontrée.** Comme
+`choose_le_of_lucas_lines`, avec l'hypothèse `𝔓^K ∩ ℤ ⊆ p^K ℤ` remplacée par `p ∉ 𝔓²`
+(indice de ramification `1`). Seule hypothèse arithmétique restante : la borne `r` sur le nombre
+de représentations d'un produit. -/
+theorem choose_le_of_lucas_lines_unramified {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    (hp2 : (p : 𝓞 F) ∉ 𝔓 ^ 2)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ L, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ L, α i * β i = (Q i : 𝓞 F))
+    (hU : ∀ i ∈ L, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (E : ι → IntermediateField ℚ F) (hE : ∀ i ∈ L, Module.finrank ℚ (E i) ≤ 2)
+    (hαE : ∀ i ∈ L, (α i : F) ∈ E i) (hβE : ∀ i ∈ L, (β i : F) ∈ E i)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n :=
+  choose_le_of_lucas_lines 𝔓 hp𝔓 hK hn L k P Q α β hP hQ hU E hE hαE hβE hβ
+    (fun m hm => pow_dvd_of_mem_pow 𝔓 hp hp𝔓 hp2 K m hm) c hc hα' hβ' hlt r hr
+
+set_option linter.deprecated false in
+/-- **De Dedekind à `p ∉ 𝔓²`.** Si le premier `p` ne divise pas le discriminant de `F`, alors
+`p ∉ 𝔓²` pour tout idéal maximal `𝔓` contenant `p`. (Via le théorème de Mathlib
+« `p ∤ disc` ⇔ `p` non ramifié ».) -/
+theorem notMem_sq_of_not_dvd_discr {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    (hdisc : ¬ (p : ℤ) ∣ NumberField.discr F) : (p : 𝓞 F) ∉ 𝔓 ^ 2 := by
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
+  have hp𝔓' : ((p : ℤ) : 𝓞 F) ∈ 𝔓 := by simpa using hp𝔓
+  have hU : Algebra.IsUnramifiedAt ℤ 𝔓 :=
+    (NumberField.not_dvd_discr_iff_forall_mem F (𝓞 F) hpZ).1 hdisc 𝔓 h𝔓.isPrime hp𝔓'
+  let p₀ : Ideal ℤ := Ideal.span {(p : ℤ)}
+  have : p₀.IsPrime := (Ideal.span_singleton_prime hpZ.ne_zero).2 hpZ
+  have : 𝔓.LiesOver p₀ := (Ideal.liesOver_span_iff h𝔓.ne_top hpZ).2 hp𝔓'
+  let := Localization.AtPrime.algebraOfLiesOver p₀ 𝔓
+  have hmap := ((Algebra.isUnramifiedAt_iff_map_eq ℤ p₀ 𝔓).1 hU).2
+  have hp0 : (p : 𝓞 F) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hbot : 𝔓 ≠ ⊥ := by
+    intro h; apply hp0; rw [h] at hp𝔓; exact (Submodule.mem_bot _).1 hp𝔓
+  have hspan : p₀.map (algebraMap ℤ (𝓞 F)) = Ideal.span {(p : 𝓞 F)} := by
+    simp [p₀, Ideal.map_span]
+  have hle : p₀.map (algebraMap ℤ (𝓞 F)) ≤ 𝔓 := by
+    rw [hspan, Ideal.span_le, Set.singleton_subset_iff]; exact hp𝔓
+  have he : Ideal.ramificationIdx' p₀ 𝔓 = 1 := (Ideal.IsDedekindDomain.ramificationIdx'_eq_one_iff hbot hle).2 hmap
+  have hn2 : ¬ p₀.map (algebraMap ℤ (𝓞 F)) ≤ 𝔓 ^ 2 := by
+    intro h; exact (Ideal.ramificationIdx'_ne_one_iff hle).2 h he
+  intro hp2
+  apply hn2
+  rw [hspan, Ideal.span_le, Set.singleton_subset_iff]; exact hp2
+
+open Classical in
+/-- **Squelette sur des lignes de Lucas, version « discriminant ».** Comme
+`choose_le_of_lucas_lines_unramified`, avec `p ∉ 𝔓²` remplacé par `p ∤ disc F`. -/
+theorem choose_le_of_lucas_lines_disc {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    (hdisc : ¬ (p : ℤ) ∣ NumberField.discr F)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ L, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ L, α i * β i = (Q i : 𝓞 F))
+    (hU : ∀ i ∈ L, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (E : ι → IntermediateField ℚ F) (hE : ∀ i ∈ L, Module.finrank ℚ (E i) ≤ 2)
+    (hαE : ∀ i ∈ L, (α i : F) ∈ E i) (hβE : ∀ i ∈ L, (β i : F) ∈ E i)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n :=
+  choose_le_of_lucas_lines_unramified 𝔓 hp hp𝔓 (notMem_sq_of_not_dvd_discr 𝔓 hp hp𝔓 hdisc)
+    hK hn L k P Q α β hP hQ hU E hE hαE hβE hβ c hc hα' hβ' hlt r hr
 
 end Atlas.ProductLemma

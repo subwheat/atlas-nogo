@@ -60,9 +60,13 @@ Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nom
 - `finrank_sup_le_two_pow`, `natDegree_minpoly_le_of_mem`, `choose_le_of_quadratic_lines` : si chaque ligne a ses racines dans un sous-corps de degré ≤ 2, les différences croisées de produits de k facteurs sont de degré ≤ 4^k ; l'hypothèse de degré du squelette est donc démontrée.
 - `pow_sub_pow_mem_of_dvd_U`, `choose_le_of_lucas_lines` (**squelette sur des lignes de Lucas**) : si p^K divise U_n(P_i, Q_i), alors α_i^n ≡ β_i^n mod 𝔓^K ; l'hypothèse de congruence est donc démontrée à partir de la suite de Lucas du fichier `LucasWieferich.lean`.
 
-Ce qui n'est PAS formalisé : deux hypothèses de `choose_le_of_lucas_lines` restent à démontrer pour les données de Lucas. (1) La non-ramification en p : les entiers rationnels de 𝔓^K sont multiples de p^K. (2) La borne r ≤ 2^(k²)·6^k·d_k(N) sur le nombre de représentations d'un produit : places au-dessus des premiers de Q et leur décomposition (probabilité 2^(−ω(Q)) de garder une ligne), théorie de Galois du compositum, unités des corps quadratiques imaginaires. S'y ajoute le passage de « C(M', k) ≤ r·n pour les lignes gardées » à la borne M ≪ p^(1/k) X^(o(1)). Le lemme 5.7 n'est donc pas certifié de bout en bout.
+- `pow_dvd_of_mem_pow` (non-ramification) : si p ∈ 𝔓 et p ∉ 𝔓², tout entier rationnel de 𝔓^K est multiple de p^K (par la valuation 𝔓-adique de Mathlib).
+- `notMem_sq_of_not_dvd_discr` : si p ne divise pas le discriminant de F, alors p ∉ 𝔓² (par le théorème de Mathlib « p ∤ disc ⇔ p non ramifié »).
+- `choose_le_of_lucas_lines_unramified`, `choose_le_of_lucas_lines_disc` : le squelette sur des lignes de Lucas, sous p ∉ 𝔓², puis sous p ∤ disc F.
 
-Ce fichier importe la théorie des corps de nombres de Mathlib : sans cache, compter environ 6 300 modules à compiler (25 min sur 4 cœurs).
+Ce qui n'est PAS formalisé : (1) la borne r ≤ 2^(k²)·6^k·d_k(N) sur le nombre de représentations d'un produit, seule hypothèse arithmétique restante du squelette : places au-dessus des premiers de Q et leur décomposition (probabilité 2^(−ω(Q)) de garder une ligne), théorie de Galois du compositum, unités des corps quadratiques imaginaires ; (2) le passage de « p ∤ D_i pour chaque ligne » à « p ∤ disc F » pour le compositum F ; (3) le passage de C(M', k) ≤ r·n à M ≪ p^(1/k) X^(o(1)). Le lemme 5.7 n'est donc pas certifié de bout en bout.
+
+Le fichier importe aussi la théorie de la ramification et des discriminants de Mathlib : sans cache, environ 7 300 modules.
 
 ## Vérifier
 
