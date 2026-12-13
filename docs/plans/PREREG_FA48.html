@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA48.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA48.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA48.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA48.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA48.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA48.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA48.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA48.md</h1><p>SHA-256 : <code>f771c2418aec0ae74e2712b7ef494959b1d2c8eb6fcbee94cfe6bfceabc2a8ed</code></p><pre># PLAN DU1 — recensement à défaut ±1 (scellé avant calcul)
+Claude, 13 décembre 2026, ~22:50 Paris. GO de Julien (22:39 Paris : « GO pour les deux campagnes, sous plans séparés ») relayé par le coordinateur. Règles reprises de la page 4 de la note « Le défaut unité » de ChatGPT ; programme écrit par moi (les siens sont copiés, non lus, non exécutés).
+
+## Population
+0 &lt; a &lt; b &lt; c ≤ 10^6, premiers entre eux deux à deux, h = a + b − c. R = rad(abc), q = ln c / ln R.
+- Cible : h = +1 et h = −1, séparément. Aucun choix du meilleur signe après coup.
+- Témoin : h = +3 et h = −3 (défaut impair pouvant partager 3 avec un terme), ventilé selon 3 | abc ou non. R reste rad(abc).
+- Étalon : h = 0 (abc exact), même programme. Sert à valider le code contre la base von Känel–Matschke (hits c ≤ 10^6) et à donner l&#x27;échelle.
+
+## Mesure
+Liste exhaustive des triplets avec R &lt; c (q &gt; 1). Méthode : pour chaque c, M = (c − 1) div rad(c) ; hit ⇔ rad(a)·rad(b) ≤ M ; le plus petit des deux radicaux est ≤ √M.
+- Critère principal : nombre de triplets avec c^10 &gt; R^13 (q &gt; 1,3), par signe.
+- Secondaire : nombre de hits, meilleur q, part a = 1, tranche 1/8 &lt; a/c &lt; 1/4.
+- Non fait : l&#x27;effectif total de la population (inclusion-exclusion). Déclaré.
+
+## Contrôles
+1. h = 0 : le nombre de hits c ≤ 10^6 doit égaler celui de la base vKM (a &lt; b).
+2. Parcours direct (toutes les paires) pour c ≤ 3000, tous les h : listes identiques.
+3. Après gel des sorties seulement : suites OEIS A376149, A376144, A376143.
+
+## Lecture fixée à l&#x27;avance
+Un recensement fini ne décide pas d&#x27;une limite. Lecture descriptive :
+- « ±1 comme abc » si le nombre de q &gt; 1,3 à h = ±1 est du même ordre que celui de l&#x27;étalon restreint par la parité (voir pari 2) ;
+- « 3 partagé aide » seulement si, à h = ±3, les triplets avec 3 | abc portent au moins deux fois plus de q &gt; 1,2 par hit que ceux avec 3 ∤ abc ET que h = ±1. Sinon : aucun signe que le partage d&#x27;un premier impair joue.
+
+## Paris
+1. Nombre de q &gt; 1,3 : entre 0 et 5 pour chaque signe. (75 %)
+2. Nombre de hits (q &gt; 1) à h = ±1 : entre 60 et 300 pour chaque signe, contre environ 1 269 à h = 0. (65 %)
+3. h = ±3 et h = ±1 : nombres de hits dans un rapport entre 1/2 et 2. (70 %)
+4. Aucun signe que « 3 partagé aide ». (75 %)
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
