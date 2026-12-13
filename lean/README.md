@@ -41,6 +41,21 @@ Différence avec la preuve écrite (`notes/FA26_preuve_proportion_LW.md`) : la p
 
 Le résultat est connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 
+## Papier Lucas, lemme des produits (lemme 5.7) : verrous partiels
+
+Fichier : `AtlasLean/ProductLemma.lean`. Aucun `sorry`, mêmes trois axiomes standard.
+
+Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nombre de lignes (P, Q) de hauteur ≤ X sur lesquelles p^K divise U_τ. Sa preuve a cinq étapes. Lean vérifie ici, sous forme abstraite, trois d'entre elles et une inégalité :
+
+- `root_unique`, `ncard_roots_le` (étape « résidus ») : dans un anneau où tout élément de réduction non nulle est inversible, deux racines n-ièmes de l'unité de même réduction sont égales dès que n ≠ 0 dans le corps résiduel ; il y en a donc au plus n.
+- `prime_dvd_absNorm`, `eq_zero_of_mem_pow_of_conj_le` (étape « séparation ») : dans l'anneau des entiers d'un corps de nombres F, si A ∈ 𝔓^K pour un idéal propre 𝔓 contenant p, si tous les conjugués complexes de A sont de module ≤ B et si B^[F:ℚ] < p^K, alors A = 0.
+- `size_ineq` : avec K = 5(k+1)·4^k et p^4 > X ≥ 2, on a (2·X^k)^(4^k) < p^K.
+- `choose_le_of_fibers` (conclusion) : si les parties à k éléments prennent leurs valeurs dans V et si chaque valeur a au plus r antécédents, alors C(M, k) ≤ r·|V|.
+
+Ce qui n'est PAS formalisé : le choix des places au-dessus des premiers de Q (« éviter les annulations »), le comptage des représentations d'un produit (théorie de Galois du compositum des corps quadratiques), et l'assemblage de ces étapes en l'énoncé du lemme 5.7. Le lemme 5.7 n'est donc pas certifié par Lean ; seules ces briques le sont.
+
+Ce fichier importe la théorie des corps de nombres de Mathlib : sans cache, compter environ 6 300 modules à compiler (25 min sur 4 cœurs).
+
 ## Vérifier
 
 ```
