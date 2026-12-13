@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA37.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA37.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA37.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA37.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA37.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA37.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA37.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA37.md</h1><p>SHA-256 : <code>a22ce774430a74519404cc1c4fabd6918dd4c0310b7226b7092e39187041161a</code></p><pre># PREREG FA37 — Combien de premiers certifient un hit ? B(a, b, c) sur le catalogue de l&#x27;atlas
+
+Scellé le 13 décembre 2026 à 01:06 (heure de Paris), AVANT tout calcul. Auteur du plan : Claude (IA), à la demande de Julien (« go », 13 déc. 00:56). Origine : plan « Trois prochains tests pour abc » de ChatGPT (IA), partie 1.
+
+## Question
+Sur les triplets abc connus de l&#x27;atlas, combien de premiers faut-il en pratique pour « certifier » un hit fort, et le cas « deux premiers mobiles » (un sur b, un sur c) couvre-t-il la plupart d&#x27;entre eux ?
+
+## Données
+- `data/v51_hits_c3e7.txt` du dépôt atlas-nogo, sha256 983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6 : 5 529 triplets a + b = c, pgcd 1, a &lt; b, rad(abc) &lt; c, c ≤ 3·10^7.
+- Tranche c ≤ 10^6 : les 1 269 premiers triplets du même fichier.
+- Attention, écrit avant calcul : ce catalogue est celui des q &gt; 1, pas q &gt; 13/10. B est fini seulement si q &gt; 13/10. On s&#x27;attend donc à ce que la plupart des triplets aient B = +∞.
+
+## Définitions (celles du plan de ChatGPT)
+θ = 3/13, N = abc. Pour S ⊂ {p : v_p(N) ≥ 2} : M_S = ∏ p, E_S = ∏ p^(v_p(N)−1). S est un certificat si E_S &gt; ab · c^θ, test exact en entiers : E_S^13 &gt; (ab)^13 · c^3. B(a, b, c) = min M_S sur les certificats, +∞ s&#x27;il n&#x27;y en a pas. On note aussi s_min = le plus petit |S| d&#x27;un certificat, et le |S| du certificat qui atteint B.
+
+## Calcul
+Factorisation exacte (PARI ou division d&#x27;essai), énumération de tous les sous-ensembles des premiers répétés (au plus 2^r, r petit).
+
+## Sorties
+1. Nombre de triplets avec B fini, dans chaque tranche (c ≤ 10^6, c ≤ 3·10^7). Contrôle C0 : B fini ⇔ q &gt; 13/10, vérifié triplet par triplet.
+2. Parmi les B finis : distribution de s_min (1, 2, 3, ...) ; part avec un certificat à deux premiers ; pour ceux-là, vérifier que les deux premiers sont sur b et c (pas a), un par terme (énoncé démontré du plan : contrôle C1).
+3. Distribution de η = log B / log c : min, médiane, max ; nombre avec η ≤ 1/13 ; nombre avec η ≤ 10/13 (doit être tous : contrôle C2, car B ≤ rad(N) &lt; c^(10/13)).
+4. Liste complète des triplets à B fini (a, b, c, q, B, η, S).
+
+## Critère (écrit avant)
+- Question principale : « deux premiers mobiles couvre la plupart des hits » est VRAI si au moins la moitié des triplets à B fini (sur 3·10^7) ont s_min = 2, FAUX sinon.
+- Secondaire : le filtre η ≤ 1/13 est NON VIDE sur le catalogue s&#x27;il contient au moins un triplet.
+- Si moins de 10 triplets ont B fini, le verdict est INDÉTERMINÉ (échantillon trop petit), quel que soit le résultat.
+
+## Paris de Claude (avant calcul)
+- P1 : entre 5 et 40 triplets ont q &gt; 13/10 jusqu&#x27;à 3·10^7.
+- P2 : s_min = 2 pour la majorité d&#x27;entre eux.
+- P3 : aucun n&#x27;a η ≤ 1/13.
+
+## Ce que le test ne dit pas
+Un catalogue jusqu&#x27;à 3·10^7 ne dit rien d&#x27;asymptotique ; il décrit la forme des hits connus, pas une borne.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
