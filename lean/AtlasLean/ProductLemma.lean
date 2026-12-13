@@ -15,10 +15,13 @@ conclusion. Ce fichier vérifie :
 * la non-ramification (`pow_dvd_of_mem_pow`, `notMem_sq_of_not_dvd_discr`) : si p ∤ disc F,
   alors p ∉ 𝔓², et alors les entiers rationnels de 𝔓^K sont multiples de p^K ;
   d'où `choose_le_of_lucas_lines_disc`.
+* le passage final (`exists_choice_card_mul_ge`, `pow_le_of_choose_le`,
+  `card_bound_of_choices`) : si chaque ligne est gardée par une fraction ≥ 2^(-w) des choix et
+  si les lignes gardées vérifient C(M', k) ≤ R, alors M ≤ 2^w M' et (M' + 1 - k)^k ≤ k! R.
 Il reste UNE hypothèse arithmétique non démontrée pour les données de Lucas : la borne r sur le
 nombre de représentations (places au-dessus des premiers de Q, théorie de Galois du compositum,
-unités, d_k(N)). Reste aussi à relier p ∤ disc F à p ∤ D_i (discriminant d'un compositum) et à
-passer de C(M', k) ≤ r·n à M ≪ p^(1/k) X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
+unités, d_k(N)). Reste aussi à relier p ∤ disc F à p ∤ D_i (discriminant d'un compositum),
+et les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -749,5 +752,55 @@ theorem choose_le_of_lucas_lines_disc {F : Type*} [Field F] [NumberField F]
     L.card.choose k ≤ r * n :=
   choose_le_of_lucas_lines_unramified 𝔓 hp hp𝔓 (notMem_sq_of_not_dvd_discr 𝔓 hp hp𝔓 hdisc)
     hK hn L k P Q α β hP hQ hU E hE hαE hβE hβ c hc hα' hβ' hlt r hr
+
+/-! ## Passage final : du choix des places à une borne sur le nombre de lignes -/
+
+/-- **Moyenne quantitative.** Si chaque ligne est gardée par au moins une fraction `2^(-w)` des
+choix, un choix garde au moins `M / 2^w` lignes. -/
+theorem exists_choice_card_mul_ge {Ω ι : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
+    (s : Finset ι) (E : ι → Finset Ω) (w : ℕ)
+    (hE : ∀ i ∈ s, Fintype.card Ω ≤ 2 ^ w * (E i).card) :
+    ∃ ω : Ω, s.card ≤ 2 ^ w * (s.filter (fun i => ω ∈ E i)).card := by
+  classical
+  obtain ⟨ω, hω⟩ := exists_choice_card_ge s E
+  refine ⟨ω, ?_⟩
+  have hpos : 0 < Fintype.card Ω := Fintype.card_pos
+  have h1 : Fintype.card Ω * s.card ≤ 2 ^ w * ∑ i ∈ s, (E i).card := by
+    rw [Finset.mul_sum, mul_comm, ← smul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum hE
+  have h2 : Fintype.card Ω * s.card ≤ Fintype.card Ω * (2 ^ w * (s.filter (fun i => ω ∈ E i)).card) := by
+    calc Fintype.card Ω * s.card ≤ 2 ^ w * ∑ i ∈ s, (E i).card := h1
+      _ ≤ 2 ^ w * (Fintype.card Ω * (s.filter (fun i => ω ∈ E i)).card) :=
+          Nat.mul_le_mul_left _ hω
+      _ = Fintype.card Ω * (2 ^ w * (s.filter (fun i => ω ∈ E i)).card) := by ring
+  exact Nat.le_of_mul_le_mul_left h2 hpos
+
+/-- **Du binomial à une puissance.** Si `C(M, k) ≤ R`, alors `(M + 1 - k)^k ≤ k! · R`,
+c'est-à-dire `M ≤ k - 1 + (k! R)^(1/k)`. -/
+theorem pow_le_of_choose_le (M k R : ℕ) (h : M.choose k ≤ R) :
+    (M + 1 - k) ^ k ≤ k.factorial * R := by
+  have h1 : (((M + 1 - k : ℕ) ^ k : ℕ) : ℚ) / k.factorial ≤ (M.choose k : ℚ) := by
+    exact_mod_cast Nat.pow_le_choose (α := ℚ) k M
+  have hf : (0 : ℚ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
+  rw [div_le_iff₀ hf] at h1
+  have h2 : (((M + 1 - k : ℕ) ^ k : ℕ) : ℚ) ≤ (k.factorial * R : ℕ) := by
+    push_cast
+    calc ((M + 1 - k : ℕ) : ℚ) ^ k ≤ (M.choose k : ℚ) * k.factorial := by exact_mod_cast h1
+      _ ≤ (R : ℚ) * k.factorial := by gcongr
+      _ = k.factorial * R := by ring
+  exact_mod_cast h2
+
+/-- **Passage final, abstrait.** `s` : les `M` lignes ; `Ω` : les choix de places ; `E i` : les
+choix qui gardent la ligne `i`, au moins une fraction `2^(-w)` de `Ω` ; pour chaque choix, les
+lignes gardées vérifient `C(M', k) ≤ R` (c'est la conclusion du squelette, avec `R = r n`).
+Alors il existe `M'` avec `M ≤ 2^w M'` et `(M' + 1 - k)^k ≤ k! R`. -/
+theorem card_bound_of_choices {Ω ι : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
+    (s : Finset ι) (E : ι → Finset Ω) (w k R : ℕ)
+    (hE : ∀ i ∈ s, Fintype.card Ω ≤ 2 ^ w * (E i).card)
+    (hkept : ∀ ω : Ω, ((s.filter (fun i => ω ∈ E i)).card).choose k ≤ R) :
+    ∃ M' : ℕ, s.card ≤ 2 ^ w * M' ∧ (M' + 1 - k) ^ k ≤ k.factorial * R := by
+  classical
+  obtain ⟨ω, hω⟩ := exists_choice_card_mul_ge s E w hE
+  exact ⟨_, hω, pow_le_of_choose_le _ k R (hkept ω)⟩
 
 end Atlas.ProductLemma
