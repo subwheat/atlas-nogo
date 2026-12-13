@@ -89,4 +89,5 @@ FA34	Does "Theorem B" of the OpenAI abc preprint close rank 17? (yes conditional
 FA36	At rank 17, do the locally possible cofactor pairs have a rational point? (Hasse failure proved; the hit lead sits at the 3/10 frontier)	ランク17で、局所的に可能な余因子の組は有理点をもつか（ハッセ原理の破れを証明；ヒットの道筋は3/10の境界）
 FA37	How many primes does it take to "certify" a known abc hit? (two primes suffice for only 14% of hits)	既知のabcヒットを「証明」するには素数がいくつ必要か（2つの素数で足りるのはヒットの14%のみ）
 FA38	Is there a geometry behind the bounds of the abc families? (map of exponents: everything comes from the size of the family and a "−2")	abc族の評価の背後に幾何はあるか（指数の地図：すべては族の大きさと「−2」から来る）
+FA35	At prime ranks 5 to 23, where do the strong hits of Lucas lines stop? (17 is a threshold, but held up by a single triple)	素数ランク5から23で、リュカ直線の強いヒットはどこで止まるか（17は閾値だが、ただ1つの三つ組に支えられている）
 FA39	At equal sizes, is the configuration of repeated primes in a hit typical? (no: the three terms share out the small primes)	大きさが同じなら、ヒットの重複素数の配置は典型的か（否：三つの項が小さな素数を分け合う）
