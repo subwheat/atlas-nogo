@@ -94,4 +94,6 @@ FA39	At equal sizes, is the configuration of repeated primes in a hit typical? (
 FA40	In information geometry, do the terms of a hit stand apart? (a residue: they sit closer to the centre than their controls)	情報幾何で見ると、ヒットの項は特別か（残差：対照より中心に近い）
 FA41	Is there an abc hit certified by two primes of small product? (none up to 2^299; overnight run replicated, identical lists)	積の小さい2つの素数で証明されるabcヒットは存在するか（2^299まで皆無。夜間計算を再現、リストは一致）
 FA42	Can two signatures share one auxiliary polynomial? (no if both primes change: the shared ones must form a star)	二つのシグネチャは一つの補助多項式を共有できるか（両方の素数が変わるなら否：共有は星形に限る）
+FA44	Do the atlas families have their own abc constants? (no: on the von Känel–Matschke database, none differs from chance at equal radical)	アトラスの各族は固有のabc定数を持つか（否：von Känel–Matschke のデータベース上では、根基を揃えた偶然と区別できる族はない）
 FA43	Does the common-auxiliary no-go survive if only the values must be divisible? (not in general, from degree 2; yes in the boxes of the measurement)	値の整除だけを求めても共通補助多項式の不可能性は残るか（一般には否、次数2から；測定の箱では成立）
+FA45	Does the share of abc hits in explicit families rise with quality? (yes raw, from 18% to 27%; no at equal radical)	abcヒットのうち明示的な族に属する割合は品質とともに上がるか（素の割合では18%から27%へ上がるが、根基を揃えると上がらない）
