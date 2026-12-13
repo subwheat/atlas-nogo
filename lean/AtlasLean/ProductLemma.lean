@@ -26,6 +26,9 @@ Pour la borne r : `prod_Q_eq_of_prod_eq`, `card_same_prod_le` (un produit déter
 N = ∏ Q_i, sous l'hypothèse de valuation aux places choisies).
 `card_units_le_six`, `ncard_generators_le_six` : dans un corps quadratique imaginaire, au plus
 6 unités, donc un idéal principal a au plus 6 générateurs.
+Places : `not_both_mem`, `intValuation_eq_of_notMem`, `card_le_two_mul_card_not`,
+`card_piFinset_le_two_pow_mul` (copremiers, valuation en une place qui évite β, moitié des
+places sous un automorphisme échangeant α et β, fraction 2^(-ω) des choix).
 Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -1102,5 +1105,87 @@ theorem ncard_generators_le_six {F : Type*} [Field F] [NumberField F]
     _ ≤ 6 := card_units_le_six h2 hreal
 
 end Generateurs
+
+/-! ## Borne `r`, troisième maillon : places au-dessus des premiers de `Q` -/
+
+/-- **Copremiers.** Si `α + β = P`, `α β = Q` avec `P, Q` premiers entre eux, aucun idéal premier
+ne contient à la fois `α` et `β`. -/
+theorem not_both_mem {R : Type*} [CommRing R] (𝔩 : Ideal R) (h𝔩 : 𝔩 ≠ ⊤) (P Q : ℤ)
+    (hPQ : IsCoprime P Q) (α β : R) (hP : α + β = (P : R)) (hQ : α * β = (Q : R)) :
+    ¬ (α ∈ 𝔩 ∧ β ∈ 𝔩) := by
+  rintro ⟨hα, hβ⟩
+  obtain ⟨a, b, hab⟩ := hPQ
+  apply h𝔩
+  rw [Ideal.eq_top_iff_one]
+  have h1 : ((a * P + b * Q : ℤ) : R) = 1 := by rw [hab]; simp
+  push_cast at h1
+  rw [← h1, ← hP, ← hQ]
+  exact 𝔩.add_mem (𝔩.mul_mem_left _ (𝔩.add_mem hα hβ)) (𝔩.mul_mem_left _ (𝔩.mul_mem_right _ hα))
+
+/-- **Valuation en une place qui évite `β`.** Si `β ∉ 𝔩`, la valuation `𝔩`-adique de `α` est
+celle de `Q`. -/
+theorem intValuation_eq_of_notMem {F : Type*} [Field F] [NumberField F]
+    (v : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) (Q : ℤ) (α β : 𝓞 F)
+    (hQ : α * β = (Q : 𝓞 F)) (hβ : β ∉ v.asIdeal) :
+    v.intValuation α = v.intValuation (Q : 𝓞 F) := by
+  have h1 : v.intValuation β = 1 :=
+    (v.intValuation_eq_one_iff_mem_primeCompl _).2 hβ
+  rw [← hQ, map_mul, h1, mul_one]
+
+/-- **Moitié des places (combinatoire).** `S` : ensemble fini (les premiers au-dessus de `ℓ`) ;
+`f` envoie `S` dans `S` injectivement (l'action d'un automorphisme) ; `A x ↔ B (f x)` (`f` envoie
+« `α ∈ x` » sur « `β ∈ f x` ») ; `A` et `B` jamais vrais ensemble (copremiers). Alors au moins la
+moitié des éléments de `S` vérifient `¬ B`. -/
+theorem card_le_two_mul_card_not {X : Type*} [DecidableEq X] (S : Finset X) (f : X → X)
+    (hf : ∀ x ∈ S, f x ∈ S) (hinj : Set.InjOn f S) (A B : X → Prop) [DecidablePred A]
+    [DecidablePred B] (hAB : ∀ x ∈ S, A x ↔ B (f x)) (hdisj : ∀ x ∈ S, ¬ (A x ∧ B x)) :
+    S.card ≤ 2 * (S.filter (fun x => ¬ B x)).card := by
+  have hsurj : S.image f = S :=
+    Finset.eq_of_subset_of_card_le (fun y hy => by
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy; exact hf x hx)
+      (by rw [Finset.card_image_of_injOn hinj])
+  -- |{B}| = |{A}|
+  have hBA : (S.filter B).card = (S.filter A).card := by
+    have : S.filter B = (S.filter A).image f := by
+      ext y
+      simp only [Finset.mem_filter, Finset.mem_image]
+      constructor
+      · rintro ⟨hy, hBy⟩
+        rw [← hsurj] at hy
+        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+        exact ⟨x, ⟨hx, (hAB x hx).2 hBy⟩, rfl⟩
+      · rintro ⟨x, ⟨hx, hAx⟩, rfl⟩
+        exact ⟨hf x hx, (hAB x hx).1 hAx⟩
+    rw [this, Finset.card_image_of_injOn (hinj.mono (by
+      intro x hx; exact (Finset.mem_filter.1 hx).1))]
+  -- {A} ⊆ {¬ B}
+  have hsub : (S.filter A).card ≤ (S.filter (fun x => ¬ B x)).card :=
+    Finset.card_le_card fun x hx => by
+      rw [Finset.mem_filter] at hx ⊢
+      exact ⟨hx.1, fun hB => hdisj x hx.1 ⟨hx.2, hB⟩⟩
+  have hsplit := Finset.card_filter_add_card_filter_not (s := S) B
+  omega
+
+/-- **Fraction `2^(-ω)` (produit de choix).** Les choix de places sont les familles
+`(𝔩_ℓ)_ℓ` avec `𝔩_ℓ ∈ S ℓ` ; une ligne est gardée si `𝔩_ℓ ∈ G ℓ` pour chaque `ℓ ∈ D` (les premiers
+de `Q`). Si `|S ℓ| ≤ 2 |G ℓ|` pour `ℓ ∈ D`, alors une fraction au moins `2^(-|D|)` des choix garde
+la ligne. -/
+theorem card_piFinset_le_two_pow_mul {Λ X : Type*} [Fintype Λ] [DecidableEq Λ] [DecidableEq X]
+    (S G : Λ → Finset X) (D : Finset Λ) (hG : ∀ ℓ ∈ D, (S ℓ).card ≤ 2 * (G ℓ).card) :
+    (Fintype.piFinset S).card ≤
+      2 ^ D.card * (Fintype.piFinset (fun ℓ => if ℓ ∈ D then G ℓ else S ℓ)).card := by
+  rw [Fintype.card_piFinset, Fintype.card_piFinset]
+  have h1 : ∀ ℓ, (S ℓ).card ≤
+      (if ℓ ∈ D then 2 else 1) * (if ℓ ∈ D then G ℓ else S ℓ).card := by
+    intro ℓ
+    by_cases h : ℓ ∈ D
+    · simp only [h, ite_true]; exact hG ℓ h
+    · simp [h]
+  calc ∏ ℓ, (S ℓ).card ≤ ∏ ℓ, ((if ℓ ∈ D then 2 else 1) * (if ℓ ∈ D then G ℓ else S ℓ).card) :=
+        Finset.prod_le_prod fun ℓ _ => h1 ℓ
+    _ = (∏ ℓ, (if ℓ ∈ D then 2 else 1)) * ∏ ℓ, (if ℓ ∈ D then G ℓ else S ℓ).card :=
+        Finset.prod_mul_distrib
+    _ = 2 ^ D.card * ∏ ℓ, (if ℓ ∈ D then G ℓ else S ℓ).card := by
+        rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
 
 end Atlas.ProductLemma
