@@ -10,14 +10,18 @@ conclusion. Ce fichier vérifie :
   des hypothèses explicites ;
 * un lemme de moyenne (`exists_choice_card_ge`) pour le choix des places et un lemme des signes
   (`inverted_set_empty`) pour le comptage des représentations.
-Il ne vérifie PAS que les données de Lucas satisfont les hypothèses du squelette : existence et
-décomposition des places au-dessus des premiers de Q, théorie de Galois du compositum (borne r
-sur le nombre de représentations), non-ramification en p, degré ≤ 4^k des différences croisées.
+* le branchement sur des lignes de Lucas (`choose_le_of_lucas_lines`) : le degré ≤ 4^k des
+  différences croisées et le lien entre p^K | U_n et la congruence des racines sont démontrés.
+Il reste DEUX hypothèses non démontrées pour les données de Lucas : la non-ramification en p
+(𝔓^K ∩ ℤ ⊆ p^K ℤ) et la borne r sur le nombre de représentations (places au-dessus des premiers
+de Q, théorie de Galois du compositum, unités, d_k(N)).
 Le lemme 5.7 n'est donc pas certifié de bout en bout. Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import AtlasLean.LucasWieferich
 
 namespace Atlas.ProductLemma
 
@@ -456,5 +460,138 @@ theorem inverted_set_empty {G H ι Λ : Type*} [CommGroup G] [CommGroup H] [Line
       · exact le_rfl
     · exact ⟨i, hT hi, by rw [ite_eq_left hi, map_inv]; exact (inv_lt_one.2 hl).trans hl⟩
   exact hlt.ne h'
+
+/-! ## Branchement sur les lignes quadratiques : degré `≤ 4^k` et lien avec `U_n` -/
+
+section Degre
+
+variable {F : Type*} [Field F] [NumberField F]
+
+/-- Le compositum de `|S|` corps de degré `≤ 2` est de degré `≤ 2^|S|`. -/
+theorem finrank_sup_le_two_pow {ι : Type*} (E : ι → IntermediateField ℚ F) (S : Finset ι)
+    (hE : ∀ i ∈ S, Module.finrank ℚ (E i) ≤ 2) :
+    Module.finrank ℚ ↥(S.sup E) ≤ 2 ^ S.card := by
+  classical
+  induction S using Finset.induction_on with
+  | empty =>
+    simp only [Finset.card_empty, pow_zero]
+    exact IntermediateField.finrank_bot.le
+  | insert i S hi ih =>
+    rw [Finset.sup_insert, Finset.card_insert_of_notMem hi, pow_succ']
+    exact (IntermediateField.finrank_sup_le _ _).trans
+      (Nat.mul_le_mul (hE i (Finset.mem_insert_self i S))
+        (ih fun j hj => hE j (Finset.mem_insert_of_mem hj)))
+
+/-- Un entier de `F` qui vit dans un sous-corps `G` est de degré `≤ [G:ℚ]`. -/
+theorem natDegree_minpoly_le_of_mem (A : 𝓞 F) (G : IntermediateField ℚ F) (hA : (A : F) ∈ G) :
+    (minpoly ℤ A).natDegree ≤ Module.finrank ℚ G := by
+  have hintF := NumberField.RingOfIntegers.isIntegral_coe A
+  have h1 : (minpoly ℚ (A : F)).natDegree = (minpoly ℤ A).natDegree := by
+    rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hintF,
+      NumberField.RingOfIntegers.minpoly_coe,
+      (minpoly.monic (NumberField.RingOfIntegers.isIntegral A)).natDegree_map]
+  rw [← h1, ← IntermediateField.minpoly_eq (⟨(A : F), hA⟩ : G)]
+  exact minpoly.natDegree_le _
+
+open Classical in
+/-- **Squelette pour des lignes quadratiques.** Comme `choose_le_of_lines`, mais l'hypothèse de
+degré est démontrée : si chaque ligne `i` a ses racines `α i, β i` dans un sous-corps `E i` de
+degré `≤ 2`, les différences croisées sont de degré `≤ 4^k`. Il reste en hypothèse :
+`(α i)^n ≡ (β i)^n mod 𝔓^K`, les entiers rationnels de `𝔓^K` multiples de `N`, la taille
+`(2 c^(2k))^(4^k) < N`, et la borne `r` sur le nombre de représentations. -/
+theorem choose_le_of_quadratic_lines (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal]
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (α β : ι → 𝓞 F)
+    (E : ι → IntermediateField ℚ F) (hE : ∀ i ∈ L, Module.finrank ℚ (E i) ≤ 2)
+    (hαE : ∀ i ∈ L, (α i : F) ∈ E i) (hβE : ∀ i ∈ L, (β i : F) ∈ E i)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (hαβ : ∀ i ∈ L, α i ^ n - β i ^ n ∈ 𝔓 ^ K)
+    (N : ℕ) (hunram : ∀ m : ℤ, (m : 𝓞 F) ∈ 𝔓 ^ K → (N : ℤ) ∣ m)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < (N : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n := by
+  refine choose_le_of_lines 𝔓 hK hn L k α β hβ hαβ N hunram c hc hα' hβ' (4 ^ k) ?_ hlt r hr
+  intro S hS S' hS'
+  obtain ⟨hSL, hSk⟩ := Finset.mem_powersetCard.1 hS
+  obtain ⟨hSL', hSk'⟩ := Finset.mem_powersetCard.1 hS'
+  have hsub : S ∪ S' ⊆ L := Finset.union_subset hSL hSL'
+  set G := (S ∪ S').sup E with hG
+  have hle : ∀ i ∈ S ∪ S', E i ≤ G := fun i hi => Finset.le_sup (f := E) hi
+  have hmemα : ∀ T ⊆ S ∪ S', ((∏ i ∈ T, α i : 𝓞 F) : F) ∈ G := by
+    intro T hT
+    push_cast
+    exact prod_mem fun i hi => hle i (hT hi) (hαE i (hsub (hT hi)))
+  have hmemβ : ∀ T ⊆ S ∪ S', ((∏ i ∈ T, β i : 𝓞 F) : F) ∈ G := by
+    intro T hT
+    push_cast
+    exact prod_mem fun i hi => hle i (hT hi) (hβE i (hsub (hT hi)))
+  have hA : (((∏ i ∈ S, α i) * (∏ i ∈ S', β i) - (∏ i ∈ S', α i) * (∏ i ∈ S, β i) : 𝓞 F) : F)
+      ∈ G := by
+    have h := G.sub_mem
+      (G.mul_mem (hmemα S Finset.subset_union_left) (hmemβ S' Finset.subset_union_right))
+      (G.mul_mem (hmemα S' Finset.subset_union_right) (hmemβ S Finset.subset_union_left))
+    simpa using h
+  refine (natDegree_minpoly_le_of_mem _ G hA).trans ?_
+  refine (finrank_sup_le_two_pow E (S ∪ S') fun i hi => hE i (hsub hi)).trans ?_
+  have hcard : (S ∪ S').card ≤ 2 * k := by
+    have := Finset.card_union_le S S'
+    omega
+  calc 2 ^ (S ∪ S').card ≤ 2 ^ (2 * k) := Nat.pow_le_pow_right (by norm_num) hcard
+    _ = 4 ^ k := by rw [pow_mul]; norm_num
+
+end Degre
+
+/-- **Lien avec la suite de Lucas.** Dans un anneau commutatif, si `a + b = P`, `a b = Q` et si
+`M` divise l'entier `U_n(P, Q)`, alors `a^n - b^n` est dans tout idéal contenant `M`.
+(Avec `M = p^K` et un idéal contenant `p^K`, par exemple `𝔓^K` si `p ∈ 𝔓`.) -/
+theorem pow_sub_pow_mem_of_dvd_U {A : Type*} [CommRing A] (J : Ideal A) (P Q : ℤ) (a b : A)
+    (hP : a + b = (P : A)) (hQ : a * b = (Q : A)) (n : ℕ) (M : ℤ)
+    (hM : (M : A) ∈ J) (hdvd : M ∣ Atlas.LucasWieferich.U P Q n) : a ^ n - b ^ n ∈ J := by
+  obtain ⟨t, ht⟩ := hdvd
+  rw [← Atlas.LucasWieferich.binet, hP, hQ]
+  have : Atlas.LucasWieferich.U (P : A) (Q : A) n = (M : A) * (t : A) := by
+    have := Atlas.LucasWieferich.map_U (Int.castRingHom A) P Q n
+    simp only [eq_intCast] at this
+    rw [← this, ht]; push_cast; rfl
+  rw [this]
+  exact J.mul_mem_left _ (J.mul_mem_right _ hM)
+
+open Classical in
+/-- **Squelette pour des lignes de Lucas.** `L` : lignes `(P i, Q i)` entières, de racines
+`α i, β i ∈ 𝓞 F` (`α i + β i = P i`, `α i β i = Q i`) dans un sous-corps `E i` de degré `≤ 2`.
+Si `p^K` divise `U_n(P i, Q i)` pour toute ligne, si `𝔓` est maximal au-dessus de `p`,
+`n ∉ 𝔓`, `β i ∉ 𝔓`, si `𝔓^K ∩ ℤ ⊆ p^K ℤ` (non-ramification), si les conjugués sont de module
+`≤ c`, si `(2 c^(2k))^(4^k) < p^K` et si chaque produit a au plus `r` représentations, alors
+`C(|L|, k) ≤ r * n`. -/
+theorem choose_le_of_lucas_lines {F : Type*} [Field F] [NumberField F]
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    {ι : Type*} (L : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ L, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ L, α i * β i = (Q i : 𝓞 F))
+    (hU : ∀ i ∈ L, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (E : ι → IntermediateField ℚ F) (hE : ∀ i ∈ L, Module.finrank ℚ (E i) ≤ 2)
+    (hαE : ∀ i ∈ L, (α i : F) ∈ E i) (hβE : ∀ i ∈ L, (β i : F) ∈ E i)
+    (hβ : ∀ i ∈ L, β i ∉ 𝔓)
+    (hunram : ∀ m : ℤ, (m : 𝓞 F) ∈ 𝔓 ^ K → ((p ^ K : ℕ) : ℤ) ∣ m)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ L, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (r : ℕ)
+    (hr : ∀ S ∈ L.powersetCard k, ((L.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤ r) :
+    L.card.choose k ≤ r * n := by
+  refine choose_le_of_quadratic_lines 𝔓 hK hn L k α β E hE hαE hβE hβ ?_ (p ^ K) hunram c hc
+    hα' hβ' hlt r hr
+  intro i hi
+  refine pow_sub_pow_mem_of_dvd_U (𝔓 ^ K) (P i) (Q i) (α i) (β i) (hP i hi) (hQ i hi) n
+    ((p : ℤ) ^ K) ?_ (hU i hi)
+  have := Ideal.pow_mem_pow hp𝔓 K
+  simpa using this
 
 end Atlas.ProductLemma
