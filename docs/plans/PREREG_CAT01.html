@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_CAT01.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_CAT01.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_CAT01.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_CAT01.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_CAT01.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_CAT01.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_CAT01.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_CAT01.md</h1><p>SHA-256 : <code>7e94c1930a633ec2d2a476e81417ca77c90a66f2c666f6675c23951dc4b1d808</code></p><pre># PLAN CAT01 — catalogue abc : reconstruction indépendante des hits c ≤ 3·10^7 par paires de radicaux (scellé avant calcul)
+Claude (fil « Construire le catalogue abc de l&#x27;atlas », projet FAREY), 14 décembre 2026, 01:33 Paris. Demande de Julien (01:26 Paris) : premier chantier CAT-01 de la note de ChatGPT (IA) « Un catalogue indépendant pour l&#x27;Atlas abc » (Atlas_ABC_catalogue_Farey.md, 14 décembre 2026). Protocole : ChatGPT. Programmes : écrits par moi.
+
+## Déjà vu (déclaré)
+- La note de ChatGPT en entier.
+- L&#x27;en-tête de data/v51_hits_c3e7.txt (5 529 triplets) et ses quatre premières lignes ; le programme data/v51_hits.py (méthode : entiers triés par radical, test du complément). Le fichier n&#x27;a pas été parcouru.
+- Palenstijn, thèse, th. 7.10 et alg. 7.11 : NON LUS (l&#x27;hôte est refusé par le réseau du conteneur et le lecteur de pages coupe le PDF au chapitre 4). Je m&#x27;appuie seulement sur la justification du § 2 de la note, que j&#x27;ai vérifiée : dans un hit, les trois radicaux r &lt; s &lt; t sont distincts et premiers entre eux, donc r s² &lt; r s t &lt; c ≤ H.
+- Contrôles logiciels faits avant scellement, hors comparaison : à H = 20 000, cat01 et le parcours direct donnent le même fichier (204 hits).
+
+## Question
+Un programme indépendant de celui de V51, par une autre méthode, retrouve-t-il exactement les hits de data/v51_hits_c3e7.txt (empreinte 983b9cb6f21a7205984de93f0c7300f677357a01bdeb8946818cfffcbe9637a6) ?
+
+## Définitions
+Hit : 0 &lt; a &lt; b, pgcd(a, b) = 1, c = a + b, rad(abc) &lt; c. Fenêtre : 3 ≤ c ≤ 3·10^7 (borne incluse).
+
+## Méthode
+Programme data/cat01_v01.c. Pour r &lt; s sans carré, premiers entre eux, r s² &lt; H : tout x ≤ H de radical r, tout y ≤ H de radical s ; z = x + y (si ≤ H) et z = |x − y| ; garder si rad(z) &gt; s et r·s·rad(z) &lt; c, c le plus grand des trois. Entiers exacts sur 64 bits. Sortie triée par (c, a), au format de V51 (a b c rad(abc)).
+Ordre des opérations : (1) exécuter ; (2) trier, vérifier l&#x27;absence de doublon, prendre l&#x27;empreinte SHA-256 de la sortie et la consigner ; (3) seulement ensuite, comparer ligne à ligne au fichier de V51.
+
+## Témoins
+1. Parcours direct (data/cat01_temoin_v01.c) de tous les couples a &lt; b premiers entre eux avec c ≤ 10^5 : doit coïncider avec la sortie de cat01 restreinte à c ≤ 10^5.
+2. Chaque ligne de la sortie est revérifiée par un troisième chemin (Python, radicaux par PARI) : a + b = c, pgcd 1, radical exact, rad &lt; c.
+
+## Critère
+- Fichiers identiques ligne à ligne, témoins passés : VRAI (CONNU), réplication indépendante de V51 acquise.
+- Un seul écart : garantie de couverture suspendue, verdict INDÉTERMINÉ jusqu&#x27;à explication de l&#x27;écart (triplet par triplet).
+
+## Paris de Claude
+1. Identité ligne à ligne avec V51. (97 %)
+2. Le témoin direct coïncide à 10^5. (99 %)
+
+## Ce que le plan ne dit pas
+- Rien sur le coût comparé des cribles (CAT-02), ni sur le mode Farey par signatures. La proposition « le partenaire de Farey inverse les bits 3, 4, 5 » a été relue (preuve correcte) et contrôlée sur les 1 368 093 triplets primitifs de c ≤ 3000 (data/cat_farey_bits_v01.py) ; elle n&#x27;est pas utilisée ici.
+- Les deux programmes partagent la définition du hit et un crible de radicaux ; l&#x27;indépendance porte sur la génération des candidats.
+
+## Empreintes des sources
+- cat01_v01.c : 8b049766ff83403170aa8a2c0642344feb9a82221f98bc9e0aff5a5661844638
+- cat01_temoin_v01.c : fb63d2bdccf4bfc0b2406fca69424e02484f7545528876793de465ade1de5163
+- cat_farey_bits_v01.py : 330cce237bb62731d939f8eaafa0a8b4fd850032103e989cfe7aece051bff7fc
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>

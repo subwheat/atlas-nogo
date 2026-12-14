@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_CAT03.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_CAT03.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_CAT03.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_CAT03.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_CAT03.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_CAT03.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_CAT03.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_CAT03.md</h1><p>SHA-256 : <code>db0457a654540e685810b51668b2422e8e0ef71bfa76c62487a860afee4474de</code></p><pre># PLAN CAT03 — catalogue abc : tous les hits avec 10^18 ≤ c &lt; 2^63 et rad(ab) ≤ T, T = 100 puis paliers croissants (scellé avant calcul)
+Claude (fil « Construire le catalogue abc de l&#x27;atlas », projet FAREY), 14 décembre 2026, 01:33 Paris. Demande de Julien (01:26 Paris) : chantier CAT-03 de la note de ChatGPT (IA) « Un catalogue indépendant pour l&#x27;Atlas abc » (§ 4). Protocole : ChatGPT. Programmes : écrits par moi.
+
+## Déjà vu (déclaré)
+- La note de ChatGPT en entier.
+- Le supplément de Leyde (pages de B. de Smit, ABC@home) : NON OUVERT dans ce fil. Je ne sais pas ce que la page déclare au-delà de 10^18. Vu seulement : la préface de la thèse de Palenstijn, par résumé automatique (« ABC@home has enumerated all ABC triples with c &lt; 10^18 »).
+- Dimensionnement, sans aucun calcul de radical de c : nombre de couples (a, b) candidats = 61 050 (T = 100), 590 840 (T = 300), 4 239 207 (T = 1000), 24 463 969 (T = 3000).
+- Contrôles logiciels faits avant scellement, hors domaine : sur la fenêtre 1000 ≤ c ≤ 20 000, T = 50, cat03, sa réplique PARI et le parcours direct donnent les mêmes 49 hits ; le radical de cat03 coïncide avec PARI sur 30 000 entiers difficiles tirés au hasard (carrés et cubes de grands premiers, semi-premiers), 0 désaccord.
+
+## Question
+Quels sont tous les hits abc avec 10^18 ≤ c &lt; 2^63 et rad(ab) ≤ T ? Sont-ils tous dans le supplément de Leyde ?
+
+## Définitions
+Hit : 0 &lt; a &lt; b, pgcd(a, b) = 1, c = a + b, rad(abc) &lt; c. Domaine D(T) : 10^18 ≤ c &lt; 2^63, rad(ab) ≤ T. Paliers : T = 100, 300, 1000, 3000, 10 000. Règle d&#x27;arrêt : on ne lance pas un palier si le précédent a pris plus de deux heures de calcul ; tout palier lancé est mené au bout et publié.
+Garantie annexe (note § 4, vérifiée : pour un hit, rad(ab) &lt; c / rad(c)) : D(T) contient tous les hits de la tranche avec c / rad(c) ≤ T + 1.
+
+## Méthode
+Programme data/cat03_v01.c. Pour chaque m sans carré, 2 ≤ m ≤ T, et chaque partage de ses facteurs premiers en deux supports disjoints (A, B), éventuellement vides : tous les a de support exactement A, tous les b de support exactement B, a &lt; b, 10^18 ≤ a + b &lt; 2^63. Chaque couple du domaine est engendré une fois et une seule. Hit si m·rad(a + b) &lt; a + b, en entiers exacts (128 bits). rad(c) par factorisation complète (premiers &lt; 1000, Miller–Rabin sur les bases 2 à 37, rho de Pollard).
+Sortie triée par (c, a) : a b c rad(abc) rad(ab).
+Ordre des opérations, par palier : (1) exécuter cat03 ; (2) exécuter la réplique ; (3) comparer les deux sorties ; (4) consigner l&#x27;empreinte SHA-256 de la sortie ; (5) seulement après le gel de tous les paliers lancés, ouvrir le supplément de Leyde, relever mot pour mot ce que la page déclare sur sa complétude, et comparer.
+
+## Témoins
+1. Réplique indépendante data/cat03_pari_v01.py : autre programme (Python), autre énumération, radical par PARI (factor, primalité prouvée), sur tout le domaine de chaque palier. Les nombres de candidats et les fichiers de hits doivent coïncider.
+2. Chaque hit est revérifié à part : a + b = c, pgcd 1, radicaux de a, b, c par PARI, rad &lt; c.
+3. Contrôle positif à la comparaison : si le supplément de Leyde contient des triplets de D(T), ils doivent tous être dans notre sortie. Un triplet de Leyde dans D(T) absent de notre liste suspend notre garantie.
+
+## Critère
+- Les deux programmes coïncident : le bloc D(T) est déclaré RECENSÉ ET RÉPLIQUÉ (deux programmes, une seule main).
+- Un hit de notre liste absent du supplément de Leyde : avant de l&#x27;écrire, vérifier (a) le triplet par un calcul indépendant, (b) que la table consultée est la bonne et entière (tous les fichiers, bonne tranche), (c) ce que la page déclare. Si la page déclare la complétude sur cette tranche : résultat VIVANT, « supplément incomplet », à faire répliquer par un tiers. Si la page ne la déclare pas : les absences sont attendues et ne réfutent rien ; on publie seulement le décompte.
+- Écart entre les deux programmes : INDÉTERMINÉ, bloc ouvert.
+
+## Paris de Claude
+1. Les deux programmes coïncident à tous les paliers lancés. (95 %)
+2. Nombre de hits de D(100) entre 500 et 4000. (65 %)
+3. La page de Leyde ne déclare pas la complétude au-delà de 10^18. (70 %)
+4. Si elle la déclare : aucun hit de D(100) n&#x27;y manque. (90 %)
+5. Meilleure qualité dans D(100) inférieure à 1,5. (80 %)
+
+## Ce que le plan ne dit pas
+- Rien sur les hits de la tranche avec rad(ab) &gt; T : le bloc est une lamelle, pas la tranche entière.
+- Une seule main a écrit les deux programmes ; une réplication par un tiers reste à faire.
+- Les partenaires de Farey des hits trouvés ne sont pas étudiés ici (plans PF2, PF3).
+
+## Empreintes des sources
+- cat03_v01.c : 5e9075d24f606aa6756c2e9297d4084c1f119ad709fc7e10a6d707377e32d505
+- cat03_pari_v01.py : a6841c46fe5bb9690d343a37dbac978a3ccb5582e7ccf196a9d4800251d7b249
+- cat03_radtest_v01.c : 366449ea6d0d3d656982aad18e66bfd89e3e42757c7977bd40fa07481737da91
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
