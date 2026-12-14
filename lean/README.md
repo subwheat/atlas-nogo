@@ -41,17 +41,25 @@ Différence avec la preuve écrite (`notes/FA26_preuve_proportion_LW.md`) : la p
 
 Le résultat est connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 
-## Papier Lucas, lemme des produits (lemme 5.7) : vérifié de bout en bout
+## Papier Lucas, lemme des produits (lemme 5.7)
 
-Fichiers : `AtlasLean/ProductLemma.lean` (l'argument) et `AtlasLean/ProductLemmaFinal.lean` (l'énoncé à partir des entiers). Aucun `sorry`, mêmes trois axiomes standard.
+Fichiers de preuve : `AtlasLean/ProductLemma.lean` (l'argument), `AtlasLean/LucasRank.lean` (rang d'apparition), `AtlasLean/ProductLemmaFinal.lean` (à partir des entiers). Fichiers de contrôle, proposés par un relecteur externe de la PR 44 et tenus à part des preuves : `AtlasLean/Audit57.lean` (interface arithmétique), `AtlasLean/Paper57.lean` (énoncé dans les termes du papier), `Check57.lean` (axiomes), `.github/workflows/lean-proof.yml` (CI).
 
-**Énoncé final** (`Atlas.ProductLemmaFinal.lemma_5_7_rank`) : soit p premier impair, k, m ≥ 1, 2 ≤ X < p⁴, et T un ensemble fini de couples d'entiers (P, Q) tels que P² − 4Q < 0, pgcd(P, Q) = 1, 2 ≤ Q ≤ X, p ∤ Q·D, et dont le rang d'apparition τ de p vérifie r_p = v_p(U_τ) ≥ K = 5(k+1)·4^k. Alors
+**Ce que Lean certifie** (`Atlas.Paper57.uniform`), pour X entier : pour tous k, s ≥ 1 il existe M ≥ 1 tel que, pour tout entier X ≥ 2 et tout premier p avec X < p⁴,
 
-|T|^(k·m) ≤ 2^(k·m) · (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · (p+1)^m,
+N^(k·s) ≤ M · X^k · p^s,  où N = #{(P, Q) ∈ B_X : p ∤ 2QD, v_p(U_τ) ≥ 5(k+1)·4^k}.
 
-soit |T| ≪_{k,ε} p^(1/k)·X^ε en prenant m grand. C'est le lemme 5.7 du papier, hypothèses comprises. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. La constante est explicite mais très mauvaise (doublement exponentielle en k).
+M est choisi avant X et p. La racine (k·s)-ième donne N ≤ M^(1/ks) · p^(1/k) · X^(1/s). L'ensemble est celui du papier (`paperSet`) : P ≥ 1, 1 < Q ≤ X, P² < 4Q, pgcd(P, Q) = 1, p ≠ 2, p ∤ Q, p ∤ D, τ = premier indice n > 0 avec p | U_n. Il est construit comme un filtre de la boîte 1 ≤ P ≤ 4X, 2 ≤ Q ≤ X, et `mem_paperSet` prouve que la boîte n'oublie aucune ligne. `first_unique` : le rang existe et il est unique. `val_iff` : v_p(U_τ) ≥ K ⇔ p^K | U_τ, car U_n ≠ 0 pour n ≥ 1.
 
-Le passage de r_p à p^K | U_{p−ε} est dans `AtlasLean/LucasRank.lean` : formule d'addition et divisibilité U_a | U_b pour a | b, τ | n dès que U_n ≡ 0 mod p, et loi de Lucas U_{p−ε} ≡ 0 mod p avec ε donné par D^((p−1)/2) = ±1 (Frobenius dans 𝔽_p[x]/(x² − Px + Q)). Le lemme est appliqué séparément aux deux classes ε = ±1, comme dans le papier ; d'où le facteur 2^(k·m).
+**Ce que Lean ne certifie pas** : le cas X réel (remplacer X par ⌊X⌋), et la lecture de X^(o(1)) comme « X^ε pour tout ε > 0 ». La constante M est explicite mais très mauvaise (doublement exponentielle en k) ; Lean borne le nombre de sous-corps quadratiques de ℚ(w) par 2^(2^k), le papier par 2^k − 1.
+
+**Comment c'est contrôlé** : le workflow `lean-proof.yml` tourne sur chaque révision. Il vérifie les empreintes des fichiers de contrôle, compile avec les versions figées, vérifie que les théorèmes ne dépendent que de `propext`, `Classical.choice`, `Quot.sound`, vérifie qu'un axiome ajouté exprès est refusé, puis rejoue les preuves compilées dans le noyau, dans un bac à sable (`lake check --json`). La coche verte du workflow « Construire et publier le site » ne dit rien sur Lean.
+
+**Énoncé intermédiaire** (`Atlas.ProductLemmaFinal.lemma_5_7_rank`) : soit p premier impair, k, m ≥ 1, 2 ≤ X < p⁴, et T un ensemble fini quelconque de couples d'entiers (P, Q) tels que P² − 4Q < 0, pgcd(P, Q) = 1, 2 ≤ Q ≤ X, p ∤ Q·D, et p^K | U_τ avec K = 5(k+1)·4^k. Alors
+
+|T|^(k·m) ≤ 2^(k·m) · (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · (p+1)^m.
+
+Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. Le passage de r_p à p^K | U_{p−ε} est dans `LucasRank.lean` : formule d'addition et divisibilité U_a | U_b pour a | b, τ | n dès que U_n ≡ 0 mod p, et loi de Lucas U_{p−ε} ≡ 0 mod p avec ε donné par D^((p−1)/2) = ±1. Le lemme est appliqué séparément aux deux classes ε = ±1 ; d'où le facteur 2^(k·m).
 
 Les briques, dans l'ordre de la preuve :
 
@@ -90,16 +98,16 @@ Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nom
 - `LucasRank.lean` : `U_add`, `U_dvd_U_mul`, `U_dvd_U_of_dvd`, `rank_dvd`, `U_p_sub_eps`, `pow_dvd_U_p_sub_eps` (de r_p ≥ K à p^K | U_{p−ε}).
 - `ProductLemmaFinal.lean` : `isIntegral_of_root`, `not_rat_of_root`, `nrRealPlaces_eq_zero_of_root`, `normSq_of_root`, `norm_le_of_root`, `exists_root_in_splittingField`, `card_pow_le_of_roots`, `card_pow_le_of_integer_lines`, `lemma_5_7`, `lemma_5_7_rank` (branchement sur les entiers).
 
-Ce qui reste hors Lean : le passage de la forme |T|^(k m) ≤ C·X^(k(k+1))·(p+1)^m à la notation ≪ (une racine k m-ième), et la lecture de l'énoncé Lean comme le lemme 5.7 (B_X, notations). L'argument lui-même est vérifié de bout en bout.
-
 Le fichier importe aussi la théorie de la ramification et des discriminants de Mathlib : sans cache, environ 7 300 modules.
 
 ## Vérifier
 
 ```
 cd lean
-lake exe cache get   # récupère Mathlib compilé
+lake exe cache get        # récupère Mathlib compilé
 lake build
+lake env lean Check57.lean   # axiomes des théorèmes finaux
+lake check --json            # relecture par le noyau (Linux, bubblewrap)
 ```
 
 Versions : Lean `v4.37.0-rc2`, Mathlib au commit `f1d23bf8` (12 déc. 2026), fixés dans `lean-toolchain` et `lake-manifest.json`.
