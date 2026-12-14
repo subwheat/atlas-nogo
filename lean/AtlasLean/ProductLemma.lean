@@ -36,8 +36,10 @@ Assemblage des places : `intValuation_natCast_eq_pow`, `factorization_eq_of_intV
 ont même N = ∏ |Q_i|), `exists_mem_choice_card_mul_ge`, `natCast_not_isUnit`,
 `exists_places_same_N` (il existe un choix d'une place au-dessus de chaque ℓ ∈ Λ qui garde
 au moins |T| / 2^|Λ| lignes, sur lesquelles l'égalité croisée force le même N).
-Restent pour la borne r : théorie de Galois du multiquadratique (un produit détermine ses
-corps), existence d'un générateur dans K_i, comptage d_k(N) ; puis les estimations analytiques
+Comptage : `card_same_N_le`, `card_cross_le` (si au plus m lignes gardées partagent un même |Q|
+et d(N) ≤ δ, l'hypothèse `hr` du squelette vaut avec r = (m δ)^k).
+Restent pour la borne r : borner m, c'est-à-dire la théorie de Galois du multiquadratique (un
+produit détermine ses corps) et le passage « même Q, même corps ⇒ même idéal (α_i) ⇒ ≤ 6 lignes » ; puis les estimations analytiques
 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -1472,6 +1474,66 @@ theorem exists_places_same_N {ι : Type*} [IsGalois ℚ F] (Λ : Finset ℕ)
   · exact hΛ i (Finset.mem_filter.1 hi).1 q hq (Int.natCast_dvd.2 hdvd)
 
 end AssemblagePlaces
+
+/-! ## Comptage à `N` fixé -/
+
+section ComptageN
+
+/-- **Comptage à `N` fixé.** Si au plus `m` lignes de `T` partagent une même valeur de `Q`, le
+nombre de parties de `k` lignes de produit `N ≠ 0` est au plus `(m · d(N))^k`. -/
+theorem card_same_N_le {ι : Type*} [DecidableEq ι] (T : Finset ι) (Q : ι → ℕ) (m : ℕ)
+    (hm : ∀ d, (T.filter (fun i => Q i = d)).card ≤ m) (k N : ℕ) (hN : N ≠ 0) :
+    ((T.powersetCard k).filter (fun S => ∏ i ∈ S, Q i = N)).card ≤
+      (m * N.divisors.card) ^ k := by
+  classical
+  set D := T.filter (fun i => Q i ∣ N)
+  have hsub : (T.powersetCard k).filter (fun S => ∏ i ∈ S, Q i = N) ⊆ D.powersetCard k := by
+    intro S hS
+    obtain ⟨hS1, hS2⟩ := Finset.mem_filter.1 hS
+    obtain ⟨hST, hSk⟩ := Finset.mem_powersetCard.1 hS1
+    refine Finset.mem_powersetCard.2 ⟨fun i hi => Finset.mem_filter.2 ⟨hST hi, ?_⟩, hSk⟩
+    rw [← hS2]; exact Finset.dvd_prod_of_mem _ hi
+  have hD : D.card ≤ m * N.divisors.card := by
+    have h1 : D.card = ∑ d ∈ N.divisors, (D.filter (fun i => Q i = d)).card :=
+      Finset.card_eq_sum_card_fiberwise fun i hi =>
+        Nat.mem_divisors.2 ⟨(Finset.mem_filter.1 hi).2, hN⟩
+    rw [h1, mul_comm]
+    refine (Finset.sum_le_sum fun d _ => ?_).trans (by rw [Finset.sum_const, smul_eq_mul])
+    exact (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.filter_subset _ _))).trans
+      (hm d)
+  calc _ ≤ (D.powersetCard k).card := Finset.card_le_card hsub
+    _ = D.card.choose k := Finset.card_powersetCard _ _
+    _ ≤ D.card ^ k := Nat.choose_le_pow _ _
+    _ ≤ _ := Nat.pow_le_pow_left hD _
+
+open Classical in
+/-- **Borne `r` aux places choisies.** Si, sur les lignes gardées `T'`, l'égalité croisée force
+le même `N = ∏ |Q_i|` (conclusion de `exists_places_same_N`), si au plus `m` lignes de `T'`
+partagent un même `|Q|` et si `d(N) ≤ δ` pour tout produit de `k` lignes, alors l'hypothèse
+`hr` du squelette `choose_le_of_lines` vaut avec `r = (m δ)^k`. -/
+theorem card_cross_le {ι R : Type*} [CommMonoid R] [DecidableEq ι] (T' : Finset ι)
+    (α β : ι → R) (Q : ι → ℤ) (hQ0 : ∀ i ∈ T', Q i ≠ 0)
+    (H : ∀ S ⊆ T', ∀ S' ⊆ T',
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
+        ∏ i ∈ S, (Q i).natAbs = ∏ i ∈ S', (Q i).natAbs)
+    (m : ℕ) (hm : ∀ d, (T'.filter (fun i => (Q i).natAbs = d)).card ≤ m) (k δ : ℕ)
+    (hδ : ∀ S ∈ T'.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∀ S ∈ T'.powersetCard k, ((T'.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤
+        (m * δ) ^ k := by
+  classical
+  intro S hS
+  have hSsub := (Finset.mem_powersetCard.1 hS).1
+  set N := ∏ i ∈ S, (Q i).natAbs
+  have hN : N ≠ 0 := Finset.prod_ne_zero_iff.2 fun i hi => Int.natAbs_ne_zero.2 (hQ0 i (hSsub hi))
+  calc _ ≤ ((T'.powersetCard k).filter (fun S' => ∏ i ∈ S', (Q i).natAbs = N)).card := by
+        refine Finset.card_le_card fun S' hS' => ?_
+        obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hS'
+        exact Finset.mem_filter.2 ⟨h1, (H S hSsub S' (Finset.mem_powersetCard.1 h1).1 h2).symm⟩
+    _ ≤ (m * N.divisors.card) ^ k := card_same_N_le T' _ m hm k N hN
+    _ ≤ (m * δ) ^ k := Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (hδ S hS)) _
+
+end ComptageN
 
 end Atlas.ProductLemma
 
