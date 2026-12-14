@@ -38,8 +38,11 @@ ont même N = ∏ |Q_i|), `exists_mem_choice_card_mul_ge`, `natCast_not_isUnit`,
 au moins |T| / 2^|Λ| lignes, sur lesquelles l'égalité croisée force le même N).
 Comptage : `card_same_N_le`, `card_cross_le` (si au plus m lignes gardées partagent un même |Q|
 et d(N) ≤ δ, l'hypothèse `hr` du squelette vaut avec r = (m δ)^k).
-Restent pour la borne r : borner m, c'est-à-dire la théorie de Galois du multiquadratique (un
-produit détermine ses corps) et le passage « même Q, même corps ⇒ même idéal (α_i) ⇒ ≤ 6 lignes » ; puis les estimations analytiques
+Même idéal : `le_absNorm_of_mem`, `span_eq_prod_places` (ligne gardée, |N(α)| = Q ⇒
+(α) = ∏ (ω ℓ)^(v_ℓ(Q)), par divisibilité et égalité des normes), `ncard_kept_alpha_le_six`
+(corps quadratique imaginaire : au plus 6 valeurs de α gardées pour un même Q).
+Restent pour la borne r : la théorie de Galois du multiquadratique (un produit détermine ses
+corps), la restriction des places de L à K_i, et le comptage par (Q, corps) au lieu de Q seul ; puis les estimations analytiques
 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -1534,6 +1537,124 @@ theorem card_cross_le {ι R : Type*} [CommMonoid R] [DecidableEq ι] (T' : Finse
     _ ≤ (m * δ) ^ k := Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (hδ S hS)) _
 
 end ComptageN
+
+/-! ## Même `Q`, mêmes places ⇒ même idéal `(α)` -/
+
+section MemeIdeal
+
+variable {F : Type*} [Field F] [NumberField F]
+
+/-- Un idéal maximal contenant le premier `ℓ` a une norme `≥ ℓ`. -/
+theorem le_absNorm_of_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (𝔩 : Ideal (𝓞 F)) [h𝔩 : 𝔩.IsMaximal]
+    (hm : (ℓ : 𝓞 F) ∈ 𝔩) : ℓ ≤ Ideal.absNorm 𝔩 := by
+  have h1 : Ideal.absNorm 𝔩 ∣ ℓ ^ Module.finrank ℤ (𝓞 F) := by
+    have := Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem _).2 hm)
+    rw [Ideal.absNorm_span_singleton] at this
+    have h2 : Algebra.norm ℤ ((ℓ : ℤ) : 𝓞 F) = (ℓ : ℤ) ^ Module.finrank ℤ (𝓞 F) := by
+      rw [← Algebra.norm_algebraMap (S := 𝓞 F)]; rfl
+    push_cast at h2
+    rwa [h2, Int.natAbs_pow, Int.natAbs_natCast] at this
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hℓ).1 h1
+  have hj0 : j ≠ 0 := by
+    rintro rfl
+    rw [pow_zero, Ideal.absNorm_eq_one_iff] at hj
+    exact h𝔩.ne_top hj
+  rw [hj]
+  exact Nat.le_self_pow hj0 ℓ
+
+/-- **Une ligne gardée a un idéal `(α)` imposé.** `ω ℓ` : un idéal maximal au-dessus de chaque
+premier `ℓ ∈ Λ` ; `Q ≠ 0` a tous ses facteurs premiers dans `Λ` ; `α β = Q`, `β ∉ ω ℓ` pour
+`ℓ ∈ Λ` et `|N(α)| = Q` (vrai dans un corps quadratique, où `β` est le conjugué de `α`). Alors
+`(α) = ∏_{ℓ ∈ Λ} (ω ℓ)^(v_ℓ(Q))` : l'idéal ne dépend que de `Q` et des places choisies. -/
+theorem span_eq_prod_places (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 F))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ)
+    (Q : ℕ) (hQ0 : Q ≠ 0) (hΛ : ∀ q, q.Prime → q ∣ Q → q ∈ Λ)
+    (α β : 𝓞 F) (hαβ : α * β = (Q : 𝓞 F)) (hβ : ∀ ℓ ∈ Λ, β ∉ ω ℓ)
+    (hN : (Algebra.norm ℤ α).natAbs = Q) :
+    Ideal.span {α} = ∏ ℓ ∈ Λ, ω ℓ ^ Q.factorization ℓ := by
+  classical
+  set J := ∏ ℓ ∈ Λ, ω ℓ ^ Q.factorization ℓ
+  -- `J ∣ (α)`
+  have hdvd : J ∣ Ideal.span {α} := by
+    refine Finset.prod_dvd_of_coprime ?_ fun ℓ hℓ => ?_
+    · intro ℓ hℓ ℓ' hℓ' hne
+      obtain ⟨hp, hmax, hm⟩ := hω ℓ hℓ
+      obtain ⟨hp', hmax', hm'⟩ := hω ℓ' hℓ'
+      have hne' : ω ℓ ≠ ω ℓ' := by
+        intro heq
+        rw [← heq] at hm'
+        have hcop : Nat.Coprime ℓ ℓ' := (Nat.coprime_primes hp hp').2 hne
+        exact natCast_notMem_of_coprime (ω ℓ) hmax.ne_top hm (Nat.Coprime.symm hcop |>.symm |>
+          fun h => by simpa [Nat.coprime_comm] using h) hm'
+      exact (Ideal.isCoprime_of_isMaximal hne').pow
+    · obtain ⟨hp, hmax, hm⟩ := hω ℓ hℓ
+      have hbot : ω ℓ ≠ ⊥ := by
+        intro hb; rw [hb] at hm
+        exact (by exact_mod_cast hp.ne_zero : (ℓ : 𝓞 F) ≠ 0) ((Submodule.mem_bot _).1 hm)
+      let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨ω ℓ, hmax.isPrime, hbot⟩
+      show v.asIdeal ^ _ ∣ _
+      rw [← v.intValuation_le_pow_iff_dvd]
+      have h1 : v.intValuation α = v.intValuation (Q : 𝓞 F) := by
+        have := intValuation_eq_of_notMem v (Q : ℤ) α β (by exact_mod_cast hαβ) (hβ ℓ hℓ)
+        simpa using this
+      rw [h1, intValuation_natCast_eq_pow v hp hm hQ0]
+      have h2 : v.intValuation (ℓ : 𝓞 F) ≤ WithZero.exp (-((1 : ℕ) : ℤ)) :=
+        (v.intValuation_le_pow_iff_mem _ 1).2 (by rw [pow_one]; exact hm)
+      calc v.intValuation (ℓ : 𝓞 F) ^ Q.factorization ℓ
+          ≤ WithZero.exp (-((1 : ℕ) : ℤ)) ^ Q.factorization ℓ := pow_le_pow_left₀ zero_le h2 _
+        _ = WithZero.exp (-((Q.factorization ℓ : ℕ) : ℤ)) := by
+          rw [← WithZero.exp_nsmul]; congr 1; push_cast; ring
+  obtain ⟨K, hK⟩ := hdvd
+  -- normes
+  have hJ : Q ≤ Ideal.absNorm J := by
+    have hQprod : Q = ∏ ℓ ∈ Λ, ℓ ^ Q.factorization ℓ := by
+      conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hQ0]
+      refine Finsupp.prod_of_support_subset _ (fun q hq => ?_) _ (fun _ _ => pow_zero _)
+      exact hΛ q (Nat.prime_of_mem_primeFactors (Nat.support_factorization Q ▸ hq))
+        (Nat.dvd_of_mem_primeFactors (Nat.support_factorization Q ▸ hq))
+    rw [hQprod, map_prod]
+    refine Finset.prod_le_prod fun ℓ hℓ => ?_
+    rw [map_pow]
+    obtain ⟨hp, hmax, hm⟩ := hω ℓ hℓ
+    exact Nat.pow_le_pow_left (le_absNorm_of_mem hp (ω ℓ) hm) _
+  have hspan : Ideal.absNorm (Ideal.span {α}) = Q := by rw [Ideal.absNorm_span_singleton, hN]
+  rw [hK, map_mul] at hspan
+  have hK1 : Ideal.absNorm K = 1 := by
+    have hJ0 : 0 < Ideal.absNorm J := lt_of_lt_of_le (Nat.pos_of_ne_zero hQ0) hJ
+    have hK0 : Ideal.absNorm K ≠ 0 := by
+      intro h; rw [h, mul_zero] at hspan; exact hQ0 hspan.symm
+    by_contra hne
+    have : 2 ≤ Ideal.absNorm K := by omega
+    have := Nat.mul_le_mul hJ this
+    omega
+  rw [hK, Ideal.absNorm_eq_one_iff.1 hK1, Ideal.mul_top]
+
+/-- **Au plus 6 lignes gardées de même `Q`** dans un corps quadratique imaginaire : leurs `α` ont
+tous l'idéal `∏ (ω ℓ)^(v_ℓ(Q))`, et un idéal principal a au plus 6 générateurs. -/
+theorem ncard_kept_alpha_le_six (h2 : Module.finrank ℚ F = 2) (hreal : NumberField.InfinitePlace.nrRealPlaces F = 0)
+    (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 F))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ)
+    (Q : ℕ) (hQ0 : Q ≠ 0) (hΛ : ∀ q, q.Prime → q ∣ Q → q ∈ Λ) :
+    {α : 𝓞 F | ∃ β : 𝓞 F, α * β = (Q : 𝓞 F) ∧ (∀ ℓ ∈ Λ, β ∉ ω ℓ) ∧
+      (Algebra.norm ℤ α).natAbs = Q}.ncard ≤ 6 := by
+  classical
+  set I := ∏ ℓ ∈ Λ, ω ℓ ^ Q.factorization ℓ
+  have hsub : {α : 𝓞 F | ∃ β : 𝓞 F, α * β = (Q : 𝓞 F) ∧ (∀ ℓ ∈ Λ, β ∉ ω ℓ) ∧
+      (Algebra.norm ℤ α).natAbs = Q} ⊆ {x : 𝓞 F | Ideal.span {x} = I} := by
+    rintro α ⟨β, hαβ, hβ, hN⟩
+    exact span_eq_prod_places Λ ω hω Q hQ0 hΛ α β hαβ hβ hN
+  have hfin : {x : 𝓞 F | Ideal.span {x} = I}.Finite := by
+    have := finite_units_of_imag_quadratic h2 hreal
+    rcases Set.eq_empty_or_nonempty {x : 𝓞 F | Ideal.span {x} = I} with he | ⟨x0, hx0⟩
+    · rw [he]; exact Set.finite_empty
+    refine Set.Finite.subset (Set.toFinite ((fun u : (𝓞 F)ˣ => x0 * (u : 𝓞 F)) '' Set.univ)) ?_
+    intro x hx
+    obtain ⟨u, hu⟩ := Ideal.span_singleton_eq_span_singleton.1
+      ((show Ideal.span {x0} = I from hx0).trans (show Ideal.span {x} = I from hx).symm)
+    exact ⟨u, Set.mem_univ _, hu⟩
+  exact (Set.ncard_le_ncard hsub hfin).trans (ncard_generators_le_six h2 hreal I)
+
+end MemeIdeal
 
 end Atlas.ProductLemma
 
