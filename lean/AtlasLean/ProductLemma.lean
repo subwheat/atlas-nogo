@@ -46,10 +46,16 @@ Corps fixé : `norm_eq_of_quadratic` (N(α) = Q), `finite_generators`,
 `choose_le_of_lucas_lines_field`, `card_le_of_lucas_lines_field` : POUR DES LIGNES D'UN MÊME
 CORPS QUADRATIQUE IMAGINAIRE, le lemme est démontré de bout en bout sous forme explicite :
 |T| ≤ 2^w M' avec (M' + 1 − k)^k ≤ k! (6δ)^k n, δ ≥ d(N).
-Restent pour le lemme général (lignes dans des corps différents) : la théorie de Galois du
-multiquadratique (un produit détermine ses corps), la restriction des places de L à K_i, et le
-comptage par (corps, Q) ; puis les estimations analytiques
-2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
+Corps différents : `card_same_N_le_labels`, `card_cross_le_labels` (comptage par (corps, Q)),
+`card_kept_same_field_le_six` (restriction des places de L à un sous-corps quadratique),
+`fix_alpha_of_fix_prod` (un automorphisme qui fixe w = ∏ α/β fixe chaque α),
+`adjoin_le_of_cross` (les corps des lignes sont dans ℚ(w)), `finrank_adjoin_eq_two`,
+`choose_le_of_lucas_lines_general` : LE LEMME EST DÉMONTRÉ POUR DES LIGNES DE CORPS
+QUADRATIQUES IMAGINAIRES DIFFÉRENTS, sous forme explicite C(|T'|, k) ≤ (6 ρ δ)^k n avec
+|T| ≤ 2^t |T'|, où ρ majore le nombre de sous-corps quadratiques de ℚ(w).
+Restent hors Lean : la borne ρ ≤ 2^k − 1 (groupe de Galois de ℚ(w) élémentaire abélien de rang
+≤ k), et les estimations analytiques 2^t, d(N) = X^(o(1)) qui donnent M ≪ p^(1/k) X^(o(1)).
+Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -2045,6 +2051,293 @@ theorem card_kept_same_field_le_six (E : IntermediateField ℚ L) (h2 : Module.f
   rwa [Set.ncard_coe_finset, Finset.card_image_of_injOn hginj] at h6
 
 end Restriction
+
+/-! ## Galois : un automorphisme qui fixe `w` fixe chaque `α` -/
+
+section GaloisFixe
+
+variable {L : Type*} [Field L] [NumberField L]
+
+/-- La valuation en `v`, vue sur `Lˣ` à valeurs dans `ℤ` multiplicatif, et inversée (positive
+sur les entiers). -/
+noncomputable def vU (v : IsDedekindDomain.HeightOneSpectrum (𝓞 L)) : Lˣ →* Multiplicative ℤ :=
+  invMonoidHom.comp (WithZero.unitsWithZeroEquiv.toMonoidHom.comp
+    (Units.map (v.valuation L).toMonoidWithZeroHom.toMonoidHom))
+
+theorem coe_vU_inv (v : IsDedekindDomain.HeightOneSpectrum (𝓞 L)) (u : Lˣ) :
+    (((vU v u)⁻¹ : Multiplicative ℤ) : WithZero (Multiplicative ℤ)) = v.valuation L (u : L) := by
+  simp only [vU, MonoidHom.coe_comp, Function.comp_apply, invMonoidHom_apply, inv_inv,
+    MulEquiv.coe_toMonoidHom]
+  rw [WithZero.coe_unitsWithZeroEquiv_eq_units_val]
+  rfl
+
+theorem one_le_vU_iff (v : IsDedekindDomain.HeightOneSpectrum (𝓞 L)) (u : Lˣ) :
+    1 ≤ vU v u ↔ v.valuation L (u : L) ≤ 1 := by
+  rw [← coe_vU_inv, ← WithZero.coe_one, WithZero.coe_le_coe, inv_le_one']
+
+theorem one_lt_vU_iff (v : IsDedekindDomain.HeightOneSpectrum (𝓞 L)) (u : Lˣ) :
+    1 < vU v u ↔ v.valuation L (u : L) < 1 := by
+  rw [← coe_vU_inv, ← WithZero.coe_one, WithZero.coe_lt_coe, inv_lt_one']
+
+/-- Un automorphisme envoie une racine de `X² − P X + Q` sur l'une des deux racines. -/
+theorem algEquiv_root_eq (σ : L ≃ₐ[ℚ] L) (a b : L) (P Q : ℤ) (hP : a + b = P) (hQ : a * b = Q) :
+    σ a = a ∨ σ a = b := by
+  have hP' : σ a + σ b = P := by rw [← map_add, hP, map_intCast]
+  have hQ' : σ a * σ b = Q := by rw [← map_mul, hQ, map_intCast]
+  have h : (σ a - a) * (σ a - b) = 0 := by linear_combination σ a * hP' - hQ' - σ a * hP + hQ
+  rcases mul_eq_zero.1 h with h | h
+  · exact Or.inl (sub_eq_zero.1 h)
+  · exact Or.inr (sub_eq_zero.1 h)
+
+/-- **Un automorphisme qui fixe `w = ∏_S α_j/β_j` fixe chaque `α_j`.** Lignes gardées aux places
+`ω ℓ` (`β_j ∉ ω ℓ`), chaque `Q_j` ayant un facteur premier dans `Λ`. Sinon `σ` inverserait
+certains facteurs `γ_j = α_j/β_j`, ce que les valuations aux places choisies interdisent. -/
+theorem fix_alpha_of_fix_prod {ι : Type*} [DecidableEq ι] (σ : L ≃ₐ[ℚ] L) (S : Finset ι)
+    (P Q : ι → ℤ) (α β : ι → 𝓞 L)
+    (hP : ∀ j ∈ S, α j + β j = (P j : 𝓞 L)) (hQ : ∀ j ∈ S, α j * β j = (Q j : 𝓞 L))
+    (hQ0 : ∀ j ∈ S, Q j ≠ 0) (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 L))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 L) ∈ ω ℓ)
+    (hkept : ∀ j ∈ S, ∀ ℓ ∈ Λ, β j ∉ ω ℓ) (hfac : ∀ j ∈ S, ∃ ℓ ∈ Λ, (ℓ : ℤ) ∣ Q j)
+    (hσ : σ (∏ j ∈ S, (α j : L) / β j) = ∏ j ∈ S, (α j : L) / β j) :
+    ∀ j ∈ S, σ (α j : L) = α j := by
+  classical
+  have hPL : ∀ j ∈ S, (α j : L) + β j = P j := fun j hj => by
+    have := congrArg (algebraMap (𝓞 L) L) (hP j hj); simpa using this
+  have hQL : ∀ j ∈ S, (α j : L) * β j = Q j := fun j hj => by
+    have := congrArg (algebraMap (𝓞 L) L) (hQ j hj); simpa using this
+  have hab0 : ∀ j ∈ S, (α j : L) ≠ 0 ∧ (β j : L) ≠ 0 := by
+    intro j hj
+    have h := hQL j hj
+    have hq : (Q j : L) ≠ 0 := by exact_mod_cast hQ0 j hj
+    exact ⟨fun h0 => hq (by rw [← h, h0, zero_mul]), fun h0 => hq (by rw [← h, h0, mul_zero])⟩
+  let γ : ι → Lˣ := fun j =>
+    if h : j ∈ S then Units.mk0 ((α j : L) / β j) (div_ne_zero (hab0 j h).1 (hab0 j h).2) else 1
+  have hγ : ∀ j ∈ S, (γ j : L) = (α j : L) / β j := fun j hj => by
+    simp only [γ, dite_eq_left_of_eq_true (eq_true hj), Units.val_mk0]
+  set T := S.filter (fun j => σ (α j : L) ≠ α j)
+  -- action de `σ` sur `γ_j`
+  have hσγ : ∀ j ∈ S, σ (γ j : L) = ((if j ∈ T then (γ j)⁻¹ else γ j : Lˣ) : L) := by
+    intro j hj
+    have hb : σ (β j : L) = (P j : L) - σ (α j) := by
+      rw [eq_sub_iff_add_eq, add_comm, ← map_add, hPL j hj, map_intCast]
+    rw [hγ j hj, map_div₀]
+    by_cases hjT : j ∈ T
+    · rw [if_pos hjT, Units.val_inv_eq_inv_val, hγ j hj, inv_div]
+      have hne := (Finset.mem_filter.1 hjT).2
+      have hσa : σ (α j : L) = β j :=
+        (algEquiv_root_eq σ _ _ (P j) (Q j) (hPL j hj) (hQL j hj)).resolve_left hne
+      rw [hb, hσa, ← hPL j hj]; ring_nf
+    · rw [if_neg hjT, hγ j hj]
+      have hσa : σ (α j : L) = α j := by
+        by_contra hne; exact hjT (Finset.mem_filter.2 ⟨hj, hne⟩)
+      rw [hb, hσa, ← hPL j hj]; ring_nf
+  have hprod : ∏ j ∈ S, (if j ∈ T then (γ j)⁻¹ else γ j) = ∏ j ∈ S, γ j := by
+    ext
+    rw [Units.coe_prod, Units.coe_prod]
+    rw [← Finset.prod_congr rfl hσγ, ← map_prod, Finset.prod_congr rfl hγ, hσ]
+  -- places
+  let pl : Λ → IsDedekindDomain.HeightOneSpectrum (𝓞 L) := fun ℓ =>
+    ⟨ω ℓ, (hω ℓ ℓ.2).2.1.isPrime, by
+      intro hb
+      have hm := (hω ℓ ℓ.2).2.2
+      rw [hb] at hm
+      exact (by exact_mod_cast (hω ℓ ℓ.2).1.ne_zero : ((ℓ : ℕ) : 𝓞 L) ≠ 0)
+        ((Submodule.mem_bot _).1 hm)⟩
+  have hval : ∀ l : Λ, ∀ j ∈ S, (pl l).valuation L (γ j : L) = (pl l).intValuation (α j) := by
+    intro l j hj
+    rw [hγ j hj, map_div₀]
+    have h1 : (pl l).valuation L (β j : L) = 1 := by
+      rw [show (β j : L) = algebraMap (𝓞 L) L (β j) from rfl, IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
+      exact ((pl l).intValuation_eq_one_iff_mem_primeCompl _).2 (hkept j hj l l.2)
+    rw [h1, div_one, show (α j : L) = algebraMap (𝓞 L) L (α j) from rfl,
+      IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
+  have hT := inverted_set_empty (fun l => vU (pl l)) γ S T
+    (fun l j hj => by
+      rw [one_le_vU_iff, hval l j hj]; exact (pl l).intValuation_le_one _)
+    (fun j hj => by
+      obtain ⟨ℓ, hℓ, hdvd⟩ := hfac j hj
+      refine ⟨⟨ℓ, hℓ⟩, ?_⟩
+      rw [one_lt_vU_iff, hval _ j hj, (pl _).intValuation_lt_one_iff_mem]
+      show α j ∈ ω ℓ
+      have hQω : ((Q j : ℤ) : 𝓞 L) ∈ ω ℓ := by
+        obtain ⟨c, hc⟩ := hdvd
+        rw [hc]; push_cast
+        exact Ideal.mul_mem_right _ _ (hω ℓ hℓ).2.2
+      rw [← hQ j hj] at hQω
+      exact ((hω ℓ hℓ).2.1.isPrime.mem_or_mem hQω).resolve_right (hkept j hj ℓ hℓ))
+    (Finset.filter_subset _ _) hprod
+  intro j hj
+  by_contra hne
+  have : j ∈ T := Finset.mem_filter.2 ⟨hj, hne⟩
+  rw [hT] at this
+  exact Finset.notMem_empty _ this
+
+/-- **Les corps des lignes sont dans `ℚ(w)`.** `L` galoisien ; pour des lignes gardées `S, S'`
+en égalité croisée, chaque `α_j` (`j ∈ S'`) est dans `ℚ(w)`, `w = ∏_S α_i/β_i` : tout
+automorphisme qui fixe `w` fixe `α_j` (`fix_alpha_of_fix_prod`), et `ℚ(w)` est le corps fixe de
+son groupe de Galois. -/
+theorem adjoin_le_of_cross {ι : Type*} [DecidableEq ι] [IsGalois ℚ L] (S S' : Finset ι)
+    (P Q : ι → ℤ) (α β : ι → 𝓞 L)
+    (hP : ∀ j ∈ S', α j + β j = (P j : 𝓞 L)) (hQ : ∀ j ∈ S ∪ S', α j * β j = (Q j : 𝓞 L))
+    (hQ0 : ∀ j ∈ S ∪ S', Q j ≠ 0) (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 L))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 L) ∈ ω ℓ)
+    (hkept : ∀ j ∈ S', ∀ ℓ ∈ Λ, β j ∉ ω ℓ) (hfac : ∀ j ∈ S', ∃ ℓ ∈ Λ, (ℓ : ℤ) ∣ Q j)
+    (h : (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i)) :
+    ∀ j ∈ S', IntermediateField.adjoin ℚ {(α j : L)} ≤
+      IntermediateField.adjoin ℚ {∏ i ∈ S, (α i : L) / β i} := by
+  classical
+  have hβ0 : ∀ j ∈ S ∪ S', (β j : L) ≠ 0 := by
+    intro j hj h0
+    have := congrArg (algebraMap (𝓞 L) L) (hQ j hj)
+    simp only [map_mul, map_intCast] at this
+    exact (by exact_mod_cast hQ0 j hj : (Q j : L) ≠ 0) (by rw [← this]; simp [h0])
+  -- `w_S = w_{S'}`
+  have hw : ∏ i ∈ S, (α i : L) / β i = ∏ i ∈ S', (α i : L) / β i := by
+    have h' := congrArg (algebraMap (𝓞 L) L) h
+    simp only [map_mul, map_prod] at h'
+    have hS0 : ∏ i ∈ S, (β i : L) ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun i hi => hβ0 i (Finset.mem_union_left _ hi)
+    have hS'0 : ∏ i ∈ S', (β i : L) ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun i hi => hβ0 i (Finset.mem_union_right _ hi)
+    rw [Finset.prod_div_distrib, Finset.prod_div_distrib, div_eq_div_iff hS0 hS'0]
+    exact h'
+  intro j hj
+  rw [IntermediateField.adjoin_simple_le_iff, ← IsGalois.fixedField_fixingSubgroup
+    (IntermediateField.adjoin ℚ {∏ i ∈ S, (α i : L) / β i})]
+  rintro ⟨σ, hσ⟩
+  have hσw : σ (∏ i ∈ S', (α i : L) / β i) = ∏ i ∈ S', (α i : L) / β i := by
+    rw [← hw]
+    exact (IntermediateField.mem_fixingSubgroup_iff _ σ).1 hσ _
+      (IntermediateField.mem_adjoin_simple_self ℚ _)
+  exact fix_alpha_of_fix_prod σ S' P Q α β hP (fun i hi => hQ i (Finset.mem_union_right _ hi))
+    (fun i hi => hQ0 i (Finset.mem_union_right _ hi)) Λ ω hω hkept hfac hσw j hj
+
+end GaloisFixe
+
+/-! ## Le lemme des produits, lignes dans des corps quadratiques différents -/
+
+section General
+
+variable {L : Type*} [Field L] [NumberField L]
+
+/-- `ℚ(α)` est de degré `2` si `α` est racine irrationnelle de `X² − P X + Q`. -/
+theorem finrank_adjoin_eq_two (P Q : ℤ) (a b : L) (hP : a + b = P) (hQ : a * b = Q)
+    (hirr : a ∉ (algebraMap ℚ L).range) :
+    Module.finrank ℚ (IntermediateField.adjoin ℚ {a}) = 2 := by
+  classical
+  open Polynomial in
+  let f : ℚ[X] := X ^ 2 - C (P : ℚ) * X + C (Q : ℚ)
+  have hfmon : f.Monic := by simp only [f]; monicity!
+  have hfdeg : f.natDegree = 2 := by simp only [f]; compute_degree!
+  have hint : IsIntegral ℚ a := Algebra.IsIntegral.isIntegral a
+  have hroot : Polynomial.aeval a f = 0 := by
+    simp only [f, map_add, map_sub, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C,
+      map_intCast]
+    linear_combination a * hP - hQ
+  have hdvd : minpoly ℚ a ∣ f := minpoly.dvd ℚ a hroot
+  have h2 : 2 ≤ (minpoly ℚ a).natDegree := (minpoly.two_le_natDegree_iff hint).2 hirr
+  have hle : (minpoly ℚ a).natDegree ≤ 2 :=
+    hfdeg ▸ Polynomial.natDegree_le_of_dvd hdvd hfmon.ne_zero
+  rw [IntermediateField.adjoin.finrank hint]
+  omega
+
+/-- **Le lemme des produits pour des lignes de corps quadratiques imaginaires différents.**
+`L` galoisien contient toutes les lignes ; chaque `ℚ(α_i)` est imaginaire ; `|Q_i| > 1` ;
+`ρ` majore le nombre de sous-corps quadratiques de `ℚ(w)` pour `w = ∏_S α/β` (hypothèse `hΦ`,
+`hΦρ`). Alors une partie `T' ⊆ T` de taille `≥ |T| / 2^t` vérifie
+`C(|T'|, k) ≤ (6 ρ δ)^k · n`. -/
+theorem choose_le_of_lucas_lines_general {ι : Type*} [IsGalois ℚ L]
+    (𝔓 : Ideal (𝓞 L)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 L) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 L) ∉ 𝔓)
+    (T : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 L)
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 L)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 L))
+    (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 L) : L) ∉ (algebraMap ℚ L).range)
+    (himag : ∀ i ∈ T, NumberField.InfinitePlace.nrRealPlaces
+      (IntermediateField.adjoin ℚ {(α i : L)}) = 0)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0) (hQ1 : ∀ i ∈ T, (Q i).natAbs ≠ 1) (hinj : Set.InjOn α T)
+    (hU : ∀ i ∈ T, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (hβ : ∀ i ∈ T, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (α i : L)‖ ≤ c)
+    (hβ' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (β i : L)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (Λ : Finset ℕ) (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 L)))
+    (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 L) ∈ 𝔩)
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ)
+    (t : ℕ) (ht : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ t)
+    (ρ : ℕ) (Φ : Finset ι → Finset (IntermediateField ℚ L))
+    (hΦ : ∀ S ⊆ T, ∀ E : IntermediateField ℚ L, Module.finrank ℚ E = 2 →
+      E ≤ IntermediateField.adjoin ℚ {∏ i ∈ S, (α i : L) / β i} → E ∈ Φ S)
+    (hΦρ : ∀ S ∈ T.powersetCard k, (Φ S).card ≤ ρ)
+    (δ : ℕ) (hδ : ∀ S ∈ T.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∃ T' ⊆ T, T.card ≤ 2 ^ t * T'.card ∧ T'.card.choose k ≤ (6 * ρ * δ) ^ k * n := by
+  classical
+  obtain ⟨ω, hω, T', hT'T, hcard, hkept, H⟩ :=
+    exists_places_same_N Λ hΛp Sl hSl T P Q α β hPQ hP hQ hirr hQ0 hΛ t ht
+  have hωp : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 L) ∈ ω ℓ :=
+    fun ℓ hℓ => ⟨hΛp ℓ hℓ, hω ℓ hℓ⟩
+  let f : ι → IntermediateField ℚ L := fun i => IntermediateField.adjoin ℚ {(α i : L)}
+  have hPL : ∀ i ∈ T, (α i : L) + β i = P i := fun i hi => by
+    have := congrArg (algebraMap (𝓞 L) L) (hP i hi); simpa using this
+  have hQL : ∀ i ∈ T, (α i : L) * β i = Q i := fun i hi => by
+    have := congrArg (algebraMap (𝓞 L) L) (hQ i hi); simpa using this
+  have hf2 : ∀ i ∈ T, Module.finrank ℚ (f i) = 2 := fun i hi =>
+    finrank_adjoin_eq_two (P i) (Q i) _ _ (hPL i hi) (hQL i hi) (hirr i hi)
+  have hαf : ∀ i, (α i : L) ∈ f i := fun i => IntermediateField.mem_adjoin_simple_self ℚ _
+  have hβf : ∀ i ∈ T, (β i : L) ∈ f i := fun i hi => by
+    have : (β i : L) = P i - α i := by rw [← hPL i hi]; ring
+    rw [this]
+    exact (f i).sub_mem (by simpa using (f i).intCast_mem (P i)) (hαf i)
+  have hfac : ∀ i ∈ T, ∃ ℓ ∈ Λ, (ℓ : ℤ) ∣ Q i := by
+    intro i hi
+    obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd (hQ1 i hi)
+    exact ⟨q, hΛ i hi q hq (Int.natCast_dvd.2 hqd), Int.natCast_dvd.2 hqd⟩
+  -- au plus 6 lignes gardées par couple (corps, |Q|)
+  have hm : ∀ d E, (T'.filter (fun i => (Q i).natAbs = d ∧ f i = E)).card ≤ 6 := by
+    intro d E
+    set A := T'.filter (fun i => (Q i).natAbs = d ∧ f i = E)
+    rcases A.eq_empty_or_nonempty with hA | ⟨i0, hi0⟩
+    · rw [hA, Finset.card_empty]; omega
+    obtain ⟨hi0T', hd, hE⟩ := Finset.mem_filter.1 hi0
+    have hi0T := hT'T hi0T'
+    have hd0 : d ≠ 0 := hd ▸ Int.natAbs_ne_zero.2 (hQ0 i0 hi0T)
+    have hAT : ∀ i ∈ A, i ∈ T := fun i hi => hT'T (Finset.mem_filter.1 hi).1
+    have hAf : ∀ i ∈ A, f i = E := fun i hi => (Finset.mem_filter.1 hi).2.2
+    refine card_kept_same_field_le_six E (hE ▸ hf2 i0 hi0T) (hE ▸ himag i0 hi0T) Λ ω hωp A P Q
+      α β d (fun i hi => hP i (hAT i hi)) (fun i hi => hQ i (hAT i hi))
+      (fun i hi => hirr i (hAT i hi)) (fun i hi => (Finset.mem_filter.1 hi).2.1) hd0
+      (fun q hq hqd => hΛ i0 hi0T q hq (Int.natCast_dvd.2 (hd ▸ hqd)))
+      (fun i hi => hAf i hi ▸ hαf i) (fun i hi => hAf i hi ▸ hβf i (hAT i hi))
+      (fun i hi => hkept i (Finset.mem_filter.1 hi).1) (hinj.mono fun i hi => hAT i hi)
+  -- les corps d'une partie en égalité croisée sont des sous-corps quadratiques de `ℚ(w)`
+  have hΦ' : ∀ S ∈ T'.powersetCard k, ∀ S' ∈ T'.powersetCard k,
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
+        ∀ j ∈ S', f j ∈ Φ S := by
+    intro S hS S' hS' hcross j hj
+    have hSS := (Finset.mem_powersetCard.1 hS).1
+    have hSS' := (Finset.mem_powersetCard.1 hS').1
+    have hU : ∀ i ∈ S ∪ S', i ∈ T := fun i hi =>
+      hT'T ((Finset.mem_union.1 hi).elim (fun h => hSS h) (fun h => hSS' h))
+    refine hΦ S (hSS.trans hT'T) (f j) (hf2 j (hT'T (hSS' hj))) ?_
+    exact adjoin_le_of_cross S S' P Q α β (fun i hi => hP i (hT'T (hSS' hi)))
+      (fun i hi => hQ i (hU i hi)) (fun i hi => hQ0 i (hU i hi)) Λ ω hωp
+      (fun i hi => hkept i (hSS' hi)) (fun i hi => hfac i (hT'T (hSS' hi))) hcross j hj
+  have hΦρ' : ∀ S ∈ T'.powersetCard k, (Φ S).card ≤ ρ := fun S hS =>
+    hΦρ S (Finset.powersetCard_mono hT'T hS)
+  have hδ' : ∀ S ∈ T'.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ := fun S hS =>
+    hδ S (Finset.powersetCard_mono hT'T hS)
+  have hr := card_cross_le_labels T' α β Q f (fun i hi => hQ0 i (hT'T hi)) H 6 hm k ρ δ Φ
+    hΦρ' hΦ' hδ'
+  refine ⟨T', hT'T, hcard, ?_⟩
+  exact choose_le_of_lucas_lines_any 𝔓 hp hp𝔓 hK hn T' k P Q α β
+    (fun i hi => hP i (hT'T hi)) (fun i hi => hQ i (hT'T hi))
+    (fun i hi => hU i (hT'T hi)) f (fun i hi => (hf2 i (hT'T hi)).le)
+    (fun i _ => hαf i) (fun i hi => hβf i (hT'T hi))
+    (fun i hi => hβ i (hT'T hi)) c hc (fun i hi => hα' i (hT'T hi))
+    (fun i hi => hβ' i (hT'T hi)) hlt _ hr
+
+end General
 
 end Atlas.ProductLemma
 
