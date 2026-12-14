@@ -35,14 +35,20 @@ Assemblage des places : `intValuation_natCast_eq_pow`, `factorization_eq_of_intV
 `prod_Q_eq_of_cross_eq` (aux places choisies, deux produits croisés égaux de lignes gardées
 ont même N = ∏ |Q_i|), `exists_mem_choice_card_mul_ge`, `natCast_not_isUnit`,
 `exists_places_same_N` (il existe un choix d'une place au-dessus de chaque ℓ ∈ Λ qui garde
-au moins |T| / 2^|Λ| lignes, sur lesquelles l'égalité croisée force le même N).
+au moins |T| / 2^w lignes, w = nombre maximal de facteurs premiers d'un Q, sur lesquelles
+l'égalité croisée force le même N).
 Comptage : `card_same_N_le`, `card_cross_le` (si au plus m lignes gardées partagent un même |Q|
 et d(N) ≤ δ, l'hypothèse `hr` du squelette vaut avec r = (m δ)^k).
 Même idéal : `le_absNorm_of_mem`, `span_eq_prod_places` (ligne gardée, |N(α)| = Q ⇒
 (α) = ∏ (ω ℓ)^(v_ℓ(Q)), par divisibilité et égalité des normes), `ncard_kept_alpha_le_six`
 (corps quadratique imaginaire : au plus 6 valeurs de α gardées pour un même Q).
-Restent pour la borne r : la théorie de Galois du multiquadratique (un produit détermine ses
-corps), la restriction des places de L à K_i, et le comptage par (Q, corps) au lieu de Q seul ; puis les estimations analytiques
+Corps fixé : `norm_eq_of_quadratic` (N(α) = Q), `finite_generators`,
+`choose_le_of_lucas_lines_field`, `card_le_of_lucas_lines_field` : POUR DES LIGNES D'UN MÊME
+CORPS QUADRATIQUE IMAGINAIRE, le lemme est démontré de bout en bout sous forme explicite :
+|T| ≤ 2^w M' avec (M' + 1 − k)^k ≤ k! (6δ)^k n, δ ≥ d(N).
+Restent pour le lemme général (lignes dans des corps différents) : la théorie de Galois du
+multiquadratique (un produit détermine ses corps), la restriction des places de L à K_i, et le
+comptage par (corps, Q) ; puis les estimations analytiques
 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
@@ -1410,7 +1416,8 @@ theorem natCast_not_isUnit {q : ℕ} (hq : q.Prime) : ¬ IsUnit (q : 𝓞 F) := 
 `α i β i = Q i`, `P i, Q i` premiers entre eux, `α i` irrationnel), `Λ` un ensemble fini de
 premiers contenant tous les facteurs premiers des `Q i`, `S ℓ` les idéaux maximaux au-dessus de
 `ℓ`. Il existe un idéal maximal `ω ℓ ∋ ℓ` pour chaque `ℓ ∈ Λ` et une partie `T' ⊆ T` de
-taille `≥ |T| / 2^|Λ|` sur laquelle deux produits croisés égaux ont même `N = ∏ Q`. -/
+taille `≥ |T| / 2^w`, où `w` majore le nombre de facteurs premiers de chaque `Q i`, sur laquelle
+deux produits croisés égaux ont même `N = ∏ Q`. -/
 theorem exists_places_same_N {ι : Type*} [IsGalois ℚ F] (Λ : Finset ℕ)
     (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 F)))
     (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 F) ∈ 𝔩)
@@ -1418,9 +1425,10 @@ theorem exists_places_same_N {ι : Type*} [IsGalois ℚ F] (Λ : Finset ℕ)
     (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 F))
     (hirr : ∀ i ∈ T, ((α i : 𝓞 F) : F) ∉ (algebraMap ℚ F).range)
     (hQ0 : ∀ i ∈ T, Q i ≠ 0)
-    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ) :
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ)
+    (w : ℕ) (hw : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ w) :
     ∃ ω : ℕ → Ideal (𝓞 F), (∀ ℓ ∈ Λ, (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ) ∧
-      ∃ T' ⊆ T, T.card ≤ 2 ^ Λ.card * T'.card ∧
+      ∃ T' ⊆ T, T.card ≤ 2 ^ w * T'.card ∧ (∀ i ∈ T', ∀ ℓ ∈ Λ, β i ∉ ω ℓ) ∧
         ∀ S ⊆ T', ∀ S' ⊆ T',
           (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
             ∏ i ∈ S, (Q i).natAbs = ∏ i ∈ S', (Q i).natAbs := by
@@ -1438,30 +1446,54 @@ theorem exists_places_same_N {ι : Type*} [IsGalois ℚ F] (Λ : Finset ℕ)
   have hUne : U.Nonempty := Fintype.piFinset_nonempty.2 hne
   have hEU : ∀ i ∈ T, E i ⊆ U := fun i _ =>
     Fintype.piFinset_subset _ _ fun ℓ => Finset.filter_subset _ _
-  have hE : ∀ i ∈ T, U.card ≤ 2 ^ Λ.card * (E i).card := by
+  have hE : ∀ i ∈ T, U.card ≤ 2 ^ w * (E i).card := by
     intro i hi
+    let D : Finset Λ := Finset.univ.filter (fun ℓ => ((ℓ : ℕ) : ℤ) ∣ Q i)
     have h := card_piFinset_le_two_pow_mul SΛ (fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩))
-      Finset.univ (fun ℓ _ => card_primes_le_two_mul_avoid_of_lucas (P i) (Q i) (hPQ i hi)
+      D (fun ℓ _ => card_primes_le_two_mul_avoid_of_lucas (P i) (Q i) (hPQ i hi)
         (α i) (β i) (hP i hi) (hQ i hi) (hirr i hi) ℓ (SΛ ℓ) (hSl ℓ ℓ.2))
-    have hfun : (fun ℓ => if ℓ ∈ (Finset.univ : Finset Λ) then
-        (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) else SΛ ℓ) = fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) := by
-      funext ℓ; simp
-    rw [hfun, Finset.card_univ, Fintype.card_coe] at h
-    exact h
-  obtain ⟨c, hcU, hc⟩ := exists_mem_choice_card_mul_ge U hUne T E Λ.card hEU hE
+    -- hors de `D`, `β` n'est dans aucune place : `ℓ ∤ Q`
+    have hfun : (fun ℓ => if ℓ ∈ D then (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) else SΛ ℓ) =
+        fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) := by
+      funext ℓ
+      split_ifs with hℓD
+      · rfl
+      · symm
+        refine Finset.filter_true_of_mem fun 𝔩 h𝔩 hβ𝔩 => ?_
+        obtain ⟨hmax, hℓ𝔩⟩ := (hSl ℓ ℓ.2 𝔩).1 h𝔩
+        have hndvd : ¬ ((ℓ : ℕ) : ℤ) ∣ Q i := by
+          simpa [D] using hℓD
+        obtain ⟨u, v, huv⟩ :=
+          ((Nat.prime_iff_prime_int.mp (hΛp ℓ ℓ.2)).coprime_iff_not_dvd).2 hndvd
+        have hQ𝔩 : ((Q i : ℤ) : 𝓞 F) ∈ 𝔩 := by
+          rw [← hQ i hi]; exact Ideal.mul_mem_left _ _ hβ𝔩
+        have h1 : ((u * ((ℓ : ℕ) : ℤ) + v * Q i : ℤ) : 𝓞 F) ∈ 𝔩 := by
+          push_cast
+          exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hℓ𝔩) (Ideal.mul_mem_left _ _ hQ𝔩)
+        rw [huv, Int.cast_one] at h1
+        exact hmax.ne_top ((Ideal.eq_top_iff_one _).2 h1)
+    rw [hfun] at h
+    have hD : D.card ≤ w := by
+      refine le_trans ?_ (hw i hi)
+      refine Finset.card_le_card_of_injOn (fun ℓ => (ℓ : ℕ)) (fun ℓ hℓ => ?_)
+        (fun a _ b _ hab => Subtype.ext hab)
+      simp only [D, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hℓ
+      exact Finset.mem_filter.2 ⟨ℓ.2, hℓ⟩
+    exact h.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos hD))
+  obtain ⟨c, hcU, hc⟩ := exists_mem_choice_card_mul_ge U hUne T E w hEU hE
   have hcmem : ∀ ℓ : Λ, c ℓ ∈ SΛ ℓ := Fintype.mem_piFinset.1 hcU
   let ω : ℕ → Ideal (𝓞 F) := fun ℓ => if h : ℓ ∈ Λ then c ⟨ℓ, h⟩ else ⊥
   have hω : ∀ ℓ ∈ Λ, (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ := by
     intro ℓ hℓ
     simp only [ω, dite_eq_left_of_eq_true (eq_true hℓ)]
     exact (hSl ℓ hℓ _).1 (hcmem ⟨ℓ, hℓ⟩)
-  refine ⟨ω, hω, T.filter (fun i => c ∈ E i), Finset.filter_subset _ _, hc, ?_⟩
-  intro S hS S' hS' h
   have hT' : ∀ i ∈ T.filter (fun i => c ∈ E i), ∀ ℓ ∈ Λ, β i ∉ ω ℓ := by
     intro i hi ℓ hℓ
     have := (Finset.mem_filter.1 ((Fintype.mem_piFinset.1 (Finset.mem_filter.1 hi).2)
       ⟨ℓ, hℓ⟩)).2
     simpa [ω, dite_eq_left_of_eq_true (eq_true hℓ)] using this
+  refine ⟨ω, hω, T.filter (fun i => c ∈ E i), Finset.filter_subset _ _, hc, hT', ?_⟩
+  intro S hS S' hS' h
   refine prod_Q_eq_of_cross_eq Λ ω (fun ℓ hℓ => ⟨hΛp ℓ hℓ, hω ℓ hℓ⟩)
     (T.filter (fun i => c ∈ E i)) α β (fun i => ((Int.sign (Q i) : ℤ) : 𝓞 F))
     (fun i => (Q i).natAbs)
@@ -1655,6 +1687,187 @@ theorem ncard_kept_alpha_le_six (h2 : Module.finrank ℚ F = 2) (hreal : NumberF
   exact (Set.ncard_le_ncard hsub hfin).trans (ncard_generators_le_six h2 hreal I)
 
 end MemeIdeal
+
+/-! ## Norme d'une racine de ligne dans un corps quadratique -/
+
+section NormeQuadratique
+
+variable {F : Type*} [Field F] [NumberField F]
+
+/-- Dans un corps quadratique galoisien, si `α + β = P`, `α β = Q` et `α ∉ ℚ`, alors
+`N(α) = Q` : le groupe de Galois est `{1, σ}` avec `σ α = β`. -/
+theorem norm_eq_of_quadratic [IsGalois ℚ F] (h2 : Module.finrank ℚ F = 2) (P Q : ℤ)
+    (α β : 𝓞 F) (hP : α + β = (P : 𝓞 F)) (hQ : α * β = (Q : 𝓞 F))
+    (hirr : (α : F) ∉ (algebraMap ℚ F).range) : Algebra.norm ℤ α = Q := by
+  classical
+  have hP' : (α : F) + β = algebraMap ℚ F P := by
+    have h := congrArg (algebraMap (𝓞 F) F) hP
+    rw [map_add, map_intCast] at h
+    rw [map_intCast]; exact h
+  have hQ' : (α : F) * β = algebraMap ℚ F Q := by
+    have h := congrArg (algebraMap (𝓞 F) F) hQ
+    rw [map_mul, map_intCast] at h
+    rw [map_intCast]; exact h
+  obtain ⟨σ, hσ⟩ := exists_algEquiv_swap (P : ℚ) (Q : ℚ) (α : F) (β : F) hP' hQ' hirr
+  have hne : σ ≠ 1 := by
+    intro h
+    rw [h, AlgEquiv.one_apply] at hσ
+    apply hirr
+    refine ⟨(P : ℚ) / 2, ?_⟩
+    rw [map_div₀, ← hP', ← hσ]
+    simp only [map_ofNat]
+    field_simp
+    ring
+  have hcard : Fintype.card (F ≃ₐ[ℚ] F) = 2 := by
+    rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank, h2]
+  have huniv : (Finset.univ : Finset (F ≃ₐ[ℚ] F)) = {1, σ} := by
+    symm
+    refine Finset.eq_of_subset_of_card_le (Finset.subset_univ _) ?_
+    rw [Finset.card_univ, hcard, Finset.card_pair (Ne.symm hne)]
+  have hnorm := Algebra.norm_eq_prod_automorphisms ℚ (α : F)
+  rw [huniv, Finset.prod_pair (Ne.symm hne), AlgEquiv.one_apply, hσ, hQ'] at hnorm
+  have h3 : (Algebra.norm ℚ (α : F)) = (Q : ℚ) := (algebraMap ℚ F).injective hnorm
+  have h4 := Algebra.coe_norm_int (K := F) α
+  rw [h3] at h4
+  exact_mod_cast h4
+
+end NormeQuadratique
+
+/-! ## Le lemme des produits pour les lignes d'un même corps quadratique imaginaire -/
+
+section CorpsFixe
+
+variable {F : Type*} [Field F] [NumberField F]
+
+/-- Dans un corps quadratique imaginaire, les générateurs d'un idéal forment un ensemble fini. -/
+theorem finite_generators (h2 : Module.finrank ℚ F = 2)
+    (hreal : NumberField.InfinitePlace.nrRealPlaces F = 0) (I : Ideal (𝓞 F)) :
+    {x : 𝓞 F | Ideal.span {x} = I}.Finite := by
+  have := finite_units_of_imag_quadratic h2 hreal
+  rcases Set.eq_empty_or_nonempty {x : 𝓞 F | Ideal.span {x} = I} with he | ⟨x0, hx0⟩
+  · rw [he]; exact Set.finite_empty
+  refine Set.Finite.subset (Set.toFinite ((fun u : (𝓞 F)ˣ => x0 * (u : 𝓞 F)) '' Set.univ)) ?_
+  intro x hx
+  obtain ⟨u, hu⟩ := Ideal.span_singleton_eq_span_singleton.1
+    ((show Ideal.span {x0} = I from hx0).trans (show Ideal.span {x} = I from hx).symm)
+  exact ⟨u, Set.mem_univ _, hu⟩
+
+/-- `(|Q| : ℤ) = sign Q · Q`. -/
+theorem natAbs_eq_sign_mul (Q : ℤ) : ((Q.natAbs : ℕ) : ℤ) = Q.sign * Q := by
+  rcases lt_trichotomy Q 0 with h | h | h
+  · rw [Int.sign_eq_neg_one_of_neg h, Int.natCast_natAbs, abs_of_neg h]; ring
+  · subst h; simp
+  · rw [Int.sign_eq_one_of_pos h, Int.natCast_natAbs, abs_of_pos h]; ring
+
+/-- **Le lemme des produits, lignes d'un même corps.** `F` quadratique imaginaire ; lignes de
+Lucas `T` dans `𝓞 F` (`α + β = P`, `α β = Q`, `P, Q` premiers entre eux, `α ∉ ℚ`, `Q ≠ 0`),
+deux lignes distinctes ayant des `α` distincts ; `p^K ∣ U_n(P, Q)` sur chaque ligne ; `β ∉ 𝔓`
+avec `𝔓` au-dessus de `p` ; tailles `≤ c` ; `(2 c^(2k))^(4^k) < p^K` ; `Λ` contient les facteurs
+premiers des `Q` ; `d(∏_S |Q_i|) ≤ δ` pour toute partie de `k` lignes. Alors une partie
+`T' ⊆ T` de taille `≥ |T| / 2^w` (`w` : nombre maximal de facteurs premiers d'un `Q`) vérifie
+`C(|T'|, k) ≤ (6 δ)^k · n`. -/
+theorem choose_le_of_lucas_lines_field {ι : Type*} [IsGalois ℚ F] (h2 : Module.finrank ℚ F = 2)
+    (hreal : NumberField.InfinitePlace.nrRealPlaces F = 0)
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    (T : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 F))
+    (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 F) : F) ∉ (algebraMap ℚ F).range)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0) (hinj : Set.InjOn α T)
+    (hU : ∀ i ∈ T, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (hβ : ∀ i ∈ T, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ T, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ T, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (Λ : Finset ℕ) (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 F)))
+    (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 F) ∈ 𝔩)
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ)
+    (w : ℕ) (hw : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ w)
+    (δ : ℕ) (hδ : ∀ S ∈ T.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∃ T' ⊆ T, T.card ≤ 2 ^ w * T'.card ∧ T'.card.choose k ≤ (6 * δ) ^ k * n := by
+  classical
+  obtain ⟨ω, hω, T', hT'T, hcard, hkept, H⟩ :=
+    exists_places_same_N Λ hΛp Sl hSl T P Q α β hPQ hP hQ hirr hQ0 hΛ w hw
+  have hωp : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ :=
+    fun ℓ hℓ => ⟨hΛp ℓ hℓ, hω ℓ hℓ⟩
+  -- au plus 6 lignes gardées par valeur de `|Q|`
+  have hm : ∀ d, (T'.filter (fun i => (Q i).natAbs = d)).card ≤ 6 := by
+    intro d
+    set A := T'.filter (fun i => (Q i).natAbs = d)
+    rcases A.eq_empty_or_nonempty with hA | ⟨i0, hi0⟩
+    · rw [hA, Finset.card_empty]; omega
+    have hi0T : i0 ∈ T := hT'T (Finset.mem_filter.1 hi0).1
+    have hd : (Q i0).natAbs = d := (Finset.mem_filter.1 hi0).2
+    have hd0 : d ≠ 0 := hd ▸ Int.natAbs_ne_zero.2 (hQ0 i0 hi0T)
+    have hΛd : ∀ q, q.Prime → q ∣ d → q ∈ Λ := fun q hq hqd =>
+      hΛ i0 hi0T q hq (Int.natCast_dvd.2 (hd ▸ hqd))
+    set J := ∏ ℓ ∈ Λ, ω ℓ ^ d.factorization ℓ
+    have hsub : (↑(A.image α) : Set (𝓞 F)) ⊆ {x : 𝓞 F | Ideal.span {x} = J} := by
+      intro x hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hx)
+      obtain ⟨hiT', hid⟩ := Finset.mem_filter.1 hi
+      have hiT := hT'T hiT'
+      have hsign : ((Q i).sign : 𝓞 F) * (Q i).sign = 1 := by
+        rcases (Q i).lt_or_gt_of_ne (hQ0 i hiT) with h1 | h1
+        · rw [Int.sign_eq_neg_one_of_neg h1]; push_cast; ring
+        · rw [Int.sign_eq_one_of_pos h1]; push_cast; ring
+      refine span_eq_prod_places Λ ω hωp d hd0 hΛd (α i) ((Q i).sign * β i) ?_ ?_ ?_
+      · rw [← hid, mul_left_comm, hQ i hiT, ← Int.cast_natCast (R := 𝓞 F), natAbs_eq_sign_mul,
+          Int.cast_mul]
+      · intro ℓ hℓ hmem
+        apply hkept i hiT' ℓ hℓ
+        have := Ideal.mul_mem_left (ω ℓ) ((Q i).sign : 𝓞 F) hmem
+        rwa [← mul_assoc, hsign, one_mul] at this
+      · rw [norm_eq_of_quadratic h2 (P i) (Q i) (α i) (β i) (hP i hiT) (hQ i hiT) (hirr i hiT), hid]
+    have h6 := (Set.ncard_le_ncard hsub (finite_generators h2 hreal J)).trans
+      (ncard_generators_le_six h2 hreal J)
+    rw [Set.ncard_coe_finset, Finset.card_image_of_injOn
+      (hinj.mono fun i hi => hT'T (Finset.mem_filter.1 hi).1)] at h6
+    exact h6
+  have hδ' : ∀ S ∈ T'.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ := fun S hS =>
+    hδ S (Finset.powersetCard_mono hT'T hS)
+  have hr := card_cross_le T' α β Q (fun i hi => hQ0 i (hT'T hi)) H 6 hm k δ hδ'
+  refine ⟨T', hT'T, hcard, ?_⟩
+  exact choose_le_of_lucas_lines_any 𝔓 hp hp𝔓 hK hn T' k P Q α β
+    (fun i hi => hP i (hT'T hi)) (fun i hi => hQ i (hT'T hi))
+    (fun i hi => hU i (hT'T hi)) (fun _ => ⊤) (fun i _ => by
+      rw [IntermediateField.finrank_top', h2])
+    (fun i _ => IntermediateField.mem_top) (fun i _ => IntermediateField.mem_top)
+    (fun i hi => hβ i (hT'T hi)) c hc (fun i hi => hα' i (hT'T hi))
+    (fun i hi => hβ' i (hT'T hi)) hlt _ hr
+
+/-- **Forme finale, lignes d'un même corps.** Sous les hypothèses de
+`choose_le_of_lucas_lines_field`, il existe `M'` avec `|T| ≤ 2^w M'` et
+`(M' + 1 − k)^k ≤ k! (6 δ)^k n` : `|T| ≤ 2^w (k − 1 + (k! (6δ)^k n)^(1/k))`. -/
+theorem card_le_of_lucas_lines_field {ι : Type*} [IsGalois ℚ F] (h2 : Module.finrank ℚ F = 2)
+    (hreal : NumberField.InfinitePlace.nrRealPlaces F = 0)
+    (𝔓 : Ideal (𝓞 F)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 F) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 F) ∉ 𝔓)
+    (T : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 F)
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 F))
+    (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 F) : F) ∉ (algebraMap ℚ F).range)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0) (hinj : Set.InjOn α T)
+    (hU : ∀ i ∈ T, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (hβ : ∀ i ∈ T, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ T, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (α i : F)‖ ≤ c)
+    (hβ' : ∀ i ∈ T, ∀ σ : F →ₐ[ℚ] ℂ, ‖σ (β i : F)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (Λ : Finset ℕ) (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 F)))
+    (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 F) ∈ 𝔩)
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ)
+    (w : ℕ) (hw : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ w)
+    (δ : ℕ) (hδ : ∀ S ∈ T.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∃ M' : ℕ, T.card ≤ 2 ^ w * M' ∧
+      (M' + 1 - k) ^ k ≤ k.factorial * ((6 * δ) ^ k * n) := by
+  obtain ⟨T', -, hcard, hch⟩ := choose_le_of_lucas_lines_field h2 hreal 𝔓 hp hp𝔓 hK hn T k P Q
+    α β hP hQ hPQ hirr hQ0 hinj hU hβ c hc hα' hβ' hlt Λ hΛp Sl hSl hΛ w hw δ hδ
+  exact ⟨T'.card, hcard, pow_le_of_choose_le _ _ _ hch⟩
+
+end CorpsFixe
 
 end Atlas.ProductLemma
 
