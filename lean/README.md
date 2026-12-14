@@ -49,7 +49,7 @@ Fichiers : `AtlasLean/ProductLemma.lean` (l'argument) et `AtlasLean/ProductLemma
 
 |T|^(k·m) ≤ 2^(k·m) · (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · (p+1)^m,
 
-soit |T| ≪_{k,ε} p^(1/k)·X^ε en prenant m grand. C'est le lemme 5.7 du papier, hypothèses comprises. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. La constante est explicite mais très mauvaise (doublement exponentielle en k). Les lignes de B_X avec Q = 1 (au plus trois, P² < 4) sont laissées hors de l'énoncé.
+soit |T| ≪_{k,ε} p^(1/k)·X^ε en prenant m grand. C'est le lemme 5.7 du papier, hypothèses comprises. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. La constante est explicite mais très mauvaise (doublement exponentielle en k).
 
 Le passage de r_p à p^K | U_{p−ε} est dans `AtlasLean/LucasRank.lean` : formule d'addition et divisibilité U_a | U_b pour a | b, τ | n dès que U_n ≡ 0 mod p, et loi de Lucas U_{p−ε} ≡ 0 mod p avec ε donné par D^((p−1)/2) = ±1 (Frobenius dans 𝔽_p[x]/(x² − Px + Q)). Le lemme est appliqué séparément aux deux classes ε = ±1, comme dans le papier ; d'où le facteur 2^(k·m).
 
