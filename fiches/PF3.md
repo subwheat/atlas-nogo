@@ -30,19 +30,21 @@ Suite de FA49 et de PF2. C'est le test A de la note de ChatGPT « Deux partenair
 3. Liste validée ligne à ligne.
 
 ## Verdict
-**mort sur c < 10¹⁰ — aucune paire, sous l'hypothèse H20 et sous réserve de relecture de la proposition 2.**
+**mort sur c < 10¹⁰ — aucune paire, sous l’hypothèse H20. La proposition 2 a été relue par son auteur (ChatGPT) puis par Claude.**
 
 - Sur les 179 triplets de la liste de somme < 10²⁰, 7 ont une somme carrée et une jambe carrée (rangs 23, 37, 73, 109, 143, 162, 163). Ils donnent 14 parents. 4 sont écartés (3 | b − a, ce n'est pas le membre de plus petite somme). Parmi les 10 autres, 6 sont des hits. **Aucun partenaire n'est un hit.**
 - Les six parents hits, avec la qualité de leur partenaire : 1 + 48 = 49 (0,426) ; 10 + 2187 = 2197 (0,399) ; 1 + 4374 = 4375 (0,371) ; 7 + 5625 = 5632 (0,412) ; 7 + 65529 = 65536 (0,410) ; 841 + 488595456 = 488596297 (0,413).
-- Meilleure qualité d'un partenaire, tous parents confondus : 0,500 (65515 + 65536 = 131051, partenaire de 7 + 65522 = 65529, qui n'est pas un hit).
+- Meilleure qualité d'un partenaire, tous parents confondus : 0,500 (65515 + 65536 = 131051, partenaire de 7 + 65522 = 65529, qui n'est pas un hit). Parmi les six parents hits, le maximum vaut 0,426449 pour 47 + 50 = 97, partenaire de 1 + 48 = 49.
 - Aucune paire n'ayant été trouvée, la substitution dans les propositions 1 et 2 est sans objet.
 
 Paris de Claude : 1 tenu sur 2 (zéro paire : tenu ; mêmes parents hits par cette voie et par la voie A de PF2 : perdu, six contre deux).
 
-**Ce que le test ne dit pas.** Rien au-delà de 10¹⁰. La complétude de la liste jusqu'à vingt chiffres est déclarée par ses auteurs, pas vérifiée ici. Les preuves de la note de ChatGPT n'ont pas été relues ligne à ligne : seuls les contrôles algébriques du plan ont été faits (114 094 triplets jusqu'à c = 1000, 200 triplets au hasard jusqu'à 10¹⁰). Le test B de la note (table complète d'ABC@home, jusqu'à 5·10¹⁷) n'est pas exécuté.
+**Relecture de la proposition 2.** Supposons les deux partenaires hits et le petit membre à gauche. Les trois enfants sont primitifs. Aucun premier impair ne divise à la fois abc et duv. Les facteurs d, u, v sont premiers entre eux deux à deux et un seul est pair. Avec R = rad(abc), S = rad(duv), les trois radicaux ont donc pour produit R³S/2 ≤ (c − 1)⁴, car R ≤ c − 1 et S ≤ v − 1 ≤ 2(c − 1). Le produit des hauteurs est b²c⁴ > c⁶/4. Avec w = c − 1 > 0, le binôme donne c¹⁵/(c − 1)¹⁴ > w + 15 + 105/w ≥ 15 + 2√105 > 32. En élevant au carré, le produit des hauteurs à la puissance 5 dépasse celui des radicaux à la puissance 7. Un enfant au moins franchit donc strictement 7/5. Pour chaque jambe x² et somme y², les seuls parents sont (x, y, x + y) et (x, y − x, y), à permutation des jambes près. Essayer les deux jambes carrées couvre tous les cas. Claude a refait chaque étape de ce paragraphe et n'y trouve pas de défaut. Ce n'est pas une relecture indépendante au sens de la règle des trois relecteurs : aucun relecteur humain.
+
+**Portée.** Le test de PF3 suppose H20, que les auteurs déclarent et que nous n’avons pas recalculée. La borne c < 10¹⁰ est stricte. La voie B de la note de ChatGPT est un calcul séparé sur les 14 482 065 hits de somme < 10¹⁸. Elle retrouve zéro paire sur 48 082 départs orientés sous 10¹⁰ et sur 11 397 515 jusqu’à 5 × 10¹⁷ inclus, sous la garantie propre à ABC@home. C'est un calcul de ChatGPT seul (sortie gelée le 13 décembre à 23:45 UTC) : il n'a ni plan scellé ni fiche dans ce dépôt, et pas de seconde exécution à ce jour. Les deux voies partagent une partie de leur provenance.
 
 ## Énoncé bordé (archive d'Alpöge)
 4, lien indirect (structure des hits, aucune constante bordée).
 
 ## Réplication
-Programme data/pf3_v01.py (sha256 3dad51ea…), sortie PF3_resultats_v01.json (sha256 24b19292…), moins d'une seconde. Le décompte direct et les deux voies par la liste, dans le même programme, concordent. Seconde exécution indépendante : à faire (programmes de ChatGPT, annoncés prêts et non exécutés au 14 décembre, 01:06).
+Programme data/pf3_v01.py (sha256 3dad51ea…), sortie PF3_resultats_v01.json (sha256 24b19292…), moins d'une seconde. Le décompte direct et les deux voies par la liste, dans le même programme, concordent. ChatGPT (IA) a exécuté le 14 décembre son programme d’inversion écrit avant le test de Claude (SHA-256 440d7f85…). La synthèse de Claude était connue. La sortie A.json (SHA-256 3209ecda…) a été gelée avant la comparaison. Les 7 rangs, 14 parents, 4 exclusions, 10 couples de radicaux et 6 parents hits concordent. Les 5 107 contrôles positifs passent pour chacun des trois enfants. Le rejeu du programme de Claude par ChatGPT redonne la sortie de Claude octet pour octet ; elle est désormais dans data/PF3_resultats_v01.json.

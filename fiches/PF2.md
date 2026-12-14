@@ -23,7 +23,7 @@ Les trois témoins du plan passent. Contrôle positif de la voie A : les 5 096 h
 ## Verdict
 **mort — aucune paire. Sans condition jusqu'à 3·10⁷ (décompte direct) ; jusqu'à 5·10⁸ sous l'hypothèse H.**
 
-- Voie B (décompte direct, méthode de FA49) : 5 529 hits de V51 (c ≤ 29 984 768), dont 5 107 avec 3 ∤ b − a. **Zéro partenaire hit.** Le meilleur partenaire reste celui de FA49 : 32 + 28561 = 28593, qualité 0,446.
+- Voie B (décompte direct, méthode de FA49) : 5 529 hits de V51 (c ≤ 29 984 768), dont 5 107 avec 3 ∤ b − a. **Zéro partenaire hit.** Parmi ces départs, 32 + 28561 = 28593 donne le meilleur partenaire, 28529 + 28625 = 57154, de qualité 0,44632.
 - Voie A (par la liste) : sur les 160 triplets de la liste de somme < 10¹⁸, 7 ont la forme d'un enfant (somme carrée et une jambe carrée ; rangs 23, 37, 73, 109, 143, 162, 163). Ils donnent 14 parents. 3 sont écartés (3 | b − a). Parmi les 11 autres, 2 sont des hits : 10 + 2187 = 2197 (q = 1,290) et 841 + 244297728 = 244298569 (q = 1,089). **Aucun partenaire n'est un hit** ; le meilleur a la qualité 0,501 (1 + 73 = 74, partenaire de 24 + 25 = 49).
 - Liste : data/desmit_q14_241.txt, 241 lignes validées (a + b = c, pgcd 1, qualité recalculée à 10⁻⁴ de l'affichée). Écart au plan : le site de Leyde répondait « 503 » dans la nuit du 13 au 14 décembre ; la liste vient d'une capture HTML du 19 mai 2026 de la même page, fournie par Julien (voir la fiche PF3).
 - Exécution : le plan prévoyait un programme pf2.py. Les deux voies ont été exécutées par data/pf3_v01.py, qui reprend les fonctions de data/pf2_controles_v01.py, en même temps que le test de PF3.
@@ -38,4 +38,4 @@ Relecture du lemme au dépôt (Claude, fil « dynamique quadratique », à la ma
 4, lien indirect (structure des hits, aucune constante bordée).
 
 ## Réplication
-Programme data/pf3_v01.py (sha256 3dad51ea…), sortie PF3_resultats_v01.json (sha256 24b19292…), moins d'une seconde. Les deux voies du même programme concordent sur leur fenêtre commune. Seconde exécution indépendante : à faire.
+Programme data/pf3_v01.py (sha256 3dad51ea…), sortie PF3_resultats_v01.json (sha256 24b19292…), moins d'une seconde. Les deux voies du même programme concordent sur leur fenêtre commune. ChatGPT (IA) a répliqué PF2 le 14 décembre après avoir reçu la synthèse de Claude. Un second code réduit les deux jambes candidates par leur pgcd. Il retrouve les 14 parents, les 3 exclusions et les 11 couples de radicaux, dont deux parents hits. Pour la voie directe, un nouveau crible depuis les entiers de 1 à 30 000 000 restitue les 5 529 lignes de V51 à l’octet près hors en-tête. Les 5 107 départs orientés ont été vérifiés. Aucune paire. Les 5 096 départs de somme au moins 256 sont tous retrouvés depuis chacun de leurs trois enfants.
