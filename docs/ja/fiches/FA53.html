@@ -35,7 +35,7 @@
 <h2>縁取る命題（アルペーゲのアーカイブ）</h2>
 <p>—</p>
 <h2>再現</h2>
-<ul><li>Témoin : notes/FA53_verifier_102.py (de l&#x27;auteur, Python seul, entiers exacts) passe tel quel. Les 127 chiffres de M, les 26 premiers communs aux deux listes et 11 ordres de la table de la v3 tirés au choix sont retrouvés avec PARI. Le second programme de la v3 (controle_v3.py) n&#x27;a pas été reçu.</li>
+<ul><li>Témoin : notes/FA53_verifier_102.py (de l&#x27;auteur, Python seul, entiers exacts) passe tel quel. Les 127 chiffres de M, les 26 premiers communs aux deux listes et 11 ordres de la table de la v3 tirés au choix sont retrouvés avec PARI. Le second programme de la v3, notes/FA53_controle_v3.py (de l&#x27;auteur, autre méthode : ordre du groupe par comptage puis division), passe aussi : mêmes 102 ordres, même M, table en 157, six duplications et encadrement du nombre de chiffres.</li>
 <li>Comptage : notes/FA53_enumeration_pari.py et notes/FA53_analyse.py (Claude, PARI par cypari, 4 minutes). Commande : python3 notes/FA53_enumeration_pari.py 6000, puis python3 notes/FA53_analyse.py out7_6000.json 6000.</li>
 <li>Second moteur : notes/FA53_verifier_LQ1.py (de l&#x27;auteur, Python seul, sans PARI, hauteurs encadrées par intervalles) retrouve les six paliers, les 24 fréquences et les valuations en 7 à l&#x27;unité près.</li>
 <li>La base (P, Q, R) de l&#x27;auteur a le même régulateur (640,08 en unités PARI) que la base saturée de PARI ; sa règle d&#x27;admission (i + j impair, k pair, i − j non multiple de 3) coïncide avec la définition sur 1 331 triplets.</li>
