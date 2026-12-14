@@ -68,6 +68,7 @@ import Mathlib.RingTheory.Unramified.LocalRing
 import Mathlib.NumberTheory.NumberField.Units.Basic
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 import Mathlib.Tactic.IntervalCases
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import AtlasLean.LucasWieferich
 
 namespace Atlas.ProductLemma
@@ -2452,6 +2453,226 @@ theorem choose_le_of_lucas_lines_closed {ι : Type*} [IsGalois ℚ L]
     exact h1.trans (Nat.pow_le_pow_right two_pos h2)
 
 end BorneRho
+
+/-! ## Borne des diviseurs -/
+
+section Diviseurs
+
+theorem succ_pow_le (a m : ℕ) (hm : 1 ≤ m) : (a + 1) ^ m ≤ m ^ m * 2 ^ a := by
+  set q := a / m
+  have h1 : a + 1 ≤ m * (q + 1) := by
+    have h := Nat.lt_div_mul_add (a := a) (b := m) (by omega)
+    calc a + 1 ≤ q * m + m := h
+      _ = m * (q + 1) := by ring
+  have h2 : q + 1 ≤ 2 ^ q := Nat.lt_two_pow_self
+  have h3 : q * m ≤ a := Nat.div_mul_le_self a m
+  calc (a + 1) ^ m ≤ (m * (q + 1)) ^ m := Nat.pow_le_pow_left h1 m
+    _ = m ^ m * (q + 1) ^ m := mul_pow _ _ _
+    _ ≤ m ^ m * (2 ^ q) ^ m := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h2 m)
+    _ = m ^ m * 2 ^ (q * m) := by rw [← pow_mul]
+    _ ≤ m ^ m * 2 ^ a := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right two_pos h3)
+
+theorem succ_pow_le_of_large (a m p : ℕ) (hp : 2 ^ m ≤ p) : (a + 1) ^ m ≤ p ^ a := by
+  calc (a + 1) ^ m ≤ (2 ^ a) ^ m := Nat.pow_le_pow_left Nat.lt_two_pow_self m
+    _ = (2 ^ m) ^ a := by rw [← pow_mul, ← pow_mul, mul_comm]
+    _ ≤ p ^ a := Nat.pow_le_pow_left hp a
+
+open Finset in
+/-- **Borne des diviseurs.** `d(n)^m ≤ m^(m·2^m) · n`, donc `d(n) ≤ C_m n^(1/m)`. -/
+theorem card_divisors_pow_le (n m : ℕ) (hn : n ≠ 0) (hm : 1 ≤ m) :
+    (#n.divisors) ^ m ≤ m ^ (m * 2 ^ m) * n := by
+  classical
+  rw [Nat.card_divisors hn, ← Finset.prod_pow]
+  set c : ℕ → ℕ := fun p => if p < 2 ^ m then m ^ m else 1
+  have hfac : ∀ p ∈ n.primeFactors, (n.factorization p + 1) ^ m ≤ c p * p ^ n.factorization p := by
+    intro p hp
+    have hp2 := (Nat.prime_of_mem_primeFactors hp).two_le
+    by_cases hsmall : p < 2 ^ m
+    · simp only [c, if_pos hsmall]
+      exact (succ_pow_le _ m hm).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hp2 _))
+    · simp only [c, if_neg hsmall, one_mul]
+      exact succ_pow_le_of_large _ m p (by omega)
+  have hprod : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
+    have := Nat.prod_factorization_pow_eq_self hn
+    rwa [Finsupp.prod, Nat.support_factorization] at this
+  have hc : ∏ p ∈ n.primeFactors, c p ≤ m ^ (m * 2 ^ m) := by
+    have hsplit : ∏ p ∈ n.primeFactors, c p =
+        (m ^ m) ^ (n.primeFactors.filter (· < 2 ^ m)).card := by
+      rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
+    rw [hsplit, pow_mul]
+    apply Nat.pow_le_pow_right (Nat.one_le_pow _ _ (by omega))
+    calc (n.primeFactors.filter (· < 2 ^ m)).card ≤ (Finset.range (2 ^ m)).card :=
+          Finset.card_le_card fun p hp => Finset.mem_range.2 (Finset.mem_filter.1 hp).2
+      _ = 2 ^ m := Finset.card_range _
+  calc ∏ p ∈ n.primeFactors, (n.factorization p + 1) ^ m
+      ≤ ∏ p ∈ n.primeFactors, c p * p ^ n.factorization p := Finset.prod_le_prod hfac
+    _ = (∏ p ∈ n.primeFactors, c p) * ∏ p ∈ n.primeFactors, p ^ n.factorization p :=
+        Finset.prod_mul_distrib
+    _ ≤ m ^ (m * 2 ^ m) * n := by rw [hprod]; exact Nat.mul_le_mul_right _ hc
+
+open Finset in
+/-- `2^ω(n) ≤ d(n)`. -/
+theorem two_pow_card_primeFactors_le (n : ℕ) (hn : n ≠ 0) :
+    2 ^ n.primeFactors.card ≤ #n.divisors := by
+  rw [Nat.card_divisors hn, ← Finset.prod_const]
+  exact Finset.prod_le_prod fun p hp => by
+    have := (Nat.mem_primeFactors.1 hp)
+    have : 1 ≤ n.factorization p := (Nat.Prime.factorization_pos_of_dvd this.1 hn this.2.1)
+    omega
+
+end Diviseurs
+
+/-! ## Forme analytique : `|T| ≪ n^(1/k) X^(o(1))` -/
+
+section FormeAnalytique
+
+variable {L : Type*} [Field L] [NumberField L]
+
+/-- Les idéaux maximaux de `𝓞 L` au-dessus d'un premier `ℓ` sont en nombre fini. -/
+theorem finite_maximal_over {ℓ : ℕ} (hℓ : ℓ.Prime) :
+    {𝔩 : Ideal (𝓞 L) | 𝔩.IsMaximal ∧ (ℓ : 𝓞 L) ∈ 𝔩}.Finite := by
+  have hI : Ideal.span {(ℓ : 𝓞 L)} ≠ 0 := by
+    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
+    exact_mod_cast hℓ.ne_zero
+  refine ((Ideal.finite_factors hI).image IsDedekindDomain.HeightOneSpectrum.asIdeal).subset ?_
+  rintro 𝔩 ⟨hmax, hm⟩
+  have hbot : 𝔩 ≠ ⊥ := by
+    intro hb; rw [hb] at hm
+    exact (by exact_mod_cast hℓ.ne_zero : (ℓ : 𝓞 L) ≠ 0) ((Submodule.mem_bot _).1 hm)
+  refine ⟨⟨𝔩, hmax.isPrime, hbot⟩, ?_, rfl⟩
+  show 𝔩 ∣ Ideal.span {(ℓ : 𝓞 L)}
+  rw [Ideal.dvd_iff_le, Ideal.span_singleton_le_iff_mem]
+  exact hm
+
+/-- `Y^k ≤ 2^k (k^k + k!) A^k n` dès que `(Y + 1 − k)^k ≤ k! A^k n`, `A, n ≥ 1`. -/
+theorem pow_le_of_shift (k Y A n : ℕ) (hA : 1 ≤ A) (hn : 1 ≤ n)
+    (h : (Y + 1 - k) ^ k ≤ k.factorial * (A ^ k * n)) :
+    Y ^ k ≤ 2 ^ k * (k ^ k + k.factorial) * A ^ k * n := by
+  set Z := Y + 1 - k
+  have hY : Y ≤ 2 * max k Z := by omega
+  have h1 : Y ^ k ≤ 2 ^ k * (k ^ k + Z ^ k) := by
+    calc Y ^ k ≤ (2 * max k Z) ^ k := Nat.pow_le_pow_left hY k
+      _ = 2 ^ k * (max k Z) ^ k := mul_pow _ _ _
+      _ ≤ 2 ^ k * (k ^ k + Z ^ k) := by
+          apply Nat.mul_le_mul_left
+          rcases le_total k Z with hkZ | hkZ
+          · rw [max_eq_right hkZ]; omega
+          · rw [max_eq_left hkZ]; omega
+  have hAn : 1 ≤ A ^ k * n := Nat.one_le_iff_ne_zero.2 (by positivity)
+  calc Y ^ k ≤ 2 ^ k * (k ^ k + Z ^ k) := h1
+    _ ≤ 2 ^ k * (k ^ k * (A ^ k * n) + k.factorial * (A ^ k * n)) := by
+        apply Nat.mul_le_mul_left
+        exact Nat.add_le_add (Nat.le_mul_of_pos_right _ hAn) h
+    _ = 2 ^ k * (k ^ k + k.factorial) * A ^ k * n := by ring
+
+/-- **Le lemme des produits, forme analytique.** Mêmes hypothèses que
+`choose_le_of_lucas_lines_closed`, sans `Λ, t, δ`, avec `|Q_i| ≤ X`. Pour tout `m ≥ 1` :
+`|T|^(k m) ≤ C(k, m) · X^(k(k+1)) · n^m`, soit `|T| ≤ C' n^(1/k) X^((k+1)/m)` : comme `m` est
+arbitraire, `|T| ≪_{k,ε} n^(1/k) X^ε`. -/
+theorem card_pow_le_of_lucas_lines {ι : Type*} [IsGalois ℚ L]
+    (𝔓 : Ideal (𝓞 L)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 L) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 L) ∉ 𝔓)
+    (T : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 L)
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 L)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 L))
+    (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 L) : L) ∉ (algebraMap ℚ L).range)
+    (himag : ∀ i ∈ T, NumberField.InfinitePlace.nrRealPlaces
+      (IntermediateField.adjoin ℚ {(α i : L)}) = 0)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0) (hQ1 : ∀ i ∈ T, (Q i).natAbs ≠ 1) (hinj : Set.InjOn α T)
+    (hU : ∀ i ∈ T, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (hβ : ∀ i ∈ T, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (α i : L)‖ ≤ c)
+    (hβ' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (β i : L)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (hk : 1 ≤ k) (hn1 : 1 ≤ n) (X : ℕ) (hX : 1 ≤ X) (hQX : ∀ i ∈ T, (Q i).natAbs ≤ X)
+    (m : ℕ) (hm : 1 ≤ m) :
+    T.card ^ (k * m) ≤ (m ^ (m * 2 ^ m)) ^ (2 * k) * (2 ^ k * (k ^ k + k.factorial)) ^ m *
+      (6 * 2 ^ (2 ^ k)) ^ (m * k) * X ^ (k * (k + 1)) * n ^ m := by
+  classical
+  set Cm := m ^ (m * 2 ^ m)
+  have hCm : 1 ≤ Cm := Nat.one_le_pow _ _ (by omega)
+  -- données arithmétiques
+  let Λ : Finset ℕ := T.biUnion (fun i => (Q i).natAbs.primeFactors)
+  have hΛp : ∀ ℓ ∈ Λ, ℓ.Prime := by
+    intro ℓ hℓ
+    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.1 hℓ
+    exact Nat.prime_of_mem_primeFactors hi
+  have hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ := fun i hi q hq hdvd =>
+    Finset.mem_biUnion.2 ⟨i, hi, Nat.mem_primeFactors.2
+      ⟨hq, Int.natCast_dvd.1 hdvd, Int.natAbs_ne_zero.2 (hQ0 i hi)⟩⟩
+  let Sl : ℕ → Finset (Ideal (𝓞 L)) := fun ℓ =>
+    if h : ℓ.Prime then (finite_maximal_over (L := L) h).toFinset else ∅
+  have hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 L) ∈ 𝔩 := by
+    intro ℓ hℓ 𝔩
+    simp only [Sl, dite_eq_left_of_eq_true (eq_true (hΛp ℓ hℓ)), Set.Finite.mem_toFinset,
+      Set.mem_setOf_eq]
+  let t := T.sup (fun i => (Q i).natAbs.primeFactors.card)
+  have ht : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ t := by
+    intro i hi
+    refine le_trans (Finset.card_le_card fun ℓ hℓ => ?_) (Finset.le_sup (f := fun i =>
+      (Q i).natAbs.primeFactors.card) hi)
+    obtain ⟨hℓΛ, hdvd⟩ := Finset.mem_filter.1 hℓ
+    exact Nat.mem_primeFactors.2 ⟨hΛp ℓ hℓΛ, Int.natCast_dvd.1 hdvd, Int.natAbs_ne_zero.2 (hQ0 i hi)⟩
+  let δ := max 1 ((T.powersetCard k).sup (fun S => (∏ i ∈ S, (Q i).natAbs).divisors.card))
+  have hδ : ∀ S ∈ T.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ := fun S hS =>
+    le_max_of_le_right (Finset.le_sup (f := fun S => (∏ i ∈ S, (Q i).natAbs).divisors.card) hS)
+  obtain ⟨T', -, hcard, hch⟩ := choose_le_of_lucas_lines_closed 𝔓 hp hp𝔓 hK hn T k P Q α β hP hQ
+    hPQ hirr himag hQ0 hQ1 hinj hU hβ c hc hα' hβ' hlt Λ hΛp Sl hSl hΛ t ht δ hδ
+  -- bornes analytiques
+  have h2t : (2 ^ t) ^ m ≤ Cm * X := by
+    rcases T.eq_empty_or_nonempty with hT | hT
+    · have : t = 0 := by simp [t, hT]
+      rw [this]; simp; nlinarith
+    obtain ⟨i, hi, hti⟩ := Finset.exists_mem_eq_sup T hT (fun i => (Q i).natAbs.primeFactors.card)
+    have hQ0' : (Q i).natAbs ≠ 0 := Int.natAbs_ne_zero.2 (hQ0 i hi)
+    calc (2 ^ t) ^ m ≤ ((Q i).natAbs.divisors.card) ^ m := by
+          rw [show t = (Q i).natAbs.primeFactors.card from hti]
+          exact Nat.pow_le_pow_left (two_pow_card_primeFactors_le _ hQ0') m
+      _ ≤ Cm * (Q i).natAbs := card_divisors_pow_le _ m hQ0' hm
+      _ ≤ Cm * X := Nat.mul_le_mul_left _ (hQX i hi)
+  have hδm : δ ^ m ≤ Cm * X ^ k := by
+    have hX1 : 1 ≤ Cm * X ^ k := Nat.one_le_iff_ne_zero.2 (by positivity)
+    rcases (T.powersetCard k).eq_empty_or_nonempty with hT | hT
+    · have : δ = 1 := by simp [δ, hT]
+      rw [this, one_pow]; exact hX1
+    obtain ⟨S, hS, hSeq⟩ := Finset.exists_mem_eq_sup _ hT
+      (fun S => (∏ i ∈ S, (Q i).natAbs).divisors.card)
+    obtain ⟨hST, hSk⟩ := Finset.mem_powersetCard.1 hS
+    have hN0 : ∏ i ∈ S, (Q i).natAbs ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun i hi => Int.natAbs_ne_zero.2 (hQ0 i (hST hi))
+    have hNX : ∏ i ∈ S, (Q i).natAbs ≤ X ^ k := by
+      rw [← hSk, ← Finset.prod_const]
+      exact Finset.prod_le_prod fun i hi => hQX i (hST hi)
+    rcases le_total 1 ((T.powersetCard k).sup (fun S => (∏ i ∈ S, (Q i).natAbs).divisors.card))
+      with h1 | h1
+    · have : δ = (∏ i ∈ S, (Q i).natAbs).divisors.card := by simp only [δ, max_eq_right h1, hSeq]
+      rw [this]
+      exact (card_divisors_pow_le _ m hN0 hm).trans (Nat.mul_le_mul_left _ hNX)
+    · have : δ = 1 := max_eq_left h1
+      rw [this, one_pow]; exact hX1
+  -- conversion
+  set A := 6 * 2 ^ (2 ^ k) * δ
+  have hA : 1 ≤ A := Nat.one_le_iff_ne_zero.2 (by positivity)
+  have hY := pow_le_of_shift k T'.card A n hA hn1
+    (pow_le_of_choose_le _ _ _ (by rw [mul_pow] at hch ⊢; simpa [mul_pow] using hch))
+  have hT1 : T.card ^ k ≤ (2 ^ t) ^ k * (2 ^ k * (k ^ k + k.factorial) * A ^ k * n) := by
+    calc T.card ^ k ≤ (2 ^ t * T'.card) ^ k := Nat.pow_le_pow_left hcard k
+      _ = (2 ^ t) ^ k * T'.card ^ k := mul_pow _ _ _
+      _ ≤ _ := Nat.mul_le_mul_left _ hY
+  have hAm : A ^ m ≤ (6 * 2 ^ (2 ^ k)) ^ m * (Cm * X ^ k) := by
+    rw [mul_pow]; exact Nat.mul_le_mul_left _ hδm
+  generalize 2 ^ k * (k ^ k + k.factorial) = B at hT1 ⊢
+  calc T.card ^ (k * m) = (T.card ^ k) ^ m := pow_mul _ _ _
+    _ ≤ ((2 ^ t) ^ k * (B * A ^ k * n)) ^ m := Nat.pow_le_pow_left hT1 m
+    _ = ((2 ^ t) ^ m) ^ k * B ^ m * (A ^ m) ^ k * n ^ m := by ring
+    _ ≤ (Cm * X) ^ k * B ^ m *
+          ((6 * 2 ^ (2 ^ k)) ^ m * (Cm * X ^ k)) ^ k * n ^ m := by
+        gcongr
+    _ = Cm ^ (2 * k) * B ^ m *
+          (6 * 2 ^ (2 ^ k)) ^ (m * k) * X ^ (k * (k + 1)) * n ^ m := by ring
+
+end FormeAnalytique
 
 end Atlas.ProductLemma
 
