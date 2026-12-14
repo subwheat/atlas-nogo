@@ -2339,5 +2339,119 @@ theorem choose_le_of_lucas_lines_general {ι : Type*} [IsGalois ℚ L]
 
 end General
 
+/-! ## Borne `ρ` : sous-corps de `ℚ(w)` -/
+
+section BorneRho
+
+variable {L : Type*} [Field L] [NumberField L]
+
+/-- **Les sous-corps d'un corps `M` de degré `d`** (dans `L` galoisien) sont en nombre fini, au
+plus `2^d` : `E ↦ Fix(E)` est injectif (Galois) et `Fix(E)` est une réunion de classes de
+`Fix(M)`, dont il y a `[G : Fix(M)] = d`. -/
+theorem ncard_subfields_le [IsGalois ℚ L] (M : IntermediateField ℚ L) :
+    {E : IntermediateField ℚ L | E ≤ M}.Finite ∧
+      {E : IntermediateField ℚ L | E ≤ M}.ncard ≤ 2 ^ Module.finrank ℚ M := by
+  classical
+  set H0 := M.fixingSubgroup
+  let Ψ : IntermediateField ℚ L → Set ((L ≃ₐ[ℚ] L) ⧸ H0) :=
+    fun E => (QuotientGroup.mk : (L ≃ₐ[ℚ] L) → (L ≃ₐ[ℚ] L) ⧸ H0) '' (E.fixingSubgroup : Set _)
+  have hinj : Set.InjOn Ψ {E : IntermediateField ℚ L | E ≤ M} := by
+    intro E1 hE1 E2 hE2 h
+    have key : ∀ {E E' : IntermediateField ℚ L}, E' ≤ M → Ψ E = Ψ E' →
+        E.fixingSubgroup ≤ E'.fixingSubgroup := by
+      intro E E' hE' hΨ σ hσ
+      have : (σ : (L ≃ₐ[ℚ] L) ⧸ H0) ∈ Ψ E' := hΨ ▸ ⟨σ, hσ, rfl⟩
+      obtain ⟨τ, hτ, hτσ⟩ := this
+      have hmem : τ⁻¹ * σ ∈ H0 := QuotientGroup.eq.1 hτσ
+      have hH0 : H0 ≤ E'.fixingSubgroup := IntermediateField.fixingSubgroup_le hE'
+      have := E'.fixingSubgroup.mul_mem hτ (hH0 hmem)
+      rwa [mul_inv_cancel_left] at this
+    have hfix : E1.fixingSubgroup = E2.fixingSubgroup :=
+      le_antisymm (key hE2 h) (key hE1 h.symm)
+    rw [← IsGalois.fixedField_fixingSubgroup E1, ← IsGalois.fixedField_fixingSubgroup E2, hfix]
+  have hfin : {E : IntermediateField ℚ L | E ≤ M}.Finite :=
+    Set.Finite.of_finite_image (Set.toFinite _) hinj
+  refine ⟨hfin, ?_⟩
+  have hcard : Nat.card (Set ((L ≃ₐ[ℚ] L) ⧸ H0)) = 2 ^ Module.finrank ℚ M := by
+    have hidx : Module.finrank ℚ M = H0.index := IntermediateField.finrank_eq_fixingSubgroup_index L M
+    rw [hidx, Subgroup.index, Nat.card_eq_fintype_card, Fintype.card_set, Nat.card_eq_fintype_card]
+  calc {E : IntermediateField ℚ L | E ≤ M}.ncard
+      = (Ψ '' {E : IntermediateField ℚ L | E ≤ M}).ncard := hinj.ncard_image.symm
+    _ ≤ (Set.univ : Set (Set ((L ≃ₐ[ℚ] L) ⧸ H0))).ncard :=
+        Set.ncard_le_ncard (Set.subset_univ _) (Set.toFinite _)
+    _ = 2 ^ Module.finrank ℚ M := by rw [Set.ncard_univ, hcard]
+
+/-- `[ℚ(w) : ℚ] ≤ 2^|S|` pour `w = ∏_S α_i/β_i`, `α_i, β_i` dans des corps de degré `≤ 2`. -/
+theorem finrank_adjoin_prod_le {ι : Type*} (S : Finset ι) (f : ι → IntermediateField ℚ L)
+    (a b : ι → L) (hf : ∀ i ∈ S, Module.finrank ℚ (f i) ≤ 2) (ha : ∀ i ∈ S, a i ∈ f i)
+    (hb : ∀ i ∈ S, b i ∈ f i) :
+    Module.finrank ℚ (IntermediateField.adjoin ℚ {∏ i ∈ S, a i / b i}) ≤ 2 ^ S.card := by
+  classical
+  have hle : IntermediateField.adjoin ℚ {∏ i ∈ S, a i / b i} ≤ S.sup f := by
+    rw [IntermediateField.adjoin_simple_le_iff]
+    refine (S.sup f).prod_mem fun i hi => (S.sup f).div_mem ?_ ?_
+    · exact (Finset.le_sup (f := f) hi) (ha i hi)
+    · exact (Finset.le_sup (f := f) hi) (hb i hi)
+  exact (IntermediateField.finrank_le_of_le_right hle).trans (finrank_sup_le_two_pow f S hf)
+
+/-- **Le lemme des produits, forme sans hypothèse sur `ρ`.** Mêmes hypothèses que
+`choose_le_of_lucas_lines_general`, sans `Φ, ρ` : `ρ = 2^(2^k)` est démontré
+(`ncard_subfields_le`, `finrank_adjoin_prod_le`). Conclusion :
+`C(|T'|, k) ≤ (6 · 2^(2^k) · δ)^k · n` avec `|T| ≤ 2^t |T'|`. -/
+theorem choose_le_of_lucas_lines_closed {ι : Type*} [IsGalois ℚ L]
+    (𝔓 : Ideal (𝓞 L)) [h𝔓 : 𝔓.IsMaximal] {p : ℕ} (hp : p.Prime) (hp𝔓 : (p : 𝓞 L) ∈ 𝔓)
+    {K : ℕ} (hK : K ≠ 0) {n : ℕ} (hn : (n : 𝓞 L) ∉ 𝔓)
+    (T : Finset ι) (k : ℕ) (P Q : ι → ℤ) (α β : ι → 𝓞 L)
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 L)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 L))
+    (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 L) : L) ∉ (algebraMap ℚ L).range)
+    (himag : ∀ i ∈ T, NumberField.InfinitePlace.nrRealPlaces
+      (IntermediateField.adjoin ℚ {(α i : L)}) = 0)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0) (hQ1 : ∀ i ∈ T, (Q i).natAbs ≠ 1) (hinj : Set.InjOn α T)
+    (hU : ∀ i ∈ T, (p : ℤ) ^ K ∣ Atlas.LucasWieferich.U (P i) (Q i) n)
+    (hβ : ∀ i ∈ T, β i ∉ 𝔓)
+    (c : ℝ) (hc : 1 ≤ c)
+    (hα' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (α i : L)‖ ≤ c)
+    (hβ' : ∀ i ∈ T, ∀ σ : L →ₐ[ℚ] ℂ, ‖σ (β i : L)‖ ≤ c)
+    (hlt : (2 * c ^ (2 * k)) ^ 4 ^ k < ((p ^ K : ℕ) : ℝ))
+    (Λ : Finset ℕ) (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 L)))
+    (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 L) ∈ 𝔩)
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ)
+    (t : ℕ) (ht : ∀ i ∈ T, (Λ.filter (fun ℓ : ℕ => (ℓ : ℤ) ∣ Q i)).card ≤ t)
+    (δ : ℕ) (hδ : ∀ S ∈ T.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∃ T' ⊆ T, T.card ≤ 2 ^ t * T'.card ∧
+      T'.card.choose k ≤ (6 * 2 ^ (2 ^ k) * δ) ^ k * n := by
+  classical
+  have hPL : ∀ i ∈ T, (α i : L) + β i = P i := fun i hi => by
+    have := congrArg (algebraMap (𝓞 L) L) (hP i hi); simpa using this
+  have hQL : ∀ i ∈ T, (α i : L) * β i = Q i := fun i hi => by
+    have := congrArg (algebraMap (𝓞 L) L) (hQ i hi); simpa using this
+  let f : ι → IntermediateField ℚ L := fun i => IntermediateField.adjoin ℚ {(α i : L)}
+  have hαf : ∀ i, (α i : L) ∈ f i := fun i => IntermediateField.mem_adjoin_simple_self ℚ _
+  have hβf : ∀ i ∈ T, (β i : L) ∈ f i := fun i hi => by
+    have : (β i : L) = P i - α i := by rw [← hPL i hi]; ring
+    rw [this]
+    exact (f i).sub_mem (by simpa using (f i).intCast_mem (P i)) (hαf i)
+  let wS : Finset ι → L := fun S => ∏ i ∈ S, (α i : L) / β i
+  let Φ : Finset ι → Finset (IntermediateField ℚ L) := fun S =>
+    (ncard_subfields_le (IntermediateField.adjoin ℚ {wS S})).1.toFinset
+  refine choose_le_of_lucas_lines_general 𝔓 hp hp𝔓 hK hn T k P Q α β hP hQ hPQ hirr himag hQ0 hQ1
+    hinj hU hβ c hc hα' hβ' hlt Λ hΛp Sl hSl hΛ t ht (2 ^ (2 ^ k)) Φ ?_ ?_ δ hδ
+  · intro S _ E _ hE
+    simp only [Φ, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+    exact hE
+  · intro S hS
+    obtain ⟨hST, hSk⟩ := Finset.mem_powersetCard.1 hS
+    have h1 := (ncard_subfields_le (IntermediateField.adjoin ℚ {wS S})).2
+    have h2 : Module.finrank ℚ (IntermediateField.adjoin ℚ {wS S}) ≤ 2 ^ k := by
+      rw [← hSk]
+      exact finrank_adjoin_prod_le S f (fun i => (α i : L)) (fun i => (β i : L))
+        (fun i hi => (finrank_adjoin_eq_two (P i) (Q i) _ _ (hPL i (hST hi)) (hQL i (hST hi))
+          (hirr i (hST hi))).le) (fun i _ => hαf i) (fun i hi => hβf i (hST hi))
+    rw [Set.ncard_eq_toFinset_card _ (ncard_subfields_le _).1] at h1
+    exact h1.trans (Nat.pow_le_pow_right two_pos h2)
+
+end BorneRho
+
 end Atlas.ProductLemma
 
