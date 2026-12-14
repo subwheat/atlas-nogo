@@ -1,3 +1,4 @@
 import AtlasLean.LucasWieferich
 import AtlasLean.ProductLemma
+import AtlasLean.LucasRank
 import AtlasLean.ProductLemmaFinal

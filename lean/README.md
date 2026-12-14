@@ -45,11 +45,13 @@ Le résultat est connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 
 Fichiers : `AtlasLean/ProductLemma.lean` (l'argument) et `AtlasLean/ProductLemmaFinal.lean` (l'énoncé à partir des entiers). Aucun `sorry`, mêmes trois axiomes standard.
 
-**Énoncé final** (`Atlas.ProductLemmaFinal.lemma_5_7`) : soit p premier, k, m ≥ 1, 2 ≤ X < p⁴, n ≥ 1 avec p ∤ n, et T un ensemble fini de couples d'entiers (P, Q) tels que P² − 4Q < 0, pgcd(P, Q) = 1, 2 ≤ Q ≤ X, p ∤ Q et p^(5(k+1)·4^k) | U_n(P, Q). Alors
+**Énoncé final** (`Atlas.ProductLemmaFinal.lemma_5_7_rank`) : soit p premier impair, k, m ≥ 1, 2 ≤ X < p⁴, et T un ensemble fini de couples d'entiers (P, Q) tels que P² − 4Q < 0, pgcd(P, Q) = 1, 2 ≤ Q ≤ X, p ∤ Q·D, et dont le rang d'apparition τ de p vérifie r_p = v_p(U_τ) ≥ K = 5(k+1)·4^k. Alors
 
-|T|^(k·m) ≤ (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · n^m,
+|T|^(k·m) ≤ 2^(k·m) · (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · (p+1)^m,
 
-soit |T| ≪_{k,ε} n^(1/k)·X^ε en prenant m grand. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. Avec n = p − (D/p) (ou le rang d'apparition), c'est la borne M ≪ p^(1/k)·X^(o(1)) du papier. La constante est explicite mais très mauvaise (doublement exponentielle en k).
+soit |T| ≪_{k,ε} p^(1/k)·X^ε en prenant m grand. C'est le lemme 5.7 du papier, hypothèses comprises. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. La constante est explicite mais très mauvaise (doublement exponentielle en k). Les lignes de B_X avec Q = 1 (au plus trois, P² < 4) sont laissées hors de l'énoncé.
+
+Le passage de r_p à p^K | U_{p−ε} est dans `AtlasLean/LucasRank.lean` : formule d'addition et divisibilité U_a | U_b pour a | b, τ | n dès que U_n ≡ 0 mod p, et loi de Lucas U_{p−ε} ≡ 0 mod p avec ε donné par D^((p−1)/2) = ±1 (Frobenius dans 𝔽_p[x]/(x² − Px + Q)). Le lemme est appliqué séparément aux deux classes ε = ±1, comme dans le papier ; d'où le facteur 2^(k·m).
 
 Les briques, dans l'ordre de la preuve :
 
@@ -85,9 +87,10 @@ Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nom
 
 - `ncard_subfields_le`, `finrank_adjoin_prod_le`, `choose_le_of_lucas_lines_closed` (borne ρ) : un corps de nombres M a au plus 2^[M:ℚ] sous-corps ; ℚ(w) est de degré ≤ 2^k, d'où ρ ≤ 2^(2^k) (plus faible que 2^k − 1, mais suffisant : c'est une constante en k).
 - `succ_pow_le`, `card_divisors_pow_le`, `two_pow_card_primeFactors_le`, `card_pow_le_of_lucas_lines` (partie analytique) : d(N)^m ≤ m^(m·2^m)·N et 2^ω(Q) ≤ d(Q), d'où la forme |T|^(k m) ≤ C·X^(k(k+1))·n^m.
-- `ProductLemmaFinal.lean` : `isIntegral_of_root`, `not_rat_of_root`, `nrRealPlaces_eq_zero_of_root`, `normSq_of_root`, `norm_le_of_root`, `exists_root_in_splittingField`, `card_pow_le_of_roots`, `card_pow_le_of_integer_lines`, `lemma_5_7` (branchement sur les entiers).
+- `LucasRank.lean` : `U_add`, `U_dvd_U_mul`, `U_dvd_U_of_dvd`, `rank_dvd`, `U_p_sub_eps`, `pow_dvd_U_p_sub_eps` (de r_p ≥ K à p^K | U_{p−ε}).
+- `ProductLemmaFinal.lean` : `isIntegral_of_root`, `not_rat_of_root`, `nrRealPlaces_eq_zero_of_root`, `normSq_of_root`, `norm_le_of_root`, `exists_root_in_splittingField`, `card_pow_le_of_roots`, `card_pow_le_of_integer_lines`, `lemma_5_7`, `lemma_5_7_rank` (branchement sur les entiers).
 
-Ce qui reste hors Lean : seulement le lien, dans le papier, entre la définition de r_p et la divisibilité p^K | U_n (c'est une définition), et le passage de la forme |T|^(k m) ≤ C·X^(k(k+1))·n^m à la notation ≪ (une racine k m-ième).
+Ce qui reste hors Lean : le passage de la forme |T|^(k m) ≤ C·X^(k(k+1))·(p+1)^m à la notation ≪ (une racine k m-ième), et la lecture de l'énoncé Lean comme le lemme 5.7 (B_X, notations). L'argument lui-même est vérifié de bout en bout.
 
 Le fichier importe aussi la théorie de la ramification et des discriminants de Mathlib : sans cache, environ 7 300 modules.
 

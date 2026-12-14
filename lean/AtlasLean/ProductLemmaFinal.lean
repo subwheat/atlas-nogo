@@ -15,12 +15,16 @@ Puis il applique `Atlas.ProductLemma.card_pow_le_of_lucas_lines`.
 
 `lemma_5_7` : avec K = 5(k+1)·4^k, p⁴ > X ≥ 2, p ∤ n et p^K | U_n(P, Q) sur chaque ligne,
   |T|^(k m) ≤ C(k, m) · X^(k(k+1)) · n^m   pour tout m ≥ 1,
-soit |T| ≪_{k,ε} n^(1/k) X^ε. Pour n = p − (D/p) c'est la borne M ≪ p^(1/k) X^(o(1)) du papier.
+soit |T| ≪_{k,ε} n^(1/k) X^ε.
+`lemma_5_7_rank` : la même borne sous l'hypothèse du papier, r_p = v_p(U_τ) ≥ K (τ rang
+d'apparition, p impair, p ∤ Q D), avec n = p − ε dans chacune des classes ε = (D/p) = ±1
+(passage par `LucasRank.lean`) : |T|^(k m) ≤ 2^(k m) C(k, m) X^(k(k+1)) (p+1)^m.
 Aucun `sorry`, aucun axiome ajouté.
 -/
 import AtlasLean.ProductLemma
 import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.FieldTheory.Normal.Basic
+import AtlasLean.LucasRank
 
 open Polynomial NumberField ComplexConjugate
 
@@ -285,5 +289,68 @@ theorem lemma_5_7 (T : Finset (ℤ × ℤ))
           rw [mul_assoc]; exact Nat.mul_le_mul_right _ (by norm_num)
   exact card_pow_le_of_integer_lines T hp (by positivity) hn1 hpn k hk X (by omega) m hm hD hPQ
     hQ2 hQX hpQ hU hlt
+
+/-- **Lemme 5.7 du papier, à partir de r_p.** Pour p premier impair avec p⁴ > X ≥ 2, k, m ≥ 1,
+et des lignes (P, Q) imaginaires, primitives, 2 ≤ Q ≤ X, p ∤ Q D, dont le rang d'apparition τ
+vérifie r_p = v_p(U_τ) ≥ K = 5(k+1)4^k :
+  |T|^(k m) ≤ 2^(k m) · C(k, m) · X^(k(k+1)) · (p+1)^m,
+soit |T| ≪_{k,ε} p^(1/k) X^ε. Les deux classes ε = (D/p) = ±1 sont traitées séparément, avec
+n = p − ε, comme dans le papier. -/
+theorem lemma_5_7_rank (T : Finset (ℤ × ℤ)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (k : ℕ) (hk : 1 ≤ k) (X : ℕ) (hX : 2 ≤ X) (hXp : X < p ^ 4) (m : ℕ) (hm : 1 ≤ m)
+    (hD : ∀ x ∈ T, x.1 ^ 2 - 4 * x.2 < 0) (hPQ : ∀ x ∈ T, IsCoprime x.1 x.2)
+    (hQ2 : ∀ x ∈ T, 2 ≤ x.2) (hQX : ∀ x ∈ T, x.2 ≤ X) (hpQ : ∀ x ∈ T, ¬ (p : ℤ) ∣ x.2)
+    (hpD : ∀ x ∈ T, ¬ (p : ℤ) ∣ x.1 ^ 2 - 4 * x.2)
+    (hr : ∀ x ∈ T, ∃ τ, Atlas.LucasWieferich.IsRank (x.1 : ZMod p) (x.2 : ZMod p) τ ∧
+      (p : ℤ) ^ (5 * (k + 1) * 4 ^ k) ∣ Atlas.LucasWieferich.U x.1 x.2 τ) :
+    T.card ^ (k * m) ≤ 2 ^ (k * m) * ((m ^ (m * 2 ^ m)) ^ (2 * k) *
+      (2 ^ k * (k ^ k + k.factorial)) ^ m * (6 * 2 ^ (2 ^ k)) ^ (m * k) * X ^ (k * (k + 1)) *
+      (p + 1) ^ m) := by
+  classical
+  haveI : Fact p.Prime := ⟨hp⟩
+  set Kk := 5 * (k + 1) * 4 ^ k
+  set Cst := (m ^ (m * 2 ^ m)) ^ (2 * k) * (2 ^ k * (k ^ k + k.factorial)) ^ m *
+    (6 * 2 ^ (2 ^ k)) ^ (m * k) * X ^ (k * (k + 1))
+  let e : ℤ × ℤ → ZMod p := fun x => (((x.1 ^ 2 - 4 * x.2 : ℤ)) : ZMod p) ^ (p / 2)
+  let T₁ := T.filter (fun x => e x = 1)
+  let T₂ := T.filter (fun x => ¬ e x = 1)
+  have hp2le := hp.two_le
+  have hdiv1 : ¬ p ∣ p - 1 := fun h => by
+    have := Nat.le_of_dvd (by omega) h; omega
+  have hdiv2 : ¬ p ∣ p + 1 := fun h => by
+    have := (Nat.dvd_add_right (dvd_refl p)).1 h
+    have := Nat.le_of_dvd (by norm_num) this; omega
+  have hb1 : T₁.card ^ (k * m) ≤ Cst * (p + 1) ^ m := by
+    have h := lemma_5_7 T₁ hp (n := p - 1) (by omega) hdiv1 k hk X hX hXp m hm
+      (fun x hx => hD x (Finset.mem_filter.1 hx).1) (fun x hx => hPQ x (Finset.mem_filter.1 hx).1)
+      (fun x hx => hQ2 x (Finset.mem_filter.1 hx).1) (fun x hx => hQX x (Finset.mem_filter.1 hx).1)
+      (fun x hx => hpQ x (Finset.mem_filter.1 hx).1) (fun x hx => by
+        obtain ⟨hxT, hex⟩ := Finset.mem_filter.1 hx
+        obtain ⟨τ, hτ, hK⟩ := hr x hxT
+        exact (Atlas.LucasRank.pow_dvd_U_p_sub_eps p hp2 x.1 x.2 (hpQ x hxT) (hpD x hxT)
+          hτ hK).1 hex)
+    exact h.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) m))
+  have hb2 : T₂.card ^ (k * m) ≤ Cst * (p + 1) ^ m := by
+    exact lemma_5_7 T₂ hp (n := p + 1) (by omega) hdiv2 k hk X hX hXp m hm
+      (fun x hx => hD x (Finset.mem_filter.1 hx).1) (fun x hx => hPQ x (Finset.mem_filter.1 hx).1)
+      (fun x hx => hQ2 x (Finset.mem_filter.1 hx).1) (fun x hx => hQX x (Finset.mem_filter.1 hx).1)
+      (fun x hx => hpQ x (Finset.mem_filter.1 hx).1) (fun x hx => by
+        obtain ⟨hxT, hex⟩ := Finset.mem_filter.1 hx
+        obtain ⟨τ, hτ, hK⟩ := hr x hxT
+        have hD0 : (((x.1 ^ 2 - 4 * x.2 : ℤ)) : ZMod p) ≠ 0 := fun h =>
+          hpD x hxT ((ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 h)
+        have hneg : e x = -1 := (ZMod.pow_div_two_eq_neg_one_or_one p hD0).resolve_left hex
+        exact (Atlas.LucasRank.pow_dvd_U_p_sub_eps p hp2 x.1 x.2 (hpQ x hxT) (hpD x hxT)
+          hτ hK).2 hneg)
+  have hsplit : T.card = T₁.card + T₂.card := (Finset.card_filter_add_card_filter_not _).symm
+  have hmax : T.card ≤ 2 * max T₁.card T₂.card := by
+    rw [hsplit]; omega
+  calc T.card ^ (k * m) ≤ (2 * max T₁.card T₂.card) ^ (k * m) := Nat.pow_le_pow_left hmax _
+    _ = 2 ^ (k * m) * (max T₁.card T₂.card) ^ (k * m) := mul_pow _ _ _
+    _ ≤ 2 ^ (k * m) * (Cst * (p + 1) ^ m) := by
+        apply Nat.mul_le_mul_left
+        rcases le_total T₁.card T₂.card with h | h
+        · rw [max_eq_right h]; exact hb2
+        · rw [max_eq_left h]; exact hb1
 
 end Atlas.ProductLemmaFinal
