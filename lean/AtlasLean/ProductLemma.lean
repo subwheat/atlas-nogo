@@ -1869,5 +1869,182 @@ theorem card_le_of_lucas_lines_field {ι : Type*} [IsGalois ℚ F] (h2 : Module.
 
 end CorpsFixe
 
+/-! ## Comptage par couple (corps, `Q`) -/
+
+section ComptageCorps
+
+/-- **Comptage à `N` fixé, par étiquettes.** Chaque ligne porte une étiquette `f i` (son corps).
+Si au plus `m` lignes partagent un même couple (étiquette, `Q`), le nombre de parties de `k`
+lignes de produit `N ≠ 0` dont toutes les étiquettes sont dans `Φ` est au plus
+`(m · |Φ| · d(N))^k`. -/
+theorem card_same_N_le_labels {ι φ : Type*} [DecidableEq ι] [DecidableEq φ] (T : Finset ι)
+    (Q : ι → ℕ) (f : ι → φ) (m : ℕ)
+    (hm : ∀ d a, (T.filter (fun i => Q i = d ∧ f i = a)).card ≤ m) (Φ : Finset φ) (k N : ℕ)
+    (hN : N ≠ 0) :
+    ((T.powersetCard k).filter (fun S => ∏ i ∈ S, Q i = N ∧ ∀ i ∈ S, f i ∈ Φ)).card ≤
+      (m * Φ.card * N.divisors.card) ^ k := by
+  classical
+  set D := T.filter (fun i => Q i ∣ N ∧ f i ∈ Φ)
+  have hsub : (T.powersetCard k).filter (fun S => ∏ i ∈ S, Q i = N ∧ ∀ i ∈ S, f i ∈ Φ) ⊆
+      D.powersetCard k := by
+    intro S hS
+    obtain ⟨hS1, hS2, hS3⟩ := Finset.mem_filter.1 hS
+    obtain ⟨hST, hSk⟩ := Finset.mem_powersetCard.1 hS1
+    refine Finset.mem_powersetCard.2 ⟨fun i hi => Finset.mem_filter.2 ⟨hST hi, ?_, hS3 i hi⟩, hSk⟩
+    rw [← hS2]; exact Finset.dvd_prod_of_mem _ hi
+  have hD : D.card ≤ m * Φ.card * N.divisors.card := by
+    have h1 : D.card = ∑ p ∈ N.divisors ×ˢ Φ, (D.filter (fun i => (Q i, f i) = p)).card :=
+      Finset.card_eq_sum_card_fiberwise fun i hi => by
+        obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hi
+        exact Finset.mem_product.2 ⟨Nat.mem_divisors.2 ⟨h1, hN⟩, h2⟩
+    rw [h1]
+    calc ∑ p ∈ N.divisors ×ˢ Φ, (D.filter (fun i => (Q i, f i) = p)).card
+        ≤ ∑ p ∈ N.divisors ×ˢ Φ, m := Finset.sum_le_sum fun p _ => by
+          refine (Finset.card_le_card fun i hi => ?_).trans (hm p.1 p.2)
+          obtain ⟨hiD, hip⟩ := Finset.mem_filter.1 hi
+          exact Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hiD).1, by rw [← hip], by rw [← hip]⟩
+      _ = m * Φ.card * N.divisors.card := by
+          rw [Finset.sum_const, Finset.card_product, smul_eq_mul]; ring
+  calc _ ≤ (D.powersetCard k).card := Finset.card_le_card hsub
+    _ = D.card.choose k := Finset.card_powersetCard _ _
+    _ ≤ D.card ^ k := Nat.choose_le_pow _ _
+    _ ≤ _ := Nat.pow_le_pow_left hD _
+
+open Classical in
+/-- **Borne `r` pour des lignes dans des corps différents.** Sur les lignes gardées `T'` :
+l'égalité croisée force le même `N` (`exists_places_same_N`) ; au plus `m` lignes partagent un
+même couple (corps, `|Q|`) (`m = 6`, `ncard_kept_alpha_le_six`) ; et les corps des lignes d'une
+partie `S'` en égalité croisée avec `S` sont pris dans un ensemble `Φ S` d'au plus `ρ` corps
+(théorie de Galois : `ℚ(w)` détermine les corps). Alors `r = (m ρ δ)^k`. -/
+theorem card_cross_le_labels {ι R φ : Type*} [CommMonoid R] [DecidableEq ι] [DecidableEq φ]
+    (T' : Finset ι) (α β : ι → R) (Q : ι → ℤ) (f : ι → φ) (hQ0 : ∀ i ∈ T', Q i ≠ 0)
+    (H : ∀ S ⊆ T', ∀ S' ⊆ T',
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
+        ∏ i ∈ S, (Q i).natAbs = ∏ i ∈ S', (Q i).natAbs)
+    (m : ℕ) (hm : ∀ d a, (T'.filter (fun i => (Q i).natAbs = d ∧ f i = a)).card ≤ m)
+    (k ρ δ : ℕ) (Φ : Finset ι → Finset φ) (hΦρ : ∀ S ∈ T'.powersetCard k, (Φ S).card ≤ ρ)
+    (hΦ : ∀ S ∈ T'.powersetCard k, ∀ S' ∈ T'.powersetCard k,
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
+        ∀ j ∈ S', f j ∈ Φ S)
+    (hδ : ∀ S ∈ T'.powersetCard k, (∏ i ∈ S, (Q i).natAbs).divisors.card ≤ δ) :
+    ∀ S ∈ T'.powersetCard k, ((T'.powersetCard k).filter (fun S' =>
+      (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i))).card ≤
+        (m * ρ * δ) ^ k := by
+  intro S hS
+  have hSsub := (Finset.mem_powersetCard.1 hS).1
+  set N := ∏ i ∈ S, (Q i).natAbs
+  have hN : N ≠ 0 := Finset.prod_ne_zero_iff.2 fun i hi => Int.natAbs_ne_zero.2 (hQ0 i (hSsub hi))
+  calc _ ≤ ((T'.powersetCard k).filter (fun S' =>
+        ∏ i ∈ S', (Q i).natAbs = N ∧ ∀ i ∈ S', f i ∈ Φ S)).card := by
+        refine Finset.card_le_card fun S' hS' => ?_
+        obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hS'
+        exact Finset.mem_filter.2 ⟨h1, (H S hSsub S' (Finset.mem_powersetCard.1 h1).1 h2).symm,
+          hΦ S hS S' h1 h2⟩
+    _ ≤ (m * (Φ S).card * N.divisors.card) ^ k :=
+        card_same_N_le_labels T' _ f m hm (Φ S) k N hN
+    _ ≤ (m * ρ * δ) ^ k :=
+        Nat.pow_le_pow_left (Nat.mul_le_mul (Nat.mul_le_mul_left _ (hΦρ S hS)) (hδ S hS)) _
+
+end ComptageCorps
+
+/-! ## Restriction des places de `L` à un sous-corps quadratique `E` -/
+
+section Restriction
+
+/-- Un corps quadratique sur `ℚ` est galoisien. -/
+theorem isGalois_of_finrank_two {E : Type*} [Field E] [NumberField E]
+    (h2 : Module.finrank ℚ E = 2) : IsGalois ℚ E := by
+  haveI : Algebra.IsQuadraticExtension ℚ E := { finrank_eq_two' := h2 }
+  infer_instance
+
+variable {L : Type*} [Field L] [NumberField L]
+
+/-- L'élément de `𝓞 E` défini par un entier de `L` qui tombe dans `E`. -/
+def toSub (E : IntermediateField ℚ L) (x : 𝓞 L) (hx : (x : L) ∈ E) : 𝓞 E :=
+  ⟨⟨(x : L), hx⟩, (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ E L)
+    Subtype.val_injective).1 (NumberField.RingOfIntegers.isIntegral_coe x)⟩
+
+theorem mapRingHom_toSub (E : IntermediateField ℚ L) (x : 𝓞 L) (hx : (x : L) ∈ E) :
+    NumberField.RingOfIntegers.mapRingHom (algebraMap E L) (toSub E x hx) = x := by
+  ext; rfl
+
+/-- **Au plus 6 lignes gardées par couple (corps, `|Q|`).** `E ⊆ L` quadratique imaginaire ;
+les lignes de `A` ont `α, β ∈ E`, `|Q| = d`, sont gardées aux places `ω ℓ` de `L`, et deux
+lignes distinctes ont des `α` distincts. Alors `|A| ≤ 6`. On restreint les places à `E`
+(`ω ℓ ∩ 𝓞 E` est maximal, contient `ℓ`, évite `β`) et on applique `span_eq_prod_places`. -/
+theorem card_kept_same_field_le_six (E : IntermediateField ℚ L) (h2 : Module.finrank ℚ E = 2)
+    (hreal : NumberField.InfinitePlace.nrRealPlaces E = 0)
+    (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 L))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 L) ∈ ω ℓ)
+    {ι : Type*} (A : Finset ι) (P Q : ι → ℤ) (α β : ι → 𝓞 L) (d : ℕ)
+    (hP : ∀ i ∈ A, α i + β i = (P i : 𝓞 L)) (hQ : ∀ i ∈ A, α i * β i = (Q i : 𝓞 L))
+    (hirr : ∀ i ∈ A, ((α i : 𝓞 L) : L) ∉ (algebraMap ℚ L).range)
+    (hd : ∀ i ∈ A, (Q i).natAbs = d) (hd0 : d ≠ 0)
+    (hΛ : ∀ q, q.Prime → q ∣ d → q ∈ Λ)
+    (hαE : ∀ i ∈ A, (α i : L) ∈ E) (hβE : ∀ i ∈ A, (β i : L) ∈ E)
+    (hkept : ∀ i ∈ A, ∀ ℓ ∈ Λ, β i ∉ ω ℓ) (hinj : Set.InjOn α A) :
+    A.card ≤ 6 := by
+  classical
+  haveI := isGalois_of_finrank_two (E := E) h2
+  set φ := NumberField.RingOfIntegers.mapRingHom (algebraMap E L)
+  have hφinj : Function.Injective φ := by
+    intro x y hxy
+    ext
+    have := congrArg (fun z : 𝓞 L => (z : L)) hxy
+    simpa [φ] using this
+  let ωE : ℕ → Ideal (𝓞 E) := fun ℓ => (ω ℓ).comap φ
+  have hωE : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ωE ℓ).IsMaximal ∧ (ℓ : 𝓞 E) ∈ ωE ℓ := by
+    intro ℓ hℓ
+    obtain ⟨hp, hmax, hm⟩ := hω ℓ hℓ
+    have hmE : (ℓ : 𝓞 E) ∈ ωE ℓ := by
+      show φ (ℓ : 𝓞 E) ∈ ω ℓ
+      rw [map_natCast]; exact hm
+    refine ⟨hp, Ideal.IsPrime.isMaximal (Ideal.comap_isPrime (ω ℓ) φ) ?_, hmE⟩
+    intro hb
+    rw [hb] at hmE
+    exact (by exact_mod_cast hp.ne_zero : (ℓ : 𝓞 E) ≠ 0) ((Submodule.mem_bot _).1 hmE)
+  set I := ∏ ℓ ∈ Λ, ωE ℓ ^ d.factorization ℓ
+  let g : ι → 𝓞 E := fun i => if h : i ∈ A then toSub E (α i) (hαE i h) else 0
+  have hg : ∀ i ∈ A, φ (g i) = α i := by
+    intro i hi; simp only [g, dite_eq_left_of_eq_true (eq_true hi)]; exact mapRingHom_toSub E _ _
+  have hsub : (↑(A.image g) : Set (𝓞 E)) ⊆ {x : 𝓞 E | Ideal.span {x} = I} := by
+    intro x hx
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hx)
+    set aE := g i
+    set bE := toSub E (β i) (hβE i hi)
+    have hbE : φ bE = β i := mapRingHom_toSub E _ _
+    have hQE : aE * bE = (Q i : 𝓞 E) := hφinj (by rw [map_mul, hg i hi, hbE, map_intCast, hQ i hi])
+    have hPE : aE + bE = (P i : 𝓞 E) := hφinj (by rw [map_add, hg i hi, hbE, map_intCast, hP i hi])
+    have hirrE : ((aE : 𝓞 E) : E) ∉ (algebraMap ℚ E).range := by
+      rintro ⟨q, hq⟩
+      apply hirr i hi
+      refine ⟨q, ?_⟩
+      have h1 := congrArg (algebraMap E L) hq
+      rw [← IsScalarTower.algebraMap_apply] at h1
+      rw [h1, ← hg i hi]; rfl
+    have hsign : ((Q i).sign : 𝓞 E) * (Q i).sign = 1 := by
+      have hQ0 : Q i ≠ 0 := fun h => hd0 (by rw [← hd i hi, h]; rfl)
+      rcases (Q i).lt_or_gt_of_ne hQ0 with h1 | h1
+      · rw [Int.sign_eq_neg_one_of_neg h1]; push_cast; ring
+      · rw [Int.sign_eq_one_of_pos h1]; push_cast; ring
+    refine span_eq_prod_places Λ ωE hωE d hd0 hΛ aE ((Q i).sign * bE) ?_ ?_ ?_
+    · rw [← hd i hi, mul_left_comm, hQE, ← Int.cast_natCast (R := 𝓞 E), natAbs_eq_sign_mul,
+        Int.cast_mul]
+    · intro ℓ hℓ hmem
+      apply hkept i hi ℓ hℓ
+      have h1 := Ideal.mul_mem_left (ωE ℓ) ((Q i).sign : 𝓞 E) hmem
+      rw [← mul_assoc, hsign, one_mul] at h1
+      rw [← hbE]; exact h1
+    · rw [norm_eq_of_quadratic h2 (P i) (Q i) aE bE hPE hQE hirrE, hd i hi]
+  have h6 := (Set.ncard_le_ncard hsub (finite_generators h2 hreal I)).trans
+    (ncard_generators_le_six h2 hreal I)
+  have hginj : Set.InjOn g A := by
+    intro i hi j hj hij
+    apply hinj hi hj
+    rw [← hg i hi, ← hg j hj, hij]
+  rwa [Set.ncard_coe_finset, Finset.card_image_of_injOn hginj] at h6
+
+end Restriction
+
 end Atlas.ProductLemma
 
