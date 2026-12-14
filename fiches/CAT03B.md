@@ -36,4 +36,4 @@ Paris de Claude : 2 tenus sur 2.
 —
 
 ## Réplication
-Compiler data/cat03_v01.c, lancer « cat03 1000 k 64 3 1000000000000000000 » pour k de 0 à 63, réunir et trier. Douze minutes sur quatre cœurs.
+Compiler data/cat03_v01.c, lancer « cat03 1000 k 64 3 1000000000000000000 » pour k de 0 à 63, réunir et trier. Une douzaine de minutes sur quatre cœurs.
