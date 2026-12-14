@@ -31,7 +31,14 @@ Places : `not_both_mem`, `intValuation_eq_of_notMem`, `card_le_two_mul_card_not`
 places sous un automorphisme échangeant α et β, fraction 2^(-ω) des choix).
 Branchement Galois : `exists_algEquiv_swap` (σ(α) = β dans F galoisien),
 `card_primes_le_two_mul_avoid`, `card_primes_le_two_mul_avoid_of_lucas`.
-Restent les estimations analytiques 2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
+Assemblage des places : `intValuation_natCast_eq_pow`, `factorization_eq_of_intValuation_eq`,
+`prod_Q_eq_of_cross_eq` (aux places choisies, deux produits croisés égaux de lignes gardées
+ont même N = ∏ |Q_i|), `exists_mem_choice_card_mul_ge`, `natCast_not_isUnit`,
+`exists_places_same_N` (il existe un choix d'une place au-dessus de chaque ℓ ∈ Λ qui garde
+au moins |T| / 2^|Λ| lignes, sur lesquelles l'égalité croisée force le même N).
+Restent pour la borne r : théorie de Galois du multiquadratique (un produit détermine ses
+corps), existence d'un générateur dans K_i, comptage d_k(N) ; puis les estimations analytiques
+2^w, d_k(N) = X^(o(1)). Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -1271,4 +1278,200 @@ theorem card_primes_le_two_mul_avoid_of_lucas {F : Type*} [Field F] [NumberField
   exact card_primes_le_two_mul_avoid τ α β hτ ℓ S hS
     (fun 𝔩 h𝔩 => not_both_mem 𝔩 ((hS 𝔩).1 h𝔩).1.ne_top P Q hPQ α β hP hQ)
 
+/-! ## Assemblage des places -/
+
+section AssemblagePlaces
+
+variable {F : Type*} [Field F] [NumberField F]
+
+/-- `v_𝔩(n) = v_𝔩(q)^(v_q(n))` pour un entier `n ≠ 0` et `𝔩` au-dessus du premier `q`. -/
+theorem intValuation_natCast_eq_pow (v : IsDedekindDomain.HeightOneSpectrum (𝓞 F)) {q : ℕ}
+    (hq : q.Prime) (hqv : (q : 𝓞 F) ∈ v.asIdeal) {n : ℕ} (hn : n ≠ 0) :
+    v.intValuation (n : 𝓞 F) = v.intValuation (q : 𝓞 F) ^ (n.factorization q) := by
+  have hsplit := Nat.ordProj_mul_ordCompl_eq_self n q
+  have hcop : Nat.Coprime (n / q ^ n.factorization q) q :=
+    Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hq).2 (Nat.not_dvd_ordCompl hq hn))
+  have hu : v.intValuation ((n / q ^ n.factorization q : ℕ) : 𝓞 F) = 1 :=
+    (v.intValuation_eq_one_iff_mem_primeCompl _).2
+      (natCast_notMem_of_coprime v.asIdeal v.isPrime.ne_top hqv hcop)
+  conv_lhs => rw [← hsplit]
+  push_cast
+  rw [map_mul, map_pow, hu, mul_one]
+
+/-- `v_q(n)` se lit sur `v_𝔩(n)` : deux entiers non nuls de même valuation `𝔩`-adique ont même
+exposant de `q`. -/
+theorem factorization_eq_of_intValuation_eq (v : IsDedekindDomain.HeightOneSpectrum (𝓞 F))
+    {q : ℕ} (hq : q.Prime) (hqv : (q : 𝓞 F) ∈ v.asIdeal) {n n' : ℕ} (hn : n ≠ 0) (hn' : n' ≠ 0)
+    (h : v.intValuation (n : 𝓞 F) = v.intValuation (n' : 𝓞 F)) :
+    n.factorization q = n'.factorization q := by
+  rw [intValuation_natCast_eq_pow v hq hqv hn, intValuation_natCast_eq_pow v hq hqv hn'] at h
+  have hq0 : (q : 𝓞 F) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hv0 : v.intValuation (q : 𝓞 F) ≠ 0 := v.intValuation_ne_zero _ hq0
+  have hlt : WithZero.log (v.intValuation (q : 𝓞 F)) ≤ -1 := by
+    have h1 : v.intValuation (q : 𝓞 F) ≤ WithZero.exp (-((1 : ℕ) : ℤ)) :=
+      (v.intValuation_le_pow_iff_mem _ 1).2 (by rw [pow_one]; exact hqv)
+    rw [← WithZero.log_le_iff_le_exp hv0] at h1
+    push_cast at h1; exact h1
+  have h2 := congrArg WithZero.log h
+  rw [WithZero.log_pow, WithZero.log_pow] at h2
+  simp only [nsmul_eq_mul] at h2
+  have : ((n.factorization q : ℕ) : ℤ) = (n'.factorization q : ℕ) := by
+    have hne : WithZero.log (v.intValuation (q : 𝓞 F)) ≠ 0 := by omega
+    exact mul_right_cancel₀ hne h2
+  exact_mod_cast this
+
+/-- **Lignes gardées : même produit ⇒ même `N`.** `ω ℓ` : un idéal maximal au-dessus de chaque
+premier `ℓ ∈ Λ` ; lignes `α i β i = Q i` avec `β i ∉ ω ℓ` pour tout `ℓ ∈ Λ` (lignes gardées) ;
+tout premier divisant un `Q i` est dans `Λ`. Si
+`(∏_S α)(∏_{S'} β) = (∏_{S'} α)(∏_S β)`, alors `∏_S Q = ∏_{S'} Q`. -/
+theorem prod_Q_eq_of_cross_eq {ι : Type*} (Λ : Finset ℕ) (ω : ℕ → Ideal (𝓞 F))
+    (hω : ∀ ℓ ∈ Λ, ℓ.Prime ∧ (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ)
+    (T : Finset ι) (α β ε : ι → 𝓞 F) (Q : ι → ℕ) (hQ0 : ∀ i ∈ T, Q i ≠ 0)
+    (hε : ∀ i ∈ T, IsUnit (ε i)) (hQ : ∀ i ∈ T, α i * β i = ε i * (Q i : 𝓞 F))
+    (hβ : ∀ i ∈ T, ∀ ℓ ∈ Λ, β i ∉ ω ℓ)
+    (hΛ : ∀ i ∈ T, ∀ q, q.Prime → q ∣ Q i → q ∈ Λ)
+    (S S' : Finset ι) (hS : S ⊆ T) (hS' : S' ⊆ T)
+    (h : (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i)) :
+    ∏ i ∈ S, Q i = ∏ i ∈ S', Q i := by
+  have hne : ∀ U ⊆ T, ∏ i ∈ U, Q i ≠ 0 := fun U hU =>
+    Finset.prod_ne_zero_iff.2 fun i hi => hQ0 i (hU hi)
+  apply Nat.eq_of_factorization_eq (hne S hS) (hne S' hS')
+  intro q
+  by_cases hqΛ : q ∈ Λ
+  · obtain ⟨hq, hmax, hqω⟩ := hω q hqΛ
+    have hbot : ω q ≠ ⊥ := by
+      intro hb; rw [hb] at hqω
+      exact (by exact_mod_cast hq.ne_zero : (q : 𝓞 F) ≠ 0) ((Submodule.mem_bot _).1 hqω)
+    let v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) := ⟨ω q, hmax.isPrime, hbot⟩
+    have hvβ : ∀ U ⊆ T, v.intValuation (∏ i ∈ U, β i) = 1 := by
+      intro U hU
+      rw [map_prod]
+      exact Finset.prod_eq_one fun i hi =>
+        (v.intValuation_eq_one_iff_mem_primeCompl _).2 (hβ i (hU hi) q hqΛ)
+    have hvα : ∀ U ⊆ T, v.intValuation (∏ i ∈ U, α i) =
+        v.intValuation ((∏ i ∈ U, Q i : ℕ) : 𝓞 F) := by
+      intro U hU
+      push_cast
+      rw [map_prod, map_prod]
+      refine Finset.prod_congr rfl fun i hi => ?_
+      have h1 : v.intValuation (β i) = 1 :=
+        (v.intValuation_eq_one_iff_mem_primeCompl _).2 (hβ i (hU hi) q hqΛ)
+      have h2 : v.intValuation (ε i) = 1 :=
+        (v.intValuation_eq_one_iff_mem_primeCompl _).2 fun hm =>
+          v.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hm (hε i (hU hi)))
+      have h3 := congrArg v.intValuation (hQ i (hU hi))
+      rw [map_mul, map_mul, h1, h2, mul_one, one_mul] at h3
+      exact h3
+    have hv := congrArg v.intValuation h
+    rw [map_mul, map_mul, hvβ S hS, hvβ S' hS', mul_one, mul_one, hvα S hS, hvα S' hS'] at hv
+    exact factorization_eq_of_intValuation_eq v hq hqω (hne S hS) (hne S' hS') hv
+  · have hz : ∀ U ⊆ T, (∏ i ∈ U, Q i).factorization q = 0 := by
+      intro U hU
+      by_cases hq : q.Prime
+      · apply Nat.factorization_eq_zero_of_not_dvd
+        intro hdvd
+        obtain ⟨i, hi, hqi⟩ := (Prime.dvd_finsetProd_iff hq.prime _).1 hdvd
+        exact hqΛ (hΛ i (hU hi) q hq hqi)
+      · exact Nat.factorization_eq_zero_of_not_prime _ hq
+    rw [hz S hS, hz S' hS']
+
+/-- Version `Finset` du choix par la moyenne : si chaque `E i ⊆ U` occupe au moins une
+fraction `2^(−w)` de `U`, un même `ω ∈ U` est dans au moins `|s| / 2^w` des `E i`. -/
+theorem exists_mem_choice_card_mul_ge {Ω ι : Type*} [DecidableEq Ω] (U : Finset Ω)
+    (hU : U.Nonempty) (s : Finset ι) (E : ι → Finset Ω) (w : ℕ) (hEU : ∀ i ∈ s, E i ⊆ U)
+    (hE : ∀ i ∈ s, U.card ≤ 2 ^ w * (E i).card) :
+    ∃ ω ∈ U, s.card ≤ 2 ^ w * (s.filter (fun i => ω ∈ E i)).card := by
+  have : Nonempty U := ⟨⟨hU.choose, hU.choose_spec⟩⟩
+  obtain ⟨ω, hω⟩ := exists_choice_card_mul_ge (Ω := U) s (fun i => (E i).subtype (· ∈ U)) w
+    (fun i hi => by
+      rw [Fintype.card_coe, Finset.card_subtype, Finset.filter_true_of_mem (hEU i hi)]
+      exact hE i hi)
+  refine ⟨ω, ω.2, ?_⟩
+  simpa [Finset.mem_subtype] using hω
+
+/-- Un entier premier n'est pas inversible dans `𝓞 F`. -/
+theorem natCast_not_isUnit {q : ℕ} (hq : q.Prime) : ¬ IsUnit (q : 𝓞 F) := by
+  intro h
+  have h1 := h.map (Algebra.norm ℤ (S := 𝓞 F))
+  have h2 : Algebra.norm ℤ ((q : ℤ) : 𝓞 F) = (q : ℤ) ^ Module.finrank ℤ (𝓞 F) := by
+    rw [← Algebra.norm_algebraMap (S := 𝓞 F)]; rfl
+  push_cast at h2
+  rw [h2, isUnit_pow_iff (NumberField.RingOfIntegers.rank F ▸ Module.finrank_pos.ne')] at h1
+  · rw [Int.isUnit_iff] at h1
+    have := hq.two_le
+    omega
+
+/-- **Choix des places, assemblé.** `F` galoisien, lignes de Lucas `T` (`α i + β i = P i`,
+`α i β i = Q i`, `P i, Q i` premiers entre eux, `α i` irrationnel), `Λ` un ensemble fini de
+premiers contenant tous les facteurs premiers des `Q i`, `S ℓ` les idéaux maximaux au-dessus de
+`ℓ`. Il existe un idéal maximal `ω ℓ ∋ ℓ` pour chaque `ℓ ∈ Λ` et une partie `T' ⊆ T` de
+taille `≥ |T| / 2^|Λ|` sur laquelle deux produits croisés égaux ont même `N = ∏ Q`. -/
+theorem exists_places_same_N {ι : Type*} [IsGalois ℚ F] (Λ : Finset ℕ)
+    (hΛp : ∀ ℓ ∈ Λ, ℓ.Prime) (Sl : ℕ → Finset (Ideal (𝓞 F)))
+    (hSl : ∀ ℓ ∈ Λ, ∀ 𝔩, 𝔩 ∈ Sl ℓ ↔ 𝔩.IsMaximal ∧ (ℓ : 𝓞 F) ∈ 𝔩)
+    (T : Finset ι) (P Q : ι → ℤ) (α β : ι → 𝓞 F) (hPQ : ∀ i ∈ T, IsCoprime (P i) (Q i))
+    (hP : ∀ i ∈ T, α i + β i = (P i : 𝓞 F)) (hQ : ∀ i ∈ T, α i * β i = (Q i : 𝓞 F))
+    (hirr : ∀ i ∈ T, ((α i : 𝓞 F) : F) ∉ (algebraMap ℚ F).range)
+    (hQ0 : ∀ i ∈ T, Q i ≠ 0)
+    (hΛ : ∀ i ∈ T, ∀ q : ℕ, q.Prime → (q : ℤ) ∣ Q i → q ∈ Λ) :
+    ∃ ω : ℕ → Ideal (𝓞 F), (∀ ℓ ∈ Λ, (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ) ∧
+      ∃ T' ⊆ T, T.card ≤ 2 ^ Λ.card * T'.card ∧
+        ∀ S ⊆ T', ∀ S' ⊆ T',
+          (∏ i ∈ S, α i) * (∏ i ∈ S', β i) = (∏ i ∈ S', α i) * (∏ i ∈ S, β i) →
+            ∏ i ∈ S, (Q i).natAbs = ∏ i ∈ S', (Q i).natAbs := by
+  classical
+  -- espace des choix : une place au-dessus de chaque `ℓ ∈ Λ`
+  let SΛ : Λ → Finset (Ideal (𝓞 F)) := fun ℓ => Sl ℓ
+  let U := Fintype.piFinset SΛ
+  let E : ι → Finset (Λ → Ideal (𝓞 F)) := fun i =>
+    Fintype.piFinset (fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩))
+  have hne : ∀ ℓ : Λ, (SΛ ℓ).Nonempty := by
+    intro ℓ
+    obtain ⟨𝔪, hm, hle⟩ := Ideal.exists_le_maximal (Ideal.span {((ℓ : ℕ) : 𝓞 F)})
+      (by rw [Ne, Ideal.span_singleton_eq_top]; exact natCast_not_isUnit (hΛp ℓ ℓ.2))
+    exact ⟨𝔪, (hSl ℓ ℓ.2 𝔪).2 ⟨hm, hle (Ideal.subset_span rfl)⟩⟩
+  have hUne : U.Nonempty := Fintype.piFinset_nonempty.2 hne
+  have hEU : ∀ i ∈ T, E i ⊆ U := fun i _ =>
+    Fintype.piFinset_subset _ _ fun ℓ => Finset.filter_subset _ _
+  have hE : ∀ i ∈ T, U.card ≤ 2 ^ Λ.card * (E i).card := by
+    intro i hi
+    have h := card_piFinset_le_two_pow_mul SΛ (fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩))
+      Finset.univ (fun ℓ _ => card_primes_le_two_mul_avoid_of_lucas (P i) (Q i) (hPQ i hi)
+        (α i) (β i) (hP i hi) (hQ i hi) (hirr i hi) ℓ (SΛ ℓ) (hSl ℓ ℓ.2))
+    have hfun : (fun ℓ => if ℓ ∈ (Finset.univ : Finset Λ) then
+        (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) else SΛ ℓ) = fun ℓ => (SΛ ℓ).filter (fun 𝔩 => β i ∉ 𝔩) := by
+      funext ℓ; simp
+    rw [hfun, Finset.card_univ, Fintype.card_coe] at h
+    exact h
+  obtain ⟨c, hcU, hc⟩ := exists_mem_choice_card_mul_ge U hUne T E Λ.card hEU hE
+  have hcmem : ∀ ℓ : Λ, c ℓ ∈ SΛ ℓ := Fintype.mem_piFinset.1 hcU
+  let ω : ℕ → Ideal (𝓞 F) := fun ℓ => if h : ℓ ∈ Λ then c ⟨ℓ, h⟩ else ⊥
+  have hω : ∀ ℓ ∈ Λ, (ω ℓ).IsMaximal ∧ (ℓ : 𝓞 F) ∈ ω ℓ := by
+    intro ℓ hℓ
+    simp only [ω, dite_eq_left_of_eq_true (eq_true hℓ)]
+    exact (hSl ℓ hℓ _).1 (hcmem ⟨ℓ, hℓ⟩)
+  refine ⟨ω, hω, T.filter (fun i => c ∈ E i), Finset.filter_subset _ _, hc, ?_⟩
+  intro S hS S' hS' h
+  have hT' : ∀ i ∈ T.filter (fun i => c ∈ E i), ∀ ℓ ∈ Λ, β i ∉ ω ℓ := by
+    intro i hi ℓ hℓ
+    have := (Finset.mem_filter.1 ((Fintype.mem_piFinset.1 (Finset.mem_filter.1 hi).2)
+      ⟨ℓ, hℓ⟩)).2
+    simpa [ω, dite_eq_left_of_eq_true (eq_true hℓ)] using this
+  refine prod_Q_eq_of_cross_eq Λ ω (fun ℓ hℓ => ⟨hΛp ℓ hℓ, hω ℓ hℓ⟩)
+    (T.filter (fun i => c ∈ E i)) α β (fun i => ((Int.sign (Q i) : ℤ) : 𝓞 F))
+    (fun i => (Q i).natAbs)
+    (fun i hi => Int.natAbs_ne_zero.2 (hQ0 i (Finset.mem_filter.1 hi).1))
+    (fun i hi => ?_) (fun i hi => ?_) hT' (fun i hi q hq hdvd => ?_) S S' hS hS' h
+  · rcases (Q i).lt_or_gt_of_ne (hQ0 i (Finset.mem_filter.1 hi).1) with h1 | h1
+    · rw [Int.sign_eq_neg_one_of_neg h1]; simp
+    · rw [Int.sign_eq_one_of_pos h1]; simp
+  · rw [hQ i (Finset.mem_filter.1 hi).1]
+    have : ((Int.sign (Q i) * ((Q i).natAbs : ℤ) : ℤ) : 𝓞 F) = (Q i : 𝓞 F) := by
+      rw [Int.sign_mul_natAbs]
+    rw [← this, Int.cast_mul, Int.cast_natCast]
+  · exact hΛ i (Finset.mem_filter.1 hi).1 q hq (Int.natCast_dvd.2 hdvd)
+
+end AssemblagePlaces
+
 end Atlas.ProductLemma
+
