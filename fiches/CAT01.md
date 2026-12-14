@@ -28,6 +28,10 @@ Parcours direct de tous les couples a < b premiers entre eux jusqu'à c = 10⁵ 
 - Empreinte de la sortie triée (a b c rad, sans ligne d'en-tête) : dc34279885e3c7254aa7dfa80b8df961572a169e12cc4f7493e1c0a67f7a5e01. Comparaison faite ensuite : identique au fichier de V51 privé de son en-tête.
 - Témoin direct jusqu'à 10⁵ : 419 hits, identiques. Les 5 529 lignes revérifiées par PARI (somme, pgcd, radical exact).
 
+- Témoin tiers, ajouté après coup (hors plan) : la base de von Känel et Matschke (tous les triplets de radical ≤ 10⁷, obtenus par une méthode sans rapport, la résolution d'équations aux S-unités) contient 4 584 hits avec c ≤ 3·10⁷. Ce sont exactement les 4 584 lignes de notre sortie dont le radical est ≤ 10⁷ : aucun manque, dans aucun sens.
+
+Paris de Claude : 2 tenus sur 2.
+
 Paris de Claude : 2 tenus sur 2.
 
 **Ce que le test ne dit pas.** Les deux programmes sont de la même main (Claude) et partagent un crible de radicaux ; l'indépendance porte sur la génération des candidats. Le théorème 7.10 et l'algorithme 7.11 de Palenstijn n'ont pas été lus : seule la justification donnée dans la note a été vérifiée. Le coût comparé des cribles (CAT-02) n'est pas mesuré.
