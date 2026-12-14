@@ -1,5 +1,5 @@
 /-
-Atlas des no-go — papier « Lucas », lemme des produits (Lemma 5.7) : verrous formels partiels.
+Atlas des no-go — papier « Lucas », lemme des produits (Lemma 5.7) : l'argument.
 
 Le lemme 5.7 borne le nombre de lignes (P,Q) de hauteur ≤ X sur lesquelles p^K divise U_τ.
 Sa preuve a cinq étapes : résidus, séparation, choix des places, comptage des représentations,
@@ -53,8 +53,12 @@ Corps différents : `card_same_N_le_labels`, `card_cross_le_labels` (comptage pa
 `choose_le_of_lucas_lines_general` : LE LEMME EST DÉMONTRÉ POUR DES LIGNES DE CORPS
 QUADRATIQUES IMAGINAIRES DIFFÉRENTS, sous forme explicite C(|T'|, k) ≤ (6 ρ δ)^k n avec
 |T| ≤ 2^t |T'|, où ρ majore le nombre de sous-corps quadratiques de ℚ(w).
-Restent hors Lean : la borne ρ ≤ 2^k − 1 (groupe de Galois de ℚ(w) élémentaire abélien de rang
-≤ k), et les estimations analytiques 2^t, d(N) = X^(o(1)) qui donnent M ≪ p^(1/k) X^(o(1)).
+Borne ρ : `ncard_subfields_le`, `finrank_adjoin_prod_le`, `choose_le_of_lucas_lines_closed`
+(ρ = 2^(2^k), plus d'hypothèse sur les sous-corps).
+Partie analytique : `succ_pow_le`, `card_divisors_pow_le` (d(n)^m ≤ m^(m 2^m) n),
+`two_pow_card_primeFactors_le`, `card_pow_le_of_lucas_lines` :
+|T|^(k m) ≤ C(k, m) X^(k(k+1)) n^m, soit |T| ≪ n^(1/k) X^ε.
+Le branchement sur les couples d'entiers (P, Q) est dans `ProductLemmaFinal.lean` (`lemma_5_7`).
 Aucun `sorry`, aucun axiome ajouté.
 -/
 import Mathlib.NumberTheory.NumberField.Norm

@@ -41,9 +41,17 @@ Différence avec la preuve écrite (`notes/FA26_preuve_proportion_LW.md`) : la p
 
 Le résultat est connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 
-## Papier Lucas, lemme des produits (lemme 5.7) : verrous partiels
+## Papier Lucas, lemme des produits (lemme 5.7) : vérifié de bout en bout
 
-Fichier : `AtlasLean/ProductLemma.lean`. Aucun `sorry`, mêmes trois axiomes standard.
+Fichiers : `AtlasLean/ProductLemma.lean` (l'argument) et `AtlasLean/ProductLemmaFinal.lean` (l'énoncé à partir des entiers). Aucun `sorry`, mêmes trois axiomes standard.
+
+**Énoncé final** (`Atlas.ProductLemmaFinal.lemma_5_7`) : soit p premier, k, m ≥ 1, 2 ≤ X < p⁴, n ≥ 1 avec p ∤ n, et T un ensemble fini de couples d'entiers (P, Q) tels que P² − 4Q < 0, pgcd(P, Q) = 1, 2 ≤ Q ≤ X, p ∤ Q et p^(5(k+1)·4^k) | U_n(P, Q). Alors
+
+|T|^(k·m) ≤ (m^(m·2^m))^(2k) · (2^k·(k^k + k!))^m · (6·2^(2^k))^(m·k) · X^(k(k+1)) · n^m,
+
+soit |T| ≪_{k,ε} n^(1/k)·X^ε en prenant m grand. Aucun corps n'est donné en hypothèse : le fichier construit le corps de décomposition des X² − PX + Q, les racines entières, l'idéal au-dessus de p, et démontre les tailles |σα| = √Q ≤ √X et l'absence de place réelle. Avec n = p − (D/p) (ou le rang d'apparition), c'est la borne M ≪ p^(1/k)·X^(o(1)) du papier. La constante est explicite mais très mauvaise (doublement exponentielle en k).
+
+Les briques, dans l'ordre de la preuve :
 
 Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nombre de lignes (P, Q) de hauteur ≤ X sur lesquelles p^K divise U_τ. Sa preuve a cinq étapes. Lean vérifie ici des briques abstraites, puis leur assemblage :
 
@@ -75,7 +83,11 @@ Le lemme 5.7 du papier Lucas (lemme « produits » de la note FA28) borne le nom
 - `card_same_N_le_labels`, `card_cross_le_labels`, `card_kept_same_field_le_six`, `fix_alpha_of_fix_prod`, `adjoin_le_of_cross`, `finrank_adjoin_eq_two`, `choose_le_of_lucas_lines_general` (lemme pour des corps différents) : comptage par couple (corps, Q) ; restriction des places de L à un sous-corps quadratique, d'où au plus 6 lignes gardées par (corps, Q) ; un automorphisme qui fixe w = ∏ α/β fixe chaque α (valuations aux places choisies), donc les corps des lignes sont dans ℚ(w) ; assemblage : C(|T′|, k) ≤ (6ρδ)^k·n avec |T| ≤ 2^t·|T′|, où ρ majore le nombre de sous-corps quadratiques de ℚ(w).
 - `exists_choice_card_mul_ge`, `pow_le_of_choose_le`, `card_bound_of_choices` (passage final) : si chaque ligne est gardée par au moins une fraction 2^(−w) des choix de places et si, pour chaque choix, les M′ lignes gardées vérifient C(M′, k) ≤ R, alors M ≤ 2^w·M′ et (M′ + 1 − k)^k ≤ k!·R, c'est-à-dire M ≤ 2^w·(k − 1 + (k!·R)^(1/k)).
 
-Ce qui n'est PAS formalisé : (1) la borne ρ ≤ 2^k − 1 sur le nombre de sous-corps quadratiques de ℚ(w) (le groupe de Galois de ℚ(w) est un 𝔽₂-espace de dimension ≤ k), laissée en hypothèse ; (2) les estimations analytiques 2^t = X^(o(1)) (t = nombre maximal de facteurs premiers de Q) et d(N) = X^(o(1)), qui transforment la borne explicite en M ≪ p^(1/k) X^(o(1)). Les hypothèses de cadre (un corps galoisien L contenant toutes les lignes, lignes imaginaires données par nrRealPlaces = 0, lignes distinctes d'α distincts, |Q| > 1) sont énoncées telles quelles. Le lemme 5.7 n'est donc pas encore certifié de bout en bout, mais tout son argument arithmétique l'est, sauf la borne ρ.
+- `ncard_subfields_le`, `finrank_adjoin_prod_le`, `choose_le_of_lucas_lines_closed` (borne ρ) : un corps de nombres M a au plus 2^[M:ℚ] sous-corps ; ℚ(w) est de degré ≤ 2^k, d'où ρ ≤ 2^(2^k) (plus faible que 2^k − 1, mais suffisant : c'est une constante en k).
+- `succ_pow_le`, `card_divisors_pow_le`, `two_pow_card_primeFactors_le`, `card_pow_le_of_lucas_lines` (partie analytique) : d(N)^m ≤ m^(m·2^m)·N et 2^ω(Q) ≤ d(Q), d'où la forme |T|^(k m) ≤ C·X^(k(k+1))·n^m.
+- `ProductLemmaFinal.lean` : `isIntegral_of_root`, `not_rat_of_root`, `nrRealPlaces_eq_zero_of_root`, `normSq_of_root`, `norm_le_of_root`, `exists_root_in_splittingField`, `card_pow_le_of_roots`, `card_pow_le_of_integer_lines`, `lemma_5_7` (branchement sur les entiers).
+
+Ce qui reste hors Lean : seulement le lien, dans le papier, entre la définition de r_p et la divisibilité p^K | U_n (c'est une définition), et le passage de la forme |T|^(k m) ≤ C·X^(k(k+1))·n^m à la notation ≪ (une racine k m-ième).
 
 Le fichier importe aussi la théorie de la ramification et des discriminants de Mathlib : sans cache, environ 7 300 modules.
 
