@@ -1,4 +1,6 @@
-2a1f23d860b688e41eef63880de7c16f860a63301632bdee51673c531b58f50f  ./README.md
+eb00ef64cab1ca0ba430bf5f78c76999661b90346c8ca8115c3c88a523395573  ./README.en.md
+eb57a35f0a8278f430ab15444455474d191fddac9a3dd1c809a377d887f25ac1  ./README.md
+a060de0e693379b9adaac421a64e3063c35f5a8747b1d93abd4758ad98ccb2b4  ./audit/FRONT3_CERTIFICAT_FINAL.en.md
 a228196934431b697b80b4a28c389441fdaba8c0ffd230fe5b24ca4963eeb792  ./audit/FRONT3_CERTIFICAT_FINAL.md
 1c12f1f9003921d027e07d12d18c8431b2ac9859beb5bd8358dc7e44c38617ee  ./audit/FRONT3_INTEGRITY_REPORT.json
 f4d8389fb1f2ea582ea7713a4ead85dc1d7505def842da8ef7ac2c20cac0f207  ./papier/v1.0/ATLAS_Lucas_Spectral_v1.pdf
@@ -11,5 +13,7 @@ bec25a26cc89e1cf1ea676a41fd5244b15174bc6b71c49daf85684f73a9b87ca  ./papier/v1.0/
 5a3ac8bb0f4f4d7880cf0fe56ac971d4c46e00ea943de0c3fecc5221fe87e818  ./papier/v1.0/controle.py
 bc11fb7b1fedb721f22e2bca28e81951c59d25d94243c84da773eb96a088018f  ./papier/v1.0/croise.py
 2d1e07d28c30a0de0344a31e7ca4586797804ad6e965afa9a57788f703119bf4  ./papier/v1.0/verifier_spectral.py
+8fc7a6df658b34f95b6d47fdbd10bc1f2f96deecc1d6f22e7e956d61ad0226a5  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.en.pdf
+6346ca0c82cb2374d5e06e86198495f73a7e867e783e7c178e8c52c920b5d6de  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.en.tex
 dcb84d459342ce5622aba21d419baa1df107b590d1fc8960deddc92245148f11  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.pdf
 d9bbb674efed705aa2c15cf81332a50ea7ed6432187799c2a545c8157e5a4466  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.tex

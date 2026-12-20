@@ -2,6 +2,8 @@
 
 Déposé le 20 décembre 2026.
 
+English: [README.en.md](README.en.md). Le certificat et la note v1.1 ont aussi une traduction anglaise (`.en`). Les textes français sont les originaux.
+
 ## Ce que contient ce dossier
 
 - `audit/` : le certificat de clôture du Front 3 (18 décembre 2026) et son rapport d'intégrité.
