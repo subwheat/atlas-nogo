@@ -1,0 +1,32 @@
+H = 32768 : 3259 departs, 2948 premiers, 9573352 essais, 28823 cas degeneres ecartes
+essais : 9573352
+P2. phases nulles (= vrais accords) : 708 ; attendu 718.1 ; ecart -0.38 sigma -> TENU
+P1. uniformite de i*/p, 20 cases : chi2 = 22.45, p-valeur = 0.262 -> TENU
+    ecarts relatifs par case (en milliemes) : +0.79 -1.19 +0.89 -2.32 +2.77 -3.02 +0.46 +0.26 -0.72 +0.23 +1.43 -0.94 +1.50 -0.37 +2.36 -2.16 +1.55 -1.48 -0.66 +0.62
+P3. |i*| <= 10 : 15303 ; attendu 15079.9 ; ecart +1.82 sigma -> TENU
+    detail i* = -10..10 : 765 703 695 723 734 742 670 755 777 758 708 726 726 729 729 740 695 732 708 724 764 (attendu 718.1 chacun)
+P4. correlation entre premiers consecutifs : -0.00055 sur 9570093 paires ; seuil 0.00097 -> TENU
+10 cases : chi2 = 1.1, p = 0.999, autocorrelation des ecarts au pas 1 = +0.208 (bruit ~ 0.316)
+40 cases : chi2 = 53.3, p = 0.063, autocorrelation des ecarts au pas 1 = -0.266 (bruit ~ 0.158)
+200 cases : chi2 = 188.4, p = 0.694, autocorrelation des ecarts au pas 1 = +0.091 (bruit ~ 0.071)
+i* pair : 4787144  impair : 4786208  attendu pair : 4787035.044215386
+chi2 global selon le nombre de cases (p-valeur haute, p-valeur basse) :
+     4 cases : chi2 =    2.79  haut 0.4256  bas 0.5744
+     5 cases : chi2 =    0.64  haut 0.9584  bas 0.0416
+     8 cases : chi2 =    3.59  haut 0.8253  bas 0.1747
+    10 cases : chi2 =    1.11  haut 0.9992  bas 0.0008
+    12 cases : chi2 =    7.80  haut 0.7307  bas 0.2693
+    16 cases : chi2 =   16.01  haut 0.3811  bas 0.6189
+    20 cases : chi2 =   22.45  haut 0.2623  bas 0.7377
+    25 cases : chi2 =   28.78  haut 0.2286  bas 0.7714
+    32 cases : chi2 =   51.86  haut 0.0108  bas 0.9892
+    50 cases : chi2 =   56.44  haut 0.2166  bas 0.7834
+    64 cases : chi2 =   76.65  haut 0.1158  bas 0.8842
+   100 cases : chi2 =   96.72  haut 0.5462  bas 0.4538
+somme des chi2 par premier (10 cases) : 26310.6 pour 26532 degres ; ecart -0.96 sigma
+somme des chi2 par depart (10 cases) : 29364.7 pour 29331 degres ; ecart +0.14 sigma
+3000 verifications reussies sur 3000 essais tires au hasard (0 essais non calculables par ce script : ordre N trop petit)
+CONTROLE_PHASE_OK
+corps Q(sqrt(-22)), S(13,9) et S(19,3), 64 premiers < 400 : 1876 egalites sur 1876 coincidences de classes
+temoin (meme comparaison sans le facteur e) : 18 egalites sur 1876
+CONTROLE_MEME_CORPS_OK
