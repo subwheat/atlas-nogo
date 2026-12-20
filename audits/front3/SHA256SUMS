@@ -1,0 +1,15 @@
+2a1f23d860b688e41eef63880de7c16f860a63301632bdee51673c531b58f50f  ./README.md
+a228196934431b697b80b4a28c389441fdaba8c0ffd230fe5b24ca4963eeb792  ./audit/FRONT3_CERTIFICAT_FINAL.md
+1c12f1f9003921d027e07d12d18c8431b2ac9859beb5bd8358dc7e44c38617ee  ./audit/FRONT3_INTEGRITY_REPORT.json
+f4d8389fb1f2ea582ea7713a4ead85dc1d7505def842da8ef7ac2c20cac0f207  ./papier/v1.0/ATLAS_Lucas_Spectral_v1.pdf
+da1e5e4dd3215322e81033bbd5e4fe0971eaa08a8634c255f62af69c21515e7d  ./papier/v1.0/ATLAS_Lucas_Spectral_v1.tex
+3b22284d159b7a53cd0ff50e46bd7cf2e268b5c3770ee871f1cd2c26e915ecb0  ./papier/v1.0/Controles.txt
+2809f8a3f3aa31d8f7b0fb5fa65ecc00cd2b7e5fd9c0c6e6faa5ff075d5293bf  ./papier/v1.0/Feuille_A_Lucas_8.md
+bec25a26cc89e1cf1ea676a41fd5244b15174bc6b71c49daf85684f73a9b87ca  ./papier/v1.0/Feuille_B_Controle.md
+1620613b67d6015a7406c611bb6dd974204249833a12326c3111dd549cee9abd  ./papier/v1.0/LIRE.md
+18a88d342e2378fcd2d100c0cb1786f21942f99e53990c1108eced007a24ff14  ./papier/v1.0/SHA256.txt
+5a3ac8bb0f4f4d7880cf0fe56ac971d4c46e00ea943de0c3fecc5221fe87e818  ./papier/v1.0/controle.py
+bc11fb7b1fedb721f22e2bca28e81951c59d25d94243c84da773eb96a088018f  ./papier/v1.0/croise.py
+2d1e07d28c30a0de0344a31e7ca4586797804ad6e965afa9a57788f703119bf4  ./papier/v1.0/verifier_spectral.py
+dcb84d459342ce5622aba21d419baa1df107b590d1fc8960deddc92245148f11  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.pdf
+d9bbb674efed705aa2c15cf81332a50ea7ed6432187799c2a545c8157e5a4466  ./papier/v1.1/ATLAS_Lucas_Spectral_v1.1.tex
