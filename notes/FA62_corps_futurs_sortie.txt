@@ -1,0 +1,14 @@
+H = 32768 : 3259 departs, 3233 corps, identite verifiee sur tous
+n = sansCarre(7D) modulo 8 : {1: 281, 2: 1078, 3: 248, 5: 269, 6: 1093, 7: 290}
+  signe + (1,2,3 mod 8) : 1607 ; signe - (5,6,7 mod 8) : 1652
+Tunnell (n <= 200000) : 167 egalites sur 167 departs testes
+corps a plusieurs departs : 24 ; classes de n mod 8 : {1: 4, 2: 6, 3: 4, 5: 4, 6: 6}
+  signe + : 14 ; signe - : 10
+plus petits n : [14, 154, 161, 301, 371, 406, 469, 749, 889, 1526, 1939, 2086, 2611, 2849, 3409, 3899, 4466, 4634, 4669, 5159, 5306, 5446, 5894, 6286, 6671]
+H = 262144 : 26016 departs, 25937 corps, identite verifiee sur tous
+n = sansCarre(7D) modulo 8 : {1: 2155, 2: 8668, 3: 2149, 5: 2170, 6: 8655, 7: 2219}
+  signe + (1,2,3 mod 8) : 12972 ; signe - (5,6,7 mod 8) : 13044
+Tunnell (n <= 200000) : 224 egalites sur 224 departs testes
+corps a plusieurs departs : 71 ; classes de n mod 8 : {1: 7, 2: 20, 3: 9, 5: 4, 6: 25, 7: 6}
+  signe + : 36 ; signe - : 35
+plus petits n : [14, 154, 161, 301, 371, 406, 469, 749, 889, 1526, 1939, 2086, 2611, 2849, 3311, 3409, 3899, 4466, 4634, 4669, 5159, 5306, 5446, 5894, 6286]
