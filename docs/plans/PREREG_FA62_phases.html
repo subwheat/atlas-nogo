@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PREREG_FA62_phases.md · sorry-abc</title><link rel="alternate" hreflang="en" href="../plans/PREREG_FA62_phases.html"><link rel="alternate" hreflang="fr" href="../fr/plans/PREREG_FA62_phases.html"><link rel="alternate" hreflang="ja" href="../ja/plans/PREREG_FA62_phases.html"><link rel="stylesheet" href="../assets/carnet.css"><script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();function toggleTheme(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',d.dataset.theme);document.dispatchEvent(new Event('themechange'));}</script></head><body><div class="page"><header class="top"><a class="logo" href="../index.html">sorry<b>-</b>abc</a><nav><a href="../index.html">Map</a><a href="../hits.html">Hits plane</a><a href="../fiches.html">Records</a><a href="https://github.com/subwheat/atlas-nogo">Repository</a></nav><span class="sp"></span><span class="langs" hidden><a href="../plans/PREREG_FA62_phases.html" hreflang="en" lang="en" aria-current=true>EN</a> <a href="../fr/plans/PREREG_FA62_phases.html" hreflang="fr" lang="fr">FR</a> <a href="../ja/plans/PREREG_FA62_phases.html" hreflang="ja" lang="ja">日本語</a></span><button class="theme" onclick="toggleTheme()">light / dark</button></header><main><p class="meta">Plan scellé</p><h1 class="mono" style="font-size:1.4rem">PREREG_FA62_phases.md</h1><p>SHA-256 : <code>e0c71bb660a724f5810fac5f313e0d9ee9c2aced27b7381fc76e4ed22e97d16f</code></p><pre># Phases du premier terme : paris écrits avant le calcul (20 déc. 2026, Claude)
+
+Demande de Julien (11 h 37) : « creuse les phases du premier terme ».
+
+## Définition
+Départ (c, d), point S₀ de E_n : y² = x³ − n²x (n = 7D). Premier p de bonne réduction, p ∤ 2ncduw.
+N = ordre de S₀ modulo p ; Π = N si N est pair, 2N sinon. Les futurs 1 + Π·i (i modulo p) ont le même état
+modulo p que le départ, donc le même rang r. La phase i* est l&#x27;unique i modulo p pour lequel le futur (1 + Π·i)·S₀
+est un vrai accord (p² | U_r). On la note dans ]−p/2, p/2]. Vrai accord du départ présent ⇔ i* = 0.
+Calcul : a(i) = U_r(z_i)/p modulo p est affine en i ; i* = −a(0)/(a(1) − a(0)).
+
+## Données
+H = 2^15, les 3 259 départs de la tranche, tous les premiers H/8 &lt; p ≤ H, rang r ≥ 5 (les essais du plan scellé
+du 19 déc.), cas dégénérés écartés et comptés (p | c, pente nulle).
+
+## Paris (ma prédiction : rien d&#x27;anormal, les quatre tiennent)
+- P1. Les phases i*/p sont uniformes : χ² à 20 cases, p-valeur &gt; 0,01.
+- P2. Le nombre de phases nulles est égal au nombre de vrais accords du même ensemble d&#x27;essais (identité), et
+  vaut Σ 1/p à 3 écarts-types près.
+- P3. Petites phases : le nombre d&#x27;essais avec |i*| ≤ 10 vaut Σ 21/p à 3 écarts-types près (« le bon futur
+  n&#x27;arrive pas plus tôt que le hasard »).
+- P4. Pour un même départ, les phases en deux premiers consécutifs ne sont pas corrélées :
+  |corrélation de i*/p| &lt; 3/√(nombre de paires).
+Un pari perdu est rapporté tel quel. Aucune autre statistique n&#x27;est regardée sans être dite exploratoire.
+
+## Contrôle à part (énoncé démontré, pas un pari)
+Corps Q(√−22), courbe E_154, points S = S(13, 9) et S′ = S(19, 3). Pour p &lt; 300 : quand m·S ≡ ± m′·S′ modulo p,
+les positions m* et m′* des vrais accords dans les deux classes vérifient m*·e(S) ≡ ± m′*·e(S′) modulo p,
+où e est le quotient de Fermat elliptique, e(S) = t(L·S)/(pL), L = nombre de points de la courbe modulo p.
+</pre></main><footer class="foot">Atlas of no-go results of paper C · Julien Tournier &amp; AI · text CC BY 4.0, code MIT · <a href="https://github.com/subwheat/atlas-nogo">sources</a></footer></div><script>window.ROOT="../";window.LANG="en";window.LP="../";window.T={"locale": "en-GB", "band_farey": "Farey, tilings and the 12-gon: outside the archive", "band_kit": "The kit: borders no statement", "band_other": "Other records: border no statement", "enonce": "Statement", "constantes": "Constants", "ends": "ends with", "bornes1": "border", "bornesN": "borders", "none": "No record borders this statement yet.", "bordered": "Statement bordered", "open": "Open the record →", "case": "box", "filter": "Filter by verdict", "xlab": "c (log scale)", "ylab": "quality q = log c / log rad(abc)", "ntrip": "Triple no. {i} of {n} · rank {r} by quality", "qual": "quality q", "link": "Direct link:", "nq": "{k} triples with q ≥ {q}", "nohit": "No hit with c = {c} (c ≤ {m})."};</script></body></html>
