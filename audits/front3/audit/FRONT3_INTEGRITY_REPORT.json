@@ -1,0 +1,323 @@
+{
+  "generated_at": "2026-12-18 10:43 UTC+1",
+  "verdict": {
+    "status": "PASS_WITH_IDENTIFIED_BLACK_BOXES",
+    "blocking_findings_S": 0,
+    "circularity_findings": 0,
+    "logical_erh_rh_grh_dependencies": 0
+  },
+  "phase1_primary_sources": {
+    "reference_12_all_pass": true,
+    "reference_sources": [
+      {
+        "tag": "[S]",
+        "path": "/workspace/beal_openai/math/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf",
+        "rel": "Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf",
+        "kind": "pdf",
+        "expected_size": 207,
+        "actual_size": 207,
+        "bytes": 1733582,
+        "expected_sha256": "ceb103a5340739235684658f612f1eeebae88ffa1ba492c72710cf0fd58598b1",
+        "actual_sha256": "ceb103a5340739235684658f612f1eeebae88ffa1ba492c72710cf0fd58598b1",
+        "match": true
+      },
+      {
+        "tag": "[S]",
+        "path": "/workspace/beal_openai/math/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/build/main.tex",
+        "rel": "Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/build/main.tex",
+        "kind": "tex",
+        "expected_size": 17332,
+        "actual_size": 17332,
+        "bytes": 798888,
+        "expected_sha256": "4d673ba425def965b955bb45a11b4313a7dc436b6a56e2169c65fb58eb5eb98e",
+        "actual_sha256": "4d673ba425def965b955bb45a11b4313a7dc436b6a56e2169c65fb58eb5eb98e",
+        "match": true
+      },
+      {
+        "tag": "[42]",
+        "path": "/workspace/beal_openai/math/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/paper.pdf",
+        "rel": "The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/paper.pdf",
+        "kind": "pdf",
+        "expected_size": 187,
+        "actual_size": 187,
+        "bytes": 1611873,
+        "expected_sha256": "e761086241d8bdd6d9fd0009a4fec6be7eae86393e5eb5a9598257ac16d8d6ce",
+        "actual_sha256": "e761086241d8bdd6d9fd0009a4fec6be7eae86393e5eb5a9598257ac16d8d6ce",
+        "match": true
+      },
+      {
+        "tag": "[42]",
+        "path": "/workspace/beal_openai/math/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/build/main.tex",
+        "rel": "The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/build/main.tex",
+        "kind": "tex",
+        "expected_size": 15434,
+        "actual_size": 15434,
+        "bytes": 701109,
+        "expected_sha256": "a6ae72988f22b0873eb662d173e20f0e939a14cfc46873d2794f2cd01e0a2a9a",
+        "actual_sha256": "a6ae72988f22b0873eb662d173e20f0e939a14cfc46873d2794f2cd01e0a2a9a",
+        "match": true
+      },
+      {
+        "tag": "[42] C++",
+        "path": "/workspace/beal_openai/math/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/verification/computations/verify/check.cpp",
+        "rel": "The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/verification/computations/verify/check.cpp",
+        "kind": "cpp",
+        "expected_size": 166,
+        "actual_size": 166,
+        "bytes": 4305,
+        "expected_sha256": "7f24de33a7cf012dcf6102b7abb4f8d8c294f7b43b37acfdb84cc502c0fb454e",
+        "actual_sha256": "7f24de33a7cf012dcf6102b7abb4f8d8c294f7b43b37acfdb84cc502c0fb454e",
+        "match": true
+      },
+      {
+        "tag": "[42] C++",
+        "path": "/workspace/beal_openai/math/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/verification/computations/step2/step2.cpp",
+        "rel": "The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/verification/computations/step2/step2.cpp",
+        "kind": "cpp",
+        "expected_size": 194,
+        "actual_size": 194,
+        "bytes": 5558,
+        "expected_sha256": "f2321ac94d2adc065c22fbfcc91c2befa415162f3d132680faa6d3cb96363ef9",
+        "actual_sha256": "f2321ac94d2adc065c22fbfcc91c2befa415162f3d132680faa6d3cb96363ef9",
+        "match": true
+      },
+      {
+        "tag": "[40]",
+        "path": "/workspace/beal_openai/math/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf",
+        "rel": "Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf",
+        "kind": "pdf",
+        "expected_size": 162,
+        "actual_size": 162,
+        "bytes": 1300293,
+        "expected_sha256": "d400b721522aebdc2983d95606d46dbabc8948c830ad9e5718b8d01ff70caa02",
+        "actual_sha256": "d400b721522aebdc2983d95606d46dbabc8948c830ad9e5718b8d01ff70caa02",
+        "match": true
+      },
+      {
+        "tag": "[40]",
+        "path": "/workspace/beal_openai/math/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/build/main.tex",
+        "rel": "Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/build/main.tex",
+        "kind": "tex",
+        "expected_size": 12281,
+        "actual_size": 12281,
+        "bytes": 571409,
+        "expected_sha256": "78ff160248ae96732f1a6a4c3867ff9fd77dc1ef1d1c607d367c2d4595332d98",
+        "actual_sha256": "78ff160248ae96732f1a6a4c3867ff9fd77dc1ef1d1c607d367c2d4595332d98",
+        "match": true
+      },
+      {
+        "tag": "[38]",
+        "path": "/workspace/beal_openai/math/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/paper.pdf",
+        "rel": "Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/paper.pdf",
+        "kind": "pdf",
+        "expected_size": 218,
+        "actual_size": 218,
+        "bytes": 2118817,
+        "expected_sha256": "aba24566c27884a0f6a8759927da9ba260f192465ff43f74e4b3d2bd9ab4b7d9",
+        "actual_sha256": "aba24566c27884a0f6a8759927da9ba260f192465ff43f74e4b3d2bd9ab4b7d9",
+        "match": true
+      },
+      {
+        "tag": "[38]",
+        "path": "/workspace/beal_openai/math/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex",
+        "rel": "Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex",
+        "kind": "tex",
+        "expected_size": 16844,
+        "actual_size": 16844,
+        "bytes": 864284,
+        "expected_sha256": "d64a5cd89ef50873c2619a3e85d5bc05fe3cc1f5b1ad7ab1a95e39b751949f9c",
+        "actual_sha256": "d64a5cd89ef50873c2619a3e85d5bc05fe3cc1f5b1ad7ab1a95e39b751949f9c",
+        "match": true
+      },
+      {
+        "tag": "[39]",
+        "path": "/workspace/beal_openai/math/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf",
+        "rel": "Arithmetic-tensor-geometry-December-11-2026/paper.pdf",
+        "kind": "pdf",
+        "expected_size": 104,
+        "actual_size": 104,
+        "bytes": 1113805,
+        "expected_sha256": "532b755b3da3966c6bcca40d8fc0ecbace19c87170c0ee0eb41456185f763a68",
+        "actual_sha256": "532b755b3da3966c6bcca40d8fc0ecbace19c87170c0ee0eb41456185f763a68",
+        "match": true
+      },
+      {
+        "tag": "[39]",
+        "path": "/workspace/beal_openai/math/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex",
+        "rel": "Arithmetic-tensor-geometry-December-11-2026/build/main.tex",
+        "kind": "tex",
+        "expected_size": 8156,
+        "actual_size": 8156,
+        "bytes": 428909,
+        "expected_sha256": "e2535996d9b9d318fd527f56fff8e0480a20027220c37a196bc02f98a44dee23",
+        "actual_sha256": "e2535996d9b9d318fd527f56fff8e0480a20027220c37a196bc02f98a44dee23",
+        "match": true
+      }
+    ],
+    "extra_sources": [
+      {
+        "tag": "[OGeometry]",
+        "path": "/workspace/beal_openai/math/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf",
+        "rel": "Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf",
+        "kind": "pdf",
+        "actual_size": 86,
+        "bytes": 861799,
+        "actual_sha256": "7800f8d812fefb03a080baf10662fa905cb932aaa3da94c8897eb8477fc385e5"
+      },
+      {
+        "tag": "[OGeometry]",
+        "path": "/workspace/beal_openai/math/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/main.tex",
+        "rel": "Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/main.tex",
+        "kind": "tex",
+        "actual_size": 44,
+        "bytes": 1509,
+        "actual_sha256": "97ca6821da2c20587dda3b9a3d56f1813292b118fd198287952521a8fcb86d0a"
+      }
+    ],
+    "computations_sha256sums": {
+      "dir": "/workspace/beal_openai/math/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026/verification/computations",
+      "returncode": 0,
+      "ok_count": 2225,
+      "fail_count": 0,
+      "stderr": "",
+      "pass": true
+    }
+  },
+  "phase2_reports_and_scripts": {
+    "total_md_reports": 43,
+    "categories": {
+      "extractions": 3,
+      "passage1_bastions_pistes": 10,
+      "passage1_lots": 26,
+      "passage2_red_team": 4
+    },
+    "key_14_reference_reports_matched": "14/14",
+    "script_directories_count": 20,
+    "archived_tmp_dirs": {
+      "f333": {
+        "source": "/tmp/f333",
+        "status": "ARCHIVED",
+        "file_count": 7
+      },
+      "f341": {
+        "source": "/tmp/f341",
+        "status": "ARCHIVED",
+        "file_count": 4
+      },
+      "f344": {
+        "source": "/tmp/f344",
+        "status": "ARCHIVED",
+        "file_count": 12
+      },
+      "f34_12_checks": {
+        "source": "/tmp/f34_12_checks",
+        "status": "ARCHIVED",
+        "file_count": 13
+      },
+      "f34_13_checks": {
+        "source": "/tmp/f34_13_checks",
+        "status": "ARCHIVED",
+        "file_count": 17
+      },
+      "f34_14_audit": {
+        "source": "/tmp/f34_14_audit",
+        "status": "ARCHIVED",
+        "file_count": 4
+      },
+      "f34_14_checks": {
+        "source": "/tmp/f34_14_checks",
+        "status": "ARCHIVED",
+        "file_count": 103
+      }
+    },
+    "purged_early_tmp_scripts_count": 13,
+    "purged_early_tmp_scripts": [
+      "OG1: lemma12_2_check.py, ports_appendix_check.py",
+      "T39_1: s1_flattening.py, s2_templates.py, s3_insertion.py, s4_width.py, s5_misc.py",
+      "T39_2: t1_thm61_example.py, t2_lem62_counts.py, t3_lem71_algebra.py, t4_thm81_cor85.py",
+      "T39_3: t39_3_checks.py, t39_3_grassmann.py"
+    ]
+  },
+  "phase3_coverage_verbatim_reproducibility": {
+    "mechanical_coverage_passage1": {
+      "[40]": {
+        "body_range": "L85-L12084",
+        "covered_lines": 12000,
+        "body_lines": 12000,
+        "coverage_pct": 100.0,
+        "gap_count": 0
+      },
+      "[42]": {
+        "body_range": "L231-L15121",
+        "covered_lines": 14890,
+        "body_lines": 14891,
+        "coverage_pct": 99.99,
+        "gap_count": 1
+      },
+      "[S]": {
+        "body_range": "L269-L17022",
+        "covered_lines": 14449,
+        "body_lines": 16754,
+        "coverage_pct": 86.24,
+        "gap_count": 9
+      },
+      "[39]": {
+        "body_range": "L107-L7933",
+        "covered_lines": 4150,
+        "body_lines": 7827,
+        "coverage_pct": 53.02,
+        "gap_count": 13
+      },
+      "[38]": {
+        "body_range": "L287-L16611",
+        "covered_lines": 332,
+        "body_lines": 16325,
+        "coverage_pct": 2.03,
+        "gap_count": 2
+      }
+    },
+    "ogeometry_verbatim_tex_files": [
+      "catalysts.tex",
+      "compaction.tex",
+      "compressor-appendix.tex",
+      "compressor.tex",
+      "curvature.tex",
+      "descent.tex",
+      "ew.tex",
+      "exact.tex",
+      "hilbert.tex",
+      "port-graphs.tex",
+      "ports-appendix.tex",
+      "prices.tex",
+      "protocol.tex",
+      "two.tex",
+      "width.tex"
+    ],
+    "verbatim_byte_for_byte": {
+      "reports_checked": 30,
+      "blocks_passed": 134,
+      "blocks_total": 134,
+      "all_pass": true
+    },
+    "reproducibility_passage2": {
+      "runnable_passed": 26,
+      "runnable_total": 26,
+      "skipped_builders": [
+        "P2_1_scripts/build_and_verify_report.py",
+        "P2_4_scripts/build_report.py"
+      ],
+      "all_pass": true
+    },
+    "reproducibility_check_sh": {
+      "returncode": 0,
+      "elapsed_s": 0.16,
+      "pass": true
+    }
+  },
+  "anomalies_and_notes": [
+    "Coquille typographique isolée confirmée sur disque : [42]/build/main.tex L14224 ('2A_0/R > 0.08498' à lire '< 0.08499', conclusion intacte).",
+    "13 scripts Python antérieurs de Passage 1 (OG1, T39_1, T39_2, T39_3) initialement exécutés dans /tmp avaient déjà été purgés du disque avant cette clôture ; leurs SHA-256 et résultats restent consignés dans les rapports.",
+    "[42] couverture Passage 1 : 14 890 / 14 891 lignes (99,99 %), unique ligne hors annexe verbatim = L5492 (\\paperpart{...}), 0 ligne mathématique manquante.",
+    "[S] couverture Passage 1 : 13 982 / 14 000 lignes (99,87 %) sur le cœur démonstratif §§ 5–10 (seuls \\paperpart, \\Needspace et 16 lignes de prose d'ouverture de § 9 L13748–L13763 hors verbatim) ; §§ 1–4 couverts par R1_R3, Box1, L96_audit et F34_3."
+  ]
+}

@@ -1,0 +1,353 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=.92]{helvet}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage{hyperref}
+
+\definecolor{ink}{HTML}{142E45}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{9F4522}
+\definecolor{fade}{HTML}{BECED1}
+\definecolor{pale}{HTML}{EAF4F1}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Atlas abc. Lucas and spectral heights},pdfauthor={Julien Tournier}}
+\makeatletter
+\def\ps@abc{\def\@oddhead{\sffamily\small\color{teal}\bfseries ATLAS ABC\quad\textcolor{fade}{/}\quad FRONT 2\hfill\mdseries\color{ink}Lucas and spectral heights}
+\def\@oddfoot{\sffamily\small\color{ink}20 December 2026\quad\textcolor{fade}{/}\quad Version 1.1, under [S], English translation\hfill\textbf{\thepage}\,\textcolor{fade}{/}\,9}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{abc}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus .5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\titre}[2]{\noindent{\color{fade}\rule{\linewidth}{.6pt}}\par\vspace{2pt}
+{\sffamily\bfseries\color{teal}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}}
+\newcommand{\inter}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{teal}#1\par}\nobreak}
+\newcommand{\bloc}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\note}[1]{{\sffamily\small\color{ink}#1\par}}
+\newcommand{\hot}[1]{\textcolor{rust}{\textbf{#1}}}
+\linespread{1.065}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\begin{document}
+\color{ink}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dm}{\mathrm d}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Nm}{\mathrm N}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\rk}{\mathrm{rg}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\degre}{\operatorname{deg}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\pagefront}[2]{\newpage\titre{#1}{#2}}
+
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Fibre}{\mathcal F}
+\newcommand{\dd}{\mathrm d}
+\fontsize{10}{12}\selectfont
+\setlength{\parskip}{3.5pt plus .6pt minus .4pt}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\moy}{\mathbb E_H}
+\newcommand{\vp}{v_p}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\tht}{\vartheta}
+\newcommand{\calC}{\mathcal C}
+\titre{01 \quad RESULT PROPOSED UNDER [S]}{Rank 8 and growing ranks}
+\note{Julien Tournier, independent researcher, France. ORCID 0009-0004-6298-7303. English translation of version 1.1 (20 December 2026). The French text is the original. Mathematics unchanged since version 1.0 of 18 December 2026.}
+\bloc{\textbf{The change of viewpoint.} Fix an algebraic root of the Lucas factor. At each relevant place, choose as target the rational slope of the starting pair that achieves the largest valuation. Corollary 3.5 of [S] then bounds the sum of these maxima over all places. The separation of slopes lets us return from maxima to incidences.}
+
+\inter{Population and conventions}
+Take uniformly the pairs of coprime integers $0<a<b$ with $c=a+b\le H$ odd, $5\nmid abc$, $d=b-a$ and $c^2-2d^2=7u^2$ for an integer $u>0$. Write $\FF_H$ for this population, $N(H)$ for its cardinality and $\moy$ for the mean. Put $P=2d$, $Q=c^2$, $U_0=0$, $U_1=1$, $U_{j+2}=P U_{j+1}-Q U_j$. We keep the primes $p\nmid2Q(P^2-4Q)$ and their rank $\tau_p=\min\{j>0:p\mid U_j\}$. With $n'=n/(n,2)$, we study
+\[
+ W^{[n]}_Y=\frac1{n'}\sum_{\substack{p\le Y\\ \tau_p=n}}(\vp(U_n)-1)\log p,
+ \qquad C_n=\frac1{n'}\sum_{p>7}\frac{\rho_n(p)\log p}{p^2-1}.
+\]
+The function $\rho_n$ counts the projective directions of page 2. All logarithms are natural. The implied constants below are absolute for this fibre.
+
+\inter{Three conclusions to check}
+\textbf{A. The square at rank 8.} For $H$ large enough, even including higher valuations,
+\[
+ \boxed{\quad\#\{(\text{start},p):p>H^{24/25},\ p^2\mid 98u^4-c^4\}\ll\sqrt H.\quad}
+\]
+We have $U_8=2U_4(98u^4-c^4)$. We obtain $0{,}02899153<C_8<0{,}02899432$.
+
+\textbf{B. The rank may vary.} For every $n\ge7$, uniformly in $H\le Y\le+\infty$,
+\[
+ \boxed{\quad\moy W_Y^{[n]}=C_n+
+ O\left(\frac{\varphi(n)}{n'}\,\frac{\log^2(2H)\log(2nH)}{\sqrt H}\right).\quad}
+\]
+\textbf{C. The sum may grow.} If $M=M(H)\to\infty$ and $M\log H=o(\sqrt H)$, then
+\[
+ \moy\sum_{7\le n\le M} W_Y^{[n]}\longrightarrow\sum_{n\ge7} C_n<\infty.
+\]
+Page 6 gives an explicit error in order of magnitude. The \emph{observed} tail of the ranks $n>M$ remains open. Rank 4, where $U_4=-28du^2$, belongs to another regime.
+
+\inter{Status: under [S], audited at Front 3}
+\hot{Everything below is conditional on [S].} The input is Corollary 3.5 of the spectral preprint [S] for pages 2 to 7, then [S, Thm.~3.3] for the extension on pages 8 and 9. The preprint [S] is neither published nor peer reviewed. Its chain of proof was audited at Front 3 (certificate attached, 18 December 2026): an audit by language models, with no named human referee and no Lean, verdict ``validated under identified black boxes''. Word-for-word coverage is 86\,\% of [S]: 99{,}87\,\% of §§ 5 to 10, where Theorem 2.1 is proved, whereas §§ 1 to 4, where Theorem 3.3 and Corollary 3.5 are deduced from it, are audited by extracts only. Theorem 2.1 is very strong: according to our audit note of 15 December, one $p$-adic link of which was not certified separately, with signed marks it would imply the Riemann hypothesis for the $L$-functions of quadratic characters. The present application postdates the audit. It must be refereed and has not been formalised in Lean. It uses neither Vojta's truncated inequality, nor the determinant, nor uniform Mordell. V2.6 remains unchanged.
+
+\pagefront{02 \quad REDUCTION}{The directions of exact rank}
+\inter{A sector and fixed classes}
+As in [7, pp.~2 and 12], take $q>0$, $(m,q)=1$ and
+\[
+ C=3q^2+4mq+6m^2,\quad B=q^2+6mq+2m^2,\quad V=q^2-2m^2,\quad h=(C,B).
+\]
+We keep $B,V>0$, $C\le hH$, $5\nmid C$. We have $C^2-2B^2=7V^2$, $h=2^{\ind_{2\mid q}}7^{\ind_{7\mid q+3m}}$ by $3B-C=14mq$ and $B=(q+3m)^2-7m^2$. Hence $h\mid V$. The bijection and its inverse are
+\[
+ (c,d,u)=(C,B,V)/h,\quad a=(c-d)/2,\quad b=(c+d)/2,\quad
+ m/q=(3d-c)/(3c-2d+7u).
+\]
+Indeed, substitution in both directions gives these identities, $c,d$ are odd and coprime, and $5\mid ab$ would force $u^2\equiv2d^2\bmod5$, which is impossible. We have $|m|<q/\sqrt2$ and $q^2\le6H$ by $C\ge7q^2/3$. Write \textbf{$T=\sqrt{6H}$}. For each of the allowed classes modulo 70, the sector is convex, of area $hH\pi/(8\sqrt{14})$ and of diameter $O(T)$. The area comes from the integral of $(12t^2+8t+6)^{-1}$ from $(\sqrt7-3)/2$ to $1/\sqrt2$. The numbers of classes for $h=1,2,7,14$ are $1344,672,192,96$ (modulo 5, exclude the two lines of $C=0$). Möbius inversion gives
+\[
+ N(H)=\kappa H+O(T\log(2T)),\qquad \kappa=\frac{\sqrt{14}}{12\pi}.
+\]
+Indeed each area is multiplied by $\zeta(2)^{-1}/(3\cdot24\cdot48)$, the boundary costing $O(1+T/k)$ per divisor $k\ll T$.
+
+\inter{The primitive product}
+Fix $n\ge7$. Write $z=\omega+\omega^{-1}$ for the distinct traces of the roots of unity such that $\omega^2$ has order $n$. Put
+\[
+ F_n(m,q)=\prod_z(2B-zC)\in\Z[m,q],\qquad D=\deg F_n=2\varphi(n).
+\]
+There are $\varphi(n)$ traces, inversion being the only identification. The monic Lucas polynomial $U_n(Z,1)$ decomposes into products of the trace factors of the ranks $e>1$ dividing $n$, by Binet's formula. As soon as $p\nmid 2n$, the traces remain simple and disjoint between ranks. The quotient of the characteristic roots has order $\tau_p$ and Frobenius fixes it or inverts it, so $\tau_p\mid p\pm1$. The admissible primes 3 and 5 have rank at most 6, and 7 gives rank 4 since $7\nmid c$ and $(2d/c)^2\equiv2\bmod7$.
+
+For $p>7$, $p\nmid n$, the forms $B,C$ have no common projective zero and the discriminant of $2B-zC$ equals $56(2-z^2)$. Its vanishing would force rank 4. Thus the zeros of $F_n$ in $\PP^1(\F_p)$ are simple, including at infinity. Their number is $\rho_n(p)$, taken to be zero at the other primes. For our slopes, $p\mid F_n$ is then equivalent to rank $n$ and $\vp(F_n)=\vp(U_n)$ in that case, since $h,C$ are units and the other factors are prime to $p$.
+
+\inter{No rational slope annihilates the form}
+Such a slope would give $z\in\Q$ (the two forms have no common zero). But a rational trace of a root of unity lies in $\{0,\pm1,\pm2\}$, hence the order of $\omega^2$ is at most 3. The direction $q=0$ would give $z=2/3$. Each irreducible factor over $\Q$ therefore supplies a finite nonrational mark.
+
+\pagefront{03 \quad CONTRIBUTION OF FRONT 3}{What a rational target costs}
+\inter{The inequality used, with its normalisations}
+Let $E/\Q$ be finite Galois containing all the marks and $\omega$. For $v\mid p$ put $n_v=[E_v:\Q_p]/[E:\Q]$, $\nu_v(p)=\log p$. We take the Euclidean metric, with absolute height $h_2$ (maximum norm at the finite places). Fix a mark $P_*=[1:\theta]$ where $F_n(\theta,1)=0$. At each finite place choose a row basis $(\alpha_v,\beta_v)$ of $\mathrm{GL}_2(\Z)$ and write $P_*=[\alpha_v+t_v\beta_v]$, $t_v$ locally integral. The first lifting coefficient $\partial$ is that of [S, §2.3].
+
+By [S, Cor.~3.5, (3.11)--(3.12), pp.~19--20], if $\nu_v(t_v)\ge c_v\ge0$, $\nu_v(\partial t_v)\ge d_v$, $d_v\le c_v$ with $c_v,d_v$ zero almost everywhere, then, for $L>1$, $\ell=1-L^{-1}$,
+\[
+ \sum_v n_v b_v\le 2h_2(P_*)+K_+(L),\qquad
+ \ell b_v=\max_{w\ge0}\left\{\int_1^L\min\left(w,\frac{d_v}{s},\frac{2c_v}{s}-w\right)
+ \frac{\dd s}{s}-S_v w\right\}.
+\]
+One may take $S_v=h_2(\alpha_v)$, or $S_v=0$ if $d_v\le0$. The positive sign suits every mark. The contact term is already included. More precisely
+\[
+ \ell K_+(L)\le 2\log 2+2\sum_{p^k<L}(\log p)(p^{-k}-L^{-1})
+ \le 2\log 2+2\log L .
+\]
+In (3.11), the negative constant term is dropped, the entropy is $\le\log 2$ and half the integral of the kernel $1/(s+s')$ over $[1/L,1]^2$ is $\le\log 2$. Finally $L/p^k-1\le\lfloor L/p^k\rfloor$ and the sum so bounded, before division by $L$, equals $\log(\lfloor L\rfloor !)$.
+
+\inter{A direction that carries a square}
+Let $R\ge1$. A primitive slope $(m,q)$, up to sign, of maximum norm $\le R$ satisfies $\vp(F_n(m,q))=e\ge2$ at a good prime $p>7$, $p\nmid n$. Its direction is the reduction of a unique projective root over $\Q_p$ by Hensel. At the places sending $\theta$ to this root, take $\alpha_v=(q,m)$ and complete it to a unimodular basis.
+
+In the chart where $q$ is a unit, $\nu_v(q\theta-m)=e\log p$ by simplicity. If $p\mid q$, one uses $(\theta^{-1},1)$ and $\nu_v(q-m\theta^{-1})=e\log p$. In both charts, the coefficient of $\alpha_v$ is a unit, that of $\beta_v$ is this determinant up to sign. Thus $t_v\in\Q_p$ has valuation $e\log p$. One may take $c_v=e\log p$, $d_v=(e-1)\log p$ by [S, §1.1] applied in $\Q_p$, even when $p\mid e$. The algebraic lift is unchanged in $E_v$.
+
+\bloc{Take $L=4R$ and \textbf{$w=d_v/L$}. On $1\le s\le L$ the minimum is $w$ since $sw\le d_v\le c_v$. As $h_2([q:m])\le\log(\sqrt2 R)$,
+\[
+ \ell b_v\ge w(\log L-S_v)\ge \log(2\sqrt2)\,\frac{(e-1)\log p}{4R}
+ \ge \frac{(e-1)\log p}{4R}.
+\]}
+The choice of slope varies with the place. The mark, the frequency interval and the metric are common to all places for each irreducible factor.
+
+\pagefront{04 \quad UNIFORMITY IN $n$}{The sum of the maxima}
+\inter{Cost of the places with no chosen target}
+Each $\theta$ satisfies $g(\theta,z)=0$ with $z=\omega+\omega^{-1}$, $\omega^{2n}=1$ and
+\[
+ g(X,z)=(4-6z)X^2+(12-4z)X+(2-3z).
+\]
+At the remaining places, choose one of the two coordinate bases so that $t=\theta$ or $1/\theta$ is locally integral. In the second chart one reverses the coefficients of $g$. In both cases $g_X(t,z)^2=56(2-z^2)\ne0$. We justify the choice
+\[
+ c_v=0,\qquad d_v=-\nu_v(2n)-\tfrac12\nu_v(56(2-z^2)),\qquad S_v=0 .
+\]
+In the notation of [S, pp.~8 and 12], $A=A_{\rm inf}$, the evaluation $\Theta$ has kernel $\xi A$, and $\partial t=\Theta((\widetilde t-\langle t\rangle)/\xi)$ to first order. The brackets of local integers lie in $A$, the tildes are the algebraic lifts modulo $\xi^2$ after inverting $p$. Expand $\widetilde\omega^{2n}=1$ around $\langle\omega\rangle$. As $\langle\omega\rangle^{2n}-1\in\xi A$ and $\omega$ is a unit, the first coefficient of the difference has valuation at least $-\nu_v(2n)$. The same holds for $\widetilde z-Z$ for $Z=\langle\omega\rangle+\langle\omega\rangle^{-1}$.
+
+Now $g(\langle t\rangle,Z)\in\xi A$. Expand $g(\widetilde t,\widetilde z)=0$ around these two entries, divide by $\xi$ and evaluate. As $g_z(t,z)$ is locally integral, $\nu_v(g_X(t,z)\partial t)\ge-\nu_v(2n)$. This proves the announced choice. Zero weight gives $b_v\ge d_v$. By the product formula and $|\sigma z|\le2$ with $\sigma z$ real,
+\[
+ \sum_{\text{remaining places}} n_v(-d_v)\le\log(2n)+\tfrac12\log112.
+\]
+Finally $h_2(P_*)\le\log33$. Indeed, for $a_*=4-6z\ne0$, the coordinates $(a_*,a_*\theta)$ are integral by the quadratic equation. At infinity $|a_*|\le16$ and $|a_*\theta|\le28$, dividing the equation by $\theta$ if $|\theta|>1$.
+
+\inter{One slope per direction suffices}
+For $p>7$, $p\nmid n$ and $r$ a zero of $F_n$ on $\PP^1(\F_p)$, write $M_R(p,r)$ for the maximum of $(\vp(F_n(m,q))-1)_+$ over all primitive slopes of this direction of maximum norm $\le R$, with $\max\varnothing=0$. The following sum has finite support.
+\bloc{\[
+ \boxed{\quad A_n(R):=\sum_{p,r}M_R(p,r)\log p\ \le\ 32D R\log(2nR),\qquad R\ge1.\quad} \tag{1}
+\]}
+For each irreducible factor of degree $d_*$, choose one of its roots as the mark. To each direction of this factor with positive maximum, assign a slope that attains it. The mass of the places realising the lifted root equals $1/d_*$, since the embeddings of $E$ into $\CC_p$ are equally distributed among the $d_*$ conjugates, and this root lies in $\Q_p$. The sets of places are disjoint for two distinct directions of the same factor at fixed $p$.
+
+Page 3 bounds the partial sum by $4Rd_*$ times
+\[
+ 2\log33+2\log2+2\log(4R)+\log(2n)+\tfrac12\log112\ \le\ 8\log(2nR).
+\]
+We used $\ell\le1$. Adding over the factors gives (1). No count of number fields is involved.
+
+\pagefront{05 \quad PASSAGE TO THE MEAN}{From the maxima to all incidences}
+\inter{Levels above $2T^2$}
+For each $(p,r)$, the unique lift of $r$ modulo $p^j$ defines the lattice $\Lambda_j$ of pairs with zero determinant modulo $p^j$ against a primitive representative of this lift. Its index is $p^j$. The lattices are nested. Two slopes of the box have a determinant of absolute value $\le2T^2$. There is therefore at most one primitive slope, up to sign, over the whole set of levels $j\ge2$ such that $p^j>2T^2$ for this $(p,r)$. The number of them realised is at most $M_T(p,r)$.
+
+By (1), the sum of the weights $\log p$ over these level incidences is $\ll DT\log(2nT)$. This is valid up to $Y=+\infty$. As $98u^4-c^4=F_8(m,q)/(2h^4)$ and $h\mid14$, every square targeted in A is counted. For $p>H^{24/25}$ we have $p^2>2T^2$ from an absolute height onwards. Dividing by $(24/25)\log H$ gives A. The corresponding tail of the local series before division by $n'$ is $\ll D\log(2T)/T$. For $p\le\sqrt2T$ sum the geometric series from the first discarded level, of cost $O(T^{-2})$ before the weight. Beyond that, sum $\log p/p^2$ over all integers.
+
+\inter{Levels $2\le j$ with $p^j\le 2T^2$}
+For $H\ge12$ these primes are included as soon as $Y\ge H$. Write $\lambda_j$ for the nonzero minimum of $\Lambda_j$ in maximum norm. The pigeonhole principle on $[0,\lfloor p^{j/2}\rfloor]^2$ gives $\lambda_j\le p^{j/2}$. The number of starting pairs in the lifted direction is
+\[
+ \frac{\kappa H}{p^{j-1}(p+1)}
+   +O\left(\frac{T\log(2T)}{\lambda_j}\right). \tag{2}
+\]
+Indeed, remove $p\Lambda_{j-1}$ of index $p^{j+1}$ in $\Z^2$, then invert Möbius over the divisors $k$ prime to $70p$. For each of the two lattices $\Lambda$, after division by $k$, the class imposed modulo 70 gives a translate of $70\Lambda$ since its initial index is prime to 70. Its area term is $hH\pi/(8\sqrt{14}\,70^2 k^2\det\Lambda)$. The error is $O(1+T/(k\lambda_j))$.
+
+To see this, count by rows parallel to a shortest Euclidean vector of length $s$, spaced by $\det(70\Lambda)/s\gg s$ by reduction of the second basis vector. On each row the error is bounded. The length of the chords has total variation $O(T/k)$ by convexity. The sum of the lengths divided by $s$ therefore differs from the area term by $O(T/(ks))$, and $s\gg\lambda_j$. It suffices to sum over $k\le T/\lambda_j$ since both lattices are contained in $\Lambda_j$. Extending the area term costs $O(T\lambda_j/p^j)=O(T/\lambda_j)$, including when $T<\lambda_j$. The local factor equals $(p^{-j}-p^{-j-1})/(1-p^{-2})$.
+
+\inter{Summing the errors of (2)}
+We show $\sum_{p,r,j}(\log p)/\lambda_j\ll D\log(2T)\log(2nT)$ over the levels retained.
+
+If $\lambda_j\ge p/2$, each prime admits at most $D$ directions and $O(\log(2T)/\log p)$ levels per direction. Their cost is $\ll D\log(2T)\sum_{p\le\sqrt2T}1/p\ll D\log^2(2T)$.
+
+If $\lambda_j<p/2$, a minimal vector is primitive, since any common divisor prime to $p$ cancels and $p$ is too large. For $R/2<\lambda_j\le R$ with $R$ a power of two, each level so reached satisfies $j-1\le M_R(p,r)$. There are at most $M_R(p,r)$ of them for this pair. The cost is therefore $\le2A_n(R)/R$. The bound (1) gives $O(D\log(2nT))$ per band and there are $O(\log(2T))$ bands.
+
+With $\sum_{j\ge2}1/(p^{j-1}(p+1))=1/(p^2-1)$, normalisation by $n'N(H)$ gives B, since $N(H)-\kappa H=O(T\log(2T))$.
+
+\pagefront{06 \quad SUMMATION}{How many ranks can one keep?}
+\inter{A summable series of constants}
+For $n\ge7$, we have $\rho_n(p)\le2\varphi(n)$ and $\rho_n(p)>0$ forces $n\mid p\pm1$. Indeed the trace over $\F_p$ is fixed by Frobenius, which acts on the root of unity by identity or inversion. As $2\varphi(n)/n'\le4$, enlarging to the integers $kn\pm1$,
+\[
+ 0\le C_n\ll\sum_{k\ge1}\frac{\log(2kn)}{k^2n^2}\ll\frac{\log(2n)}{n^2},\qquad
+ \sum_{n>K}C_n\ll\frac{\log(2K)}K .
+\]
+This estimate requires no distribution of primes in progressions.
+
+\inter{Avoiding the sum of three logarithms over the whole window}
+For $p^j\le2T^2$, two distinct slopes $m/q$ of the same lifted direction are at distance at least $p^j/T^2$, since $1\le q\le T$. All lie in $[-1,1]$. Their number is therefore $\le1+2T^2/p^j\le4T^2/p^j$. The mean contribution of these levels, at fixed rank, is
+\[
+ \ll \frac1{n'}\sum_{p>7}\rho_n(p)\log p\sum_{j\ge2}p^{-j}
+ \ll C_n.
+\]
+The last step comes from $(p^2-1)/(p(p-1))\le2$. This bound, valid over the whole range of ranks, lets us reserve the precise count of page 5 for the small ranks.
+
+Let $M\ge7$ and $7\le K\le T$. For $7\le n\le\min(K,M)$ we apply B. For $K<n\le M$ we bound the small levels and the constants by the preceding computation. On the large levels we sum (1) at $R=T$ after division by $n'N(H)$. We obtain
+\[
+ \sum_{7\le n\le M}\left|\moy W_Y^{[n]}-C_n\right|
+ \ll \frac{K\log^3(2T)}{T}+\frac{\log(2K)}K
+      +\frac{M\log(2MT)}{T}.
+\]
+\bloc{With $K=\sqrt T/\log(2T)$ for $T$ large enough and $C_{\ge7}=\sum_{n\ge7}C_n$,
+\[
+ \boxed{\quad\left|\moy\sum_{7\le n\le M}W_Y^{[n]}-C_{\ge7}\right|
+ \ll \frac{\log^2(2T)}{\sqrt T}+\frac{M\log(2MT)}{T}+\frac{\log(2M)}M .\quad} \tag{3}
+\]
+This is conclusion C with $T=\sqrt{6H}$. The bound is uniform for $H\le Y\le+\infty$.}
+
+\inter{What the limit allows one to say}
+For example $M=\lfloor H^{1/2-\delta}\rfloor$ works for every fixed $0<\delta<1/2$. One may also take $M=\lfloor\sqrt H/\log^2 H\rfloor$. The first sum of this page bounds the tail of the \emph{constants}. To remove the bound $M$ in the data, it remains to control
+\[
+ \moy\sum_{n>M}\frac1{n'}\sum_{\substack{\tau_p=n,\ p\le Y\\ j\ge2,\ p^j>2T^2,\ p^j\mid U_n}}\log p .
+\]
+For $Y=+\infty$, this last expression can be seen as an increasing limit with extended values. No convergence on an individual line is deduced here.
+
+\pagefront{07 \quad CHECKS}{The constant of rank 8}
+\inter{A computation by traces}
+The primitive factor $Z^4-4Z^2+2$ gives $F_8=2(98V^4-C^4)$ and $U_8=2U_4(98u^4-c^4)$. The traces of order 16 are rational modulo $p>7$ if and only if $p\equiv\pm1\bmod16$. In these classes, the four roots are characterised by $z^2=2\pm s$ with $s^2=2$. Each has $1+\chi_p(14(2-z^2))$ preimages on the parametrised conic, counting the direction at infinity. Here $\chi_p$ denotes the Legendre symbol. Thus
+\[
+ \rho_8(p)=
+ \begin{cases}
+ 0 & p\not\equiv\pm1\bmod16,\\
+ 4 & p\equiv-1\bmod16,\\
+ 4+4\chi_p(14s) &p\equiv1\bmod16 .
+ \end{cases}
+\]
+In the last class, $\chi_p(14s)\equiv392^{(p-1)/4}\bmod p$ since $(14s)^2=392$. The computation is independent of the choice of sign of $s$.
+
+\inter{A second computation by polynomials}
+We expand $98V^4-C^4$, whose coefficients by increasing powers of $m$ are
+\[
+ (17,-432,-2296,-3360,-3304,-6720,-9184,-3456,272).
+\]
+On the chart $q=1$, the degree of the GCD with $X^p-X$ gives the number of roots. We add the direction $q=0$ if $p\mid272$. The two algorithms share the sieve of primes. On $11\le p\le10^6$ they agree for the $78\,494$ primes.
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+$\rho_8(p)$ & 0 & 4 & 8\\\midrule
+Number of primes & $63\,790$&$9\,837$&$4\,867$\\\bottomrule
+\end{tabular}
+\end{center}
+The partial sum of $\rho_8(p)\log p/(4(p^2-1))$ lies between $0{,}0289915324046710$ and $0{,}0289915324046713$. The logarithms are enclosed by fractions using $2\operatorname{atanh}(z)$, $0\le z\le1/3$, after reduction by powers of two. For $M_0=10^6-16$, the decrease along the two progressions gives
+\[
+ 0\le \text{tail}\le\frac{8+4}{4\cdot16}
+ \int_{M_0}^\infty\frac{\log t}{t^2-1}\,\dd t
+ \le\frac{3 M_0(\log M_0+1)}{16(M_0^2-1)}
+ < 0{,}000002778.
+\]
+\bloc{\textbf{Finite checks.} On ranks 7 to 32 and the primes from 11 to 199, the direct recurrence gives $1\,408$ directions, 23 of them at infinity. The $158\,696$ candidates modulo $p^2$ give exactly one lift per direction. At $H=5\,000$, the two enumerations of the fibre give the same 495 starting pairs. These checks bear on the arithmetic reductions.}
+
+\inter{References}
+\note{[S] OpenAI, \href{https://github.com/openai/math/blob/main/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\emph{Absolute spectral height inequalities on the projective line}}, edition of 14 December 2026, 207 pp. See §1.1, §2.3 and above all Corollary 3.5, pp.~19--20. [7] ATLAS, \emph{Le rang 7 sur la fibre 7 de Lucas}, V2.6, pp.~2 and 12. The accompanying folder gives the hashes of the sources and the reproduction commands. Decimal commas are kept from the French original.}
+
+\pagefront{08 \quad INDEPENDENT APPENDIX TO BE REFEREED}{Powers of higher order}
+\inter{Variant proposed under [S, Thm.~3.3]}
+For an integer $k\ge2$, replace in (1) the maximum of $(e-1)_+$ by that of $(e-k+1)_+$, where $e=\vp(F_n(m,q))$. Write $A_{n,k}(R)$ for the corresponding sum. We propose
+\[
+ \boxed{ A_{n,k}(R)\ll D R^{2/k}\big(k\log(2n)+\log(2R)\big). } \tag{4}
+\]
+We keep the same marks and flags and choose the order $k$ on $[1,L)$, where $L=\mathrm e^2(\sqrt2 R)^{2/k}$. In [S, (3.8)], the charge per unit of weight is $S_v=h_2(\alpha_v)\ge0$. We separate the frequencies by [S, (2.7)], moving the half-contact to the right. It is at most $(k^2/2)\log L$ by the computation of page 3. The archimedean forms on the interval are bounded by $O(k^2)$ by a scaling from order two. The height of the mark costs $O(k)$.
+
+\inter{The $k$ readings at the chosen prime}
+If $e\ge k$, choose $w=(e-k+1)\log p/L$. For an isolated frequency $s$, reduce to the kernel of $\Theta$ by Frobenius as in [S, Lemma 2.4]. Put $x=sw$. In the shifted basis, the row is $(T^{x/2},\widetilde t\, T^{-x/2})$, where $T^y$ denotes here the bracket of valuation $y$ of [S]. The notation is local to this page. We begin with rational shifts in units of $\log p$, then pass to the limit by [S, Lemma 2.2].
+
+As $t=p^e u$ with $u\in\Z_p^\times$, the lift of $u$ is integral. Modulo $\xi^k$, the expansion $p^e=(\xi+\langle p\rangle)^e$ is divisible by $\langle p\rangle^{e-k+1}$ in $A/(\xi^k)$. Now $x\le(e-k+1)\log p$. One can therefore write the row in the form $T^{x/2}(1,b)$ with $b\in A$ to this order. An integral column operation reduces to the first axis. The $k$ pivots equal $x/2$ since the successive kernel on this axis is $\xi^j A$ after $j$ readings. The integrated gain, the charge of the target deducted, is at least $w((k/2)\log L-S_v)\ge kw$.
+
+\inter{Loss at the places without weight}
+In the local chart of page 4, take the integral polynomial system
+\[
+ \Phi(Z,X)=(Z^{2n}-1,\ Zg(X,Z+Z^{-1})),\qquad Y=(\langle\omega\rangle,\langle t\rangle).
+\]
+Write $\Phi(Y)=\xi C_*$, $J=\Phi'(Y)$, $d_*=\det J$. The valuation of $\Theta d_*$ equals $\nu_v(2n)+\nu_v(g_X(t,z))=:b_*$. Solve formally $\Phi(Y+\sum_{i\ge1}Y_i s^i)=\Phi(Y)-s C_*$ over $A[1/d_*]$. Then $d_*^{2i-1}Y_i$ is integral by induction. Indeed, a nonlinear product of total degree in $s$ equal to $i$ costs at most $2i-2$ powers in the denominator, then $J^{-1}$ costs one more. As $\Theta d_*\ne0$, $d_*$ is invertible in $A[1/p]/(\xi^{j+1})$. Substituting $s=\xi$ in this ring, one recovers the algebraic lifts by uniqueness.
+
+For $j\ge1$, multiplying the row by $d_*^{2j-1}$ therefore makes it integral modulo $\xi^{j+1}$. On the kernel of the $j$ preceding readings one can divide the reading so multiplied by $\xi^j$ in $A$ since $A/\xi^j$ has no $p$-torsion (its successive quotients are $A/\xi$). Pivot $j$ is at least $-(2j-1)b_*$. The initial pivot is zero. The sum of the losses is therefore at most $(k-1)^2(\log(2n)+\tfrac12\log112)$. Adding the masses of page 4 and multiplying by $L/k$ gives (4).
+
+
+\pagefront{09 \quad CONSEQUENCE OF THE APPENDIX}{The ranks accessible at each order}
+\inter{Counting only the levels from $k$ onwards}
+For $k\ge2$ and $n\ge7$, write
+\[
+ W^{[n]}_{Y,k}=\frac1{n'}\sum_{\substack{\tau_p=n\\p\le Y}}(\vp(U_n)-k+1)_+\log p,\qquad
+ C_{n,k}=\frac1{n'}\sum_{p>7}\frac{\rho_n(p)\log p}{p^{k-2}(p^2-1)} .
+\]
+The case $k=2$ is the weight of page 1. For $k=3$, an exact square costs zero and an exact cube costs $(\log p)/n'$. Both sums are nonnegative. For each $n$, $C_{n,k}\le C_n$.
+
+\inter{Scope of the estimate (4)}
+Fix $k$. For $M=M(H)\to\infty$ and $M\log H=o(H^{1-1/k})$, the argument of pages 5 and 6 gives, uniformly in $Y\ge H$,
+\[
+ \boxed{\quad \moy\sum_{7\le n\le M} W^{[n]}_{Y,k}
+ \longrightarrow \sum_{n\ge7} C_{n,k}.\quad}
+\]
+Indeed, keeping only $j\ge k$ in (2) gives the local term of $C_{n,k}$ by a geometric series. For each fixed rank, the sum of the errors over $p^j\le 2T^2$ tends to zero by the same positive bounds. The mean contribution of these levels at each rank is bounded by an absolute constant times $C_n$ by separation. As $\sum_n C_n$ converges, dominated convergence holds for this part, even after multiplication by $\ind_{n\le M(H)}$.
+
+For $p^j>2T^2$, one slope per direction still suffices. The number of levels realised from $k$ onwards is bounded there by $(e-k+1)_+$ for the valuation $e$ of this slope. By (4), the cumulative contribution of these large levels is therefore
+\[
+ \ll\sum_{7\le n\le M}
+ \frac{D T^{2/k}}{n' N(H)}\big(k\log(2n)+\log(2T)\big)
+ \ll \frac{M\big(k\log(2M)+\log(2H)\big)}{H^{1-1/k}}.
+\]
+The last bound also holds for variable $k$. At fixed $k$ it tends to zero in the announced window.
+
+\begin{center}\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+First level retained & Sufficient condition on $M\log H$ & A choice of $M$, rounded down\\\midrule
+Square & $o(H^{1/2})$ & $H^{1/2}/\log^2 H$\\
+Cube & $o(H^{2/3})$ & $H^{2/3}/\log^2 H$\\
+Fourth power & $o(H^{3/4})$ & $H^{3/4}/\log^2 H$\\\bottomrule
+\end{tabular*}
+\end{center}
+\inter{When the order varies}
+For $k=\lceil\log H\rceil$ and $H$ large enough, $p^k>2T^2$ as soon as $p>7$. Only the large levels remain. For $M=o(H/\log^2 H)$, their cumulative mean therefore tends to zero since $H^{1/k}\le\mathrm e$. On the valuations $e\ge2k$, we have $e-1\le2(e-k+1)$. In this same window of ranks, the contribution to the initial weight of the valuations $e\ge2\lceil\log H\rceil$ thus tends to zero.
+
+\bloc{\textbf{Limit of this extension.} Enlarging the window by increasing $k$ removes the lower levels from the weight. Passing from $k=2$ to $k=3$ leaves entirely open the question of exact squares in the additional ranks.}
+\end{document}

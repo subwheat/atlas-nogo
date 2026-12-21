@@ -1,0 +1,352 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=.92]{helvet}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage{hyperref}
+
+\definecolor{ink}{HTML}{142E45}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{9F4522}
+\definecolor{fade}{HTML}{BECED1}
+\definecolor{pale}{HTML}{EAF4F1}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Atlas abc. Lucas et hauteurs spectrales},pdfauthor={ATLAS}}
+\makeatletter
+\def\ps@abc{\def\@oddhead{\sffamily\small\color{teal}\bfseries ATLAS ABC\quad\textcolor{fade}{/}\quad FRONT 2\hfill\mdseries\color{ink}Lucas et hauteurs spectrales}
+\def\@oddfoot{\sffamily\small\color{ink}18 décembre 2026\quad\textcolor{fade}{/}\quad Proposition pour relecture 1.0\hfill\textbf{\thepage}\,\textcolor{fade}{/}\,9}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{abc}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus .5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\titre}[2]{\noindent{\color{fade}\rule{\linewidth}{.6pt}}\par\vspace{2pt}
+{\sffamily\bfseries\color{teal}\small #1\par}\vspace{2pt}{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #2\par}\vspace{4pt}}
+\newcommand{\inter}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{teal}#1\par}\nobreak}
+\newcommand{\bloc}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\note}[1]{{\sffamily\small\color{ink}#1\par}}
+\newcommand{\hot}[1]{\textcolor{rust}{\textbf{#1}}}
+\linespread{1.065}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\begin{document}
+\color{ink}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dm}{\mathrm d}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Nm}{\mathrm N}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\rk}{\mathrm{rg}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\degre}{\operatorname{deg}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\pagefront}[2]{\newpage\titre{#1}{#2}}
+
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Fibre}{\mathcal F}
+\newcommand{\dd}{\mathrm d}
+\fontsize{10}{12}\selectfont
+\setlength{\parskip}{3.5pt plus .6pt minus .4pt}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\moy}{\mathbb E_H}
+\newcommand{\vp}{v_p}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\tht}{\vartheta}
+\newcommand{\calC}{\mathcal C}
+\titre{01 \quad RÉSULTAT PROPOSÉ SOUS [S]}{Le rang 8 et les rangs croissants}
+\bloc{\textbf{Le changement de point de vue.} On fixe une racine algébrique du facteur de Lucas. À chaque place utile, on choisit comme cible la pente rationnelle du départ qui réalise la plus grande valuation. Le corollaire 3.5 de [S] limite alors la somme de ces maxima sur toutes les places. La séparation des pentes permet de revenir des maxima aux incidences.}
+
+\inter{Population et conventions}
+On prend uniformément les couples d'entiers $0<a<b$ premiers entre eux avec $c=a+b\le H$ impair, $5\nmid abc$, $d=b-a$ et $c^2-2d^2=7u^2$ pour un entier $u>0$. Notons $\FF_H$ cette population, $N(H)$ son cardinal et $\moy$ la moyenne. Posons $P=2d$, $Q=c^2$, $U_0=0$, $U_1=1$, $U_{j+2}=P U_{j+1}-Q U_j$. On retient les premiers $p\nmid2Q(P^2-4Q)$ et leur rang $\tau_p=\min\{j>0:p\mid U_j\}$. Avec $n'=n/(n,2)$, on étudie
+\[
+ W^{[n]}_Y=\frac1{n'}\sum_{\substack{p\le Y\\ \tau_p=n}}(\vp(U_n)-1)\log p,
+ \qquad C_n=\frac1{n'}\sum_{p>7}\frac{\rho_n(p)\log p}{p^2-1}.
+\]
+La fonction $\rho_n$ compte les directions projectives de la page 2. Tous les logarithmes sont naturels. Les constantes implicites ci-dessous sont absolues pour cette fibre.
+
+\inter{Trois conclusions à contrôler}
+\textbf{A. Le carré au rang 8.} Pour $H$ assez grand, même en incluant les valuations supérieures,
+\[
+ \boxed{\quad\#\{(\text{départ},p):p>H^{24/25},\ p^2\mid 98u^4-c^4\}\ll\sqrt H.\quad}
+\]
+On a $U_8=2U_4(98u^4-c^4)$. On obtient $0{,}02899153<C_8<0{,}02899432$.
+
+\textbf{B. Le rang peut varier.} Pour tout $n\ge7$, uniformément en $H\le Y\le+\infty$,
+\[
+ \boxed{\quad\moy W_Y^{[n]}=C_n+
+ O\left(\frac{\varphi(n)}{n'}\,\frac{\log^2(2H)\log(2nH)}{\sqrt H}\right).\quad}
+\]
+\textbf{C. La somme peut grandir.} Si $M=M(H)\to\infty$ et $M\log H=o(\sqrt H)$, alors
+\[
+ \moy\sum_{7\le n\le M} W_Y^{[n]}\longrightarrow\sum_{n\ge7} C_n<\infty.
+\]
+La page 6 donne une erreur explicite en ordre de grandeur. La queue \emph{observée} des rangs $n>M$ reste ouverte. Le rang 4, où $U_4=-28du^2$, relève d'un autre régime.
+
+\inter{Statut}
+On prend pour entrée le corollaire 3.5 du préprint spectral [S]. Les pages 2 à 7 suffisent aux trois conclusions. Les pages 8 et 9 proposent une extension aux puissances sous [S, th.~3.3]. Cette application est postérieure à l'audit du Front 3. Elle doit être relue et n'a pas été formalisée en Lean. Elle n'emploie ni l'inégalité tronquée de Vojta [V], ni le déterminant, ni Mordell uniforme. La V2.6 reste inchangée.
+
+\pagefront{02 \quad RÉDUCTION}{Les directions de rang exact}
+\inter{Un secteur et des classes fixes}
+Comme en [7, pp.~2 et 12], prendre $q>0$, $(m,q)=1$ et
+\[
+ C=3q^2+4mq+6m^2,\quad B=q^2+6mq+2m^2,\quad V=q^2-2m^2,\quad h=(C,B).
+\]
+On garde $B,V>0$, $C\le hH$, $5\nmid C$. On a $C^2-2B^2=7V^2$, $h=2^{\ind_{2\mid q}}7^{\ind_{7\mid q+3m}}$ par $3B-C=14mq$ et $B=(q+3m)^2-7m^2$. D'où $h\mid V$. La bijection et son inverse sont
+\[
+ (c,d,u)=(C,B,V)/h,\quad a=(c-d)/2,\quad b=(c+d)/2,\quad
+ m/q=(3d-c)/(3c-2d+7u).
+\]
+En effet, la substitution dans les deux sens donne ces identités, $c,d$ sont impairs premiers entre eux, et $5\mid ab$ imposerait $u^2\equiv2d^2\bmod5$, impossible. On a $|m|<q/\sqrt2$ et $q^2\le6H$ par $C\ge7q^2/3$. Écrivons \textbf{$T=\sqrt{6H}$}. Pour chacune des classes permises modulo 70, le secteur est convexe, d'aire $hH\pi/(8\sqrt{14})$ et de diamètre $O(T)$. L'aire vient de l'intégrale de $(12t^2+8t+6)^{-1}$ de $(\sqrt7-3)/2$ à $1/\sqrt2$. Les nombres de classes pour $h=1,2,7,14$ sont $1344,672,192,96$ (modulo 5, exclure les deux droites de $C=0$). L'inversion de Möbius donne
+\[
+ N(H)=\kappa H+O(T\log(2T)),\qquad \kappa=\frac{\sqrt{14}}{12\pi}.
+\]
+En effet chaque aire est multipliée par $\zeta(2)^{-1}/(3\cdot24\cdot48)$, le bord coûtant $O(1+T/k)$ par diviseur $k\ll T$.
+
+\inter{Le produit primitif}
+Fixons $n\ge7$. Notons $z=\omega+\omega^{-1}$ les traces distinctes des racines de l'unité telles que $\omega^2$ soit d'ordre $n$. On pose
+\[
+ F_n(m,q)=\prod_z(2B-zC)\in\Z[m,q],\qquad D=\deg F_n=2\varphi(n).
+\]
+Il y a $\varphi(n)$ traces, l'inversion étant la seule identification. Le polynôme de Lucas unitaire $U_n(Z,1)$ se décompose en produits des facteurs de traces des rangs $e>1$ divisant $n$, par la formule de Binet. Dès que $p\nmid 2n$, les traces restent simples et disjointes entre rangs. Le quotient des racines caractéristiques a ordre $\tau_p$ et le Frobenius le fixe ou l'inverse, donc $\tau_p\mid p\pm1$. Les premiers admissibles 3 et 5 sont de rang au plus 6, et 7 donne le rang 4 car $7\nmid c$ et $(2d/c)^2\equiv2\bmod7$.
+
+Pour $p>7$, $p\nmid n$, les formes $B,C$ n'ont pas de zéro projectif commun et le discriminant de $2B-zC$ vaut $56(2-z^2)$. Son annulation imposerait le rang 4. Ainsi les zéros de $F_n$ en $\PP^1(\F_p)$ sont simples, y compris à l'infini. Leur nombre est $\rho_n(p)$, pris nul aux autres premiers. Pour nos pentes, $p\mid F_n$ équivaut alors au rang $n$ et $\vp(F_n)=\vp(U_n)$ dans ce cas, car $h,C$ sont des unités et les autres facteurs sont premiers à $p$.
+
+\inter{Aucune pente rationnelle n'annule la forme}
+Une telle pente donnerait $z\in\Q$ (les deux formes n'ont aucun zéro commun). Or une trace rationnelle de racine de l'unité est dans $\{0,\pm1,\pm2\}$, donc d'ordre pour $\omega^2$ au plus 3. La direction $q=0$ donnerait $z=2/3$. Chaque facteur irréductible sur $\Q$ fournit donc une marque finie non rationnelle.
+
+\pagefront{03 \quad APPORT DU FRONT 3}{Ce que coûte une cible rationnelle}
+\inter{L'inégalité utilisée, avec ses normalisations}
+Soit $E/\Q$ galoisienne finie contenant toutes les marques et $\omega$. Pour $v\mid p$ poser $n_v=[E_v:\Q_p]/[E:\Q]$, $\nu_v(p)=\log p$. On prend la métrique euclidienne, de hauteur absolue $h_2$ (norme maximale aux places finies). Fixons une marque $P_*=[1:\theta]$ où $F_n(\theta,1)=0$. À chaque place finie choisir une base de lignes $(\alpha_v,\beta_v)$ de $\mathrm{GL}_2(\Z)$ et écrire $P_*=[\alpha_v+t_v\beta_v]$, $t_v$ entier localement. Le premier coefficient de relèvement $\partial$ est celui de [S, §2.3].
+
+D'après [S, cor.~3.5, (3.11)--(3.12), pp.~19--20], si $\nu_v(t_v)\ge c_v\ge0$, $\nu_v(\partial t_v)\ge d_v$, $d_v\le c_v$ avec $c_v,d_v$ nuls presque partout, on a, pour $L>1$, $\ell=1-L^{-1}$,
+\[
+ \sum_v n_v b_v\le 2h_2(P_*)+K_+(L),\qquad
+ \ell b_v=\max_{w\ge0}\left\{\int_1^L\min\left(w,\frac{d_v}{s},\frac{2c_v}{s}-w\right)
+ \frac{\dd s}{s}-S_v w\right\}.
+\]
+On peut prendre $S_v=h_2(\alpha_v)$, ou $S_v=0$ si $d_v\le0$. Le signe positif convient à toute marque. Le terme de contact est déjà inclus. Plus précisément
+\[
+ \ell K_+(L)\le 2\log 2+2\sum_{p^k<L}(\log p)(p^{-k}-L^{-1})
+ \le 2\log 2+2\log L .
+\]
+Dans (3.11), le terme constant négatif se retire, l'entropie est $\le\log 2$ et la moitié de l'intégrale du noyau $1/(s+s')$ sur $[1/L,1]^2$ est $\le\log 2$. Enfin $L/p^k-1\le\lfloor L/p^k\rfloor$ et la somme ainsi majorée avant division par $L$ vaut $\log(\lfloor L\rfloor !)$.
+
+\inter{Une direction qui porte un carré}
+Soit $R\ge1$. Une pente primitive $(m,q)$, au signe près, de norme maximale $\le R$ vérifie $\vp(F_n(m,q))=e\ge2$ à un bon premier $p>7$, $p\nmid n$. Sa direction est la réduction d'une unique racine projective sur $\Q_p$ par Hensel. Aux places envoyant $\theta$ sur cette racine, prenons $\alpha_v=(q,m)$ et complétons-la en une base unimodulaire.
+
+Dans la carte où $q$ est unité, $\nu_v(q\theta-m)=e\log p$ par simplicité. Si $p\mid q$, on emploie $(\theta^{-1},1)$ et $\nu_v(q-m\theta^{-1})=e\log p$. Dans les deux cartes, le coefficient de $\alpha_v$ est unité, celui de $\beta_v$ est ce déterminant au signe près. Ainsi $t_v\in\Q_p$ a valuation $e\log p$. On peut prendre $c_v=e\log p$, $d_v=(e-1)\log p$ par [S, §1.1] appliqué dans $\Q_p$, même lorsque $p\mid e$. Le relèvement algébrique est inchangé dans $E_v$.
+
+\bloc{Prenons $L=4R$ et \textbf{$w=d_v/L$}. Sur $1\le s\le L$ le minimum est $w$ puisque $sw\le d_v\le c_v$. Comme $h_2([q:m])\le\log(\sqrt2 R)$,
+\[
+ \ell b_v\ge w(\log L-S_v)\ge \log(2\sqrt2)\,\frac{(e-1)\log p}{4R}
+ \ge \frac{(e-1)\log p}{4R}.
+\]}
+Le choix de la pente varie avec la place. La marque, l'intervalle de fréquences et la métrique sont communs à toutes les places pour chaque facteur irréductible.
+
+\pagefront{04 \quad UNIFORMITÉ EN $n$}{La somme des maxima}
+\inter{Coût des places sans cible choisie}
+Chaque $\theta$ vérifie $g(\theta,z)=0$ avec $z=\omega+\omega^{-1}$, $\omega^{2n}=1$ et
+\[
+ g(X,z)=(4-6z)X^2+(12-4z)X+(2-3z).
+\]
+Aux places restantes, choisir l'une des deux bases coordonnées pour que $t=\theta$ ou $1/\theta$ soit entier localement. Dans la seconde carte on renverse les coefficients de $g$. Dans les deux cas $g_X(t,z)^2=56(2-z^2)\ne0$. Nous justifions le choix
+\[
+ c_v=0,\qquad d_v=-\nu_v(2n)-\tfrac12\nu_v(56(2-z^2)),\qquad S_v=0 .
+\]
+Dans les notations de [S, pp.~8 et 12], $A=A_{\rm inf}$, l'évaluation $\Theta$ a noyau $\xi A$, et $\partial t=\Theta((\widetilde t-\langle t\rangle)/\xi)$ au premier ordre. Les crochets des entiers locaux sont dans $A$, les tildes sont les relèvements algébriques modulo $\xi^2$ après inversion de $p$. Développer $\widetilde\omega^{2n}=1$ autour de $\langle\omega\rangle$. Comme $\langle\omega\rangle^{2n}-1\in\xi A$ et $\omega$ est unité, le premier coefficient de la différence a valuation au moins $-\nu_v(2n)$. Il en va de même de $\widetilde z-Z$ pour $Z=\langle\omega\rangle+\langle\omega\rangle^{-1}$.
+
+Or $g(\langle t\rangle,Z)\in\xi A$. Développer $g(\widetilde t,\widetilde z)=0$ autour de ces deux entrées, diviser par $\xi$ et évaluer. Comme $g_z(t,z)$ est entier localement, $\nu_v(g_X(t,z)\partial t)\ge-\nu_v(2n)$. Cela prouve le choix annoncé. Le poids nul donne $b_v\ge d_v$. Par la formule du produit et $|\sigma z|\le2$ avec $\sigma z$ réel,
+\[
+ \sum_{\text{places restantes}} n_v(-d_v)\le\log(2n)+\tfrac12\log112.
+\]
+Enfin $h_2(P_*)\le\log33$. En effet, pour $a_*=4-6z\ne0$, les coordonnées $(a_*,a_*\theta)$ sont entières par l'équation quadratique. À l'infini $|a_*|\le16$ et $|a_*\theta|\le28$, en divisant l'équation par $\theta$ si $|\theta|>1$.
+
+\inter{Une seule pente par direction suffit}
+Pour $p>7$, $p\nmid n$ et $r$ zéro de $F_n$ sur $\PP^1(\F_p)$, notons $M_R(p,r)$ le maximum de $(\vp(F_n(m,q))-1)_+$ sur toutes les pentes primitives de cette direction de norme maximale $\le R$, avec $\max\varnothing=0$. La somme suivante a support fini.
+\bloc{\[
+ \boxed{\quad A_n(R):=\sum_{p,r}M_R(p,r)\log p\ \le\ 32D R\log(2nR),\qquad R\ge1.\quad} \tag{1}
+\]}
+Pour chaque facteur irréductible de degré $d_*$, choisir une de ses racines pour marque. À chaque direction de ce facteur de maximum positif, attribuer une pente qui l'atteint. La masse des places réalisant la racine relevée vaut $1/d_*$, car les plongements de $E$ dans $\CC_p$ se répartissent également entre les $d_*$ conjugués, et cette racine est dans $\Q_p$. Les ensembles de places sont disjoints pour deux directions distinctes du même facteur à $p$ fixé.
+
+La page 3 borne la somme partielle par $4Rd_*$ fois
+\[
+ 2\log33+2\log2+2\log(4R)+\log(2n)+\tfrac12\log112\ \le\ 8\log(2nR).
+\]
+On a utilisé $\ell\le1$. Additionner sur les facteurs donne (1). Aucun décompte de corps de nombres n'intervient.
+
+\pagefront{05 \quad PASSAGE À LA MOYENNE}{Des maxima à toutes les incidences}
+\inter{Niveaux au-dessus de $2T^2$}
+Pour chaque $(p,r)$, le relèvement unique de $r$ modulo $p^j$ définit le réseau $\Lambda_j$ des couples de déterminant nul modulo $p^j$ avec un représentant primitif de ce relèvement. Son indice vaut $p^j$. Les réseaux sont emboîtés. Deux pentes de la boîte ont un déterminant de valeur absolue $\le2T^2$. Il y a donc au plus une pente primitive, au signe près, sur l'ensemble des niveaux $j\ge2$ tels que $p^j>2T^2$ pour ce $(p,r)$. Leur nombre réalisé est au plus $M_T(p,r)$.
+
+Par (1), la somme des poids $\log p$ sur ces incidences de niveaux est $\ll DT\log(2nT)$. C'est valable jusqu'à $Y=+\infty$. Comme $98u^4-c^4=F_8(m,q)/(2h^4)$ et $h\mid14$, tout carré visé en A est compté. Pour $p>H^{24/25}$ on a $p^2>2T^2$ à partir d'une hauteur absolue. Diviser par $(24/25)\log H$ donne A. La queue correspondante de la série locale avant division par $n'$ est $\ll D\log(2T)/T$. Pour $p\le\sqrt2T$ sommer la série géométrique à partir du premier niveau écarté, de coût $O(T^{-2})$ avant le poids. Au-delà sommer $\log p/p^2$ sur tous les entiers.
+
+\inter{Niveaux $2\le j$ avec $p^j\le 2T^2$}
+Pour $H\ge12$ ces premiers sont inclus dès $Y\ge H$. Notons $\lambda_j$ le minimum non nul de $\Lambda_j$ en norme maximale. Le principe des tiroirs sur $[0,\lfloor p^{j/2}\rfloor]^2$ donne $\lambda_j\le p^{j/2}$. Le nombre de départs dans la direction relevée est
+\[
+ \frac{\kappa H}{p^{j-1}(p+1)}
+   +O\left(\frac{T\log(2T)}{\lambda_j}\right). \tag{2}
+\]
+En effet, retirer $p\Lambda_{j-1}$ d'indice $p^{j+1}$ dans $\Z^2$, puis inverser Möbius sur les diviseurs $k$ premiers à $70p$. Pour chacun des deux réseaux $\Lambda$, après division par $k$, la classe imposée modulo 70 donne un translaté de $70\Lambda$ car son indice initial est premier à 70. Son terme d'aire est $hH\pi/(8\sqrt{14}\,70^2 k^2\det\Lambda)$. L'erreur est $O(1+T/(k\lambda_j))$.
+
+Pour le voir, compter par rangées parallèles à un plus court vecteur euclidien de longueur $s$, espacées de $\det(70\Lambda)/s\gg s$ par réduction du second vecteur de base. Sur chaque rangée l'erreur est bornée. La longueur des cordes a variation totale $O(T/k)$ par convexité. La somme des longueurs divisées par $s$ diffère donc du terme d'aire de $O(T/(ks))$, et $s\gg\lambda_j$. Il suffit de sommer sur $k\le T/\lambda_j$ car les deux réseaux sont contenus dans $\Lambda_j$. Prolonger le terme d'aire coûte $O(T\lambda_j/p^j)=O(T/\lambda_j)$, y compris si $T<\lambda_j$. Le facteur local vaut $(p^{-j}-p^{-j-1})/(1-p^{-2})$.
+
+\inter{Sommer les erreurs de (2)}
+Nous montrons $\sum_{p,r,j}(\log p)/\lambda_j\ll D\log(2T)\log(2nT)$ sur les niveaux retenus.
+
+Si $\lambda_j\ge p/2$, chaque premier admet au plus $D$ directions et $O(\log(2T)/\log p)$ niveaux par direction. Leur coût est $\ll D\log(2T)\sum_{p\le\sqrt2T}1/p\ll D\log^2(2T)$.
+
+Si $\lambda_j<p/2$, un vecteur minimal est primitif, car tout diviseur commun premier à $p$ se simplifie et $p$ est trop grand. Pour $R/2<\lambda_j\le R$ avec $R$ puissance de deux, chaque niveau ainsi atteint vérifie $j-1\le M_R(p,r)$. Il y en a au plus $M_R(p,r)$ pour ce couple. Le coût est donc $\le2A_n(R)/R$. La borne (1) donne $O(D\log(2nT))$ par bande et il y a $O(\log(2T))$ bandes.
+
+Avec $\sum_{j\ge2}1/(p^{j-1}(p+1))=1/(p^2-1)$, la normalisation par $n'N(H)$ donne B, puisque $N(H)-\kappa H=O(T\log(2T))$.
+
+\pagefront{06 \quad SOMMATION}{Combien de rangs peut-on garder ?}
+\inter{Une série de constantes sommable}
+Pour $n\ge7$, on a $\rho_n(p)\le2\varphi(n)$ et $\rho_n(p)>0$ impose $n\mid p\pm1$. En effet la trace sur $\F_p$ est fixée par Frobenius, qui agit sur la racine de l'unité par identité ou inversion. Comme $2\varphi(n)/n'\le4$, en élargissant aux entiers $kn\pm1$,
+\[
+ 0\le C_n\ll\sum_{k\ge1}\frac{\log(2kn)}{k^2n^2}\ll\frac{\log(2n)}{n^2},\qquad
+ \sum_{n>K}C_n\ll\frac{\log(2K)}K .
+\]
+Cette estimation ne requiert aucune répartition des nombres premiers dans les progressions.
+
+\inter{Éviter de sommer trois logarithmes sur toute la fenêtre}
+Pour $p^j\le2T^2$, deux pentes distinctes $m/q$ d'une même direction relevée sont à distance au moins $p^j/T^2$, puisque $1\le q\le T$. Toutes sont dans $[-1,1]$. Leur nombre est donc $\le1+2T^2/p^j\le4T^2/p^j$. La contribution moyenne de ces niveaux, à rang fixé, est
+\[
+ \ll \frac1{n'}\sum_{p>7}\rho_n(p)\log p\sum_{j\ge2}p^{-j}
+ \ll C_n.
+\]
+Le dernier passage vient de $(p^2-1)/(p(p-1))\le2$. Cette majoration, valable sur toute la plage des rangs, permet de réserver le comptage précis de la page 5 aux petits rangs.
+
+Soient $M\ge7$ et $7\le K\le T$. Pour $7\le n\le\min(K,M)$ on applique B. Pour $K<n\le M$ on borne les petits niveaux et les constantes par le calcul précédent. Sur les grands niveaux on somme (1) à $R=T$ après division par $n'N(H)$. On obtient
+\[
+ \sum_{7\le n\le M}\left|\moy W_Y^{[n]}-C_n\right|
+ \ll \frac{K\log^3(2T)}{T}+\frac{\log(2K)}K
+      +\frac{M\log(2MT)}{T}.
+\]
+\bloc{Avec $K=\sqrt T/\log(2T)$ pour $T$ assez grand et $C_{\ge7}=\sum_{n\ge7}C_n$,
+\[
+ \boxed{\quad\left|\moy\sum_{7\le n\le M}W_Y^{[n]}-C_{\ge7}\right|
+ \ll \frac{\log^2(2T)}{\sqrt T}+\frac{M\log(2MT)}{T}+\frac{\log(2M)}M .\quad} \tag{3}
+\]
+C'est la conclusion C avec $T=\sqrt{6H}$. La borne est uniforme pour $H\le Y\le+\infty$.}
+
+\inter{Ce que la limite permet de dire}
+Par exemple $M=\lfloor H^{1/2-\delta}\rfloor$ convient pour tout $0<\delta<1/2$ fixé. On peut aussi prendre $M=\lfloor\sqrt H/\log^2 H\rfloor$. La première somme de cette page borne la queue des \emph{constantes}. Pour enlever la borne $M$ dans les données, il reste à contrôler
+\[
+ \moy\sum_{n>M}\frac1{n'}\sum_{\substack{\tau_p=n,\ p\le Y\\ j\ge2,\ p^j>2T^2,\ p^j\mid U_n}}\log p .
+\]
+Pour $Y=+\infty$, cette dernière expression peut être vue comme une limite croissante à valeurs étendues. Aucune convergence sur une ligne individuelle n'est déduite ici.
+
+\pagefront{07 \quad CONTRÔLES}{La constante du rang 8}
+\inter{Un calcul par les traces}
+Le facteur primitif $Z^4-4Z^2+2$ donne $F_8=2(98V^4-C^4)$ et $U_8=2U_4(98u^4-c^4)$. Les traces d'ordre 16 sont rationnelles modulo $p>7$ si et seulement si $p\equiv\pm1\bmod16$. Dans ces classes, les quatre racines sont caractérisées par $z^2=2\pm s$ avec $s^2=2$. Chacune a $1+\chi_p(14(2-z^2))$ antécédents sur la conique paramétrée, en comptant la direction à l'infini. Ici $\chi_p$ désigne le symbole de Legendre. Ainsi
+\[
+ \rho_8(p)=
+ \begin{cases}
+ 0 & p\not\equiv\pm1\bmod16,\\
+ 4 & p\equiv-1\bmod16,\\
+ 4+4\chi_p(14s) &p\equiv1\bmod16 .
+ \end{cases}
+\]
+Dans la dernière classe, $\chi_p(14s)\equiv392^{(p-1)/4}\bmod p$ car $(14s)^2=392$. Le calcul est indépendant du choix du signe de $s$.
+
+\inter{Un second calcul par les polynômes}
+On développe $98V^4-C^4$, dont les coefficients par puissances croissantes de $m$ sont
+\[
+ (17,-432,-2296,-3360,-3304,-6720,-9184,-3456,272).
+\]
+Sur la carte $q=1$, le degré du PGCD avec $X^p-X$ donne le nombre de racines. On ajoute la direction $q=0$ si $p\mid272$. Les deux algorithmes partagent le crible des premiers. Sur $11\le p\le10^6$ ils concordent pour les $78\,494$ premiers.
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+$\rho_8(p)$ & 0 & 4 & 8\\\midrule
+Nombre de premiers & $63\,790$&$9\,837$&$4\,867$\\\bottomrule
+\end{tabular}
+\end{center}
+La somme partielle de $\rho_8(p)\log p/(4(p^2-1))$ est entre $0{,}0289915324046710$ et $0{,}0289915324046713$. Les logarithmes sont encadrés par des fractions en utilisant $2\operatorname{atanh}(z)$, $0\le z\le1/3$, après réduction par les puissances de deux. Pour $M_0=10^6-16$, la décroissance sur les deux progressions donne
+\[
+ 0\le \text{queue}\le\frac{8+4}{4\cdot16}
+ \int_{M_0}^\infty\frac{\log t}{t^2-1}\,\dd t
+ \le\frac{3 M_0(\log M_0+1)}{16(M_0^2-1)}
+ < 0{,}000002778.
+\]
+\bloc{\textbf{Contrôles finis.} Sur les rangs 7 à 32 et les premiers de 11 à 199, la récurrence directe donne $1\,408$ directions dont 23 à l'infini. Les $158\,696$ candidats modulo $p^2$ donnent exactement un relèvement par direction. À $H=5\,000$, les deux énumérations de la fibre donnent les mêmes 495 départs. Ces contrôles portent sur les réductions arithmétiques.}
+
+\inter{Références}
+\note{[S] OpenAI, \href{https://github.com/openai/math/blob/main/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\emph{Absolute spectral height inequalities on the projective line}}, édition du 14 décembre 2026, 207 p. Voir §1.1, §2.3 et surtout le corollaire 3.5, pp.~19--20. [7] ATLAS, \emph{Le rang 7 sur la fibre 7 de Lucas}, V2.6, pp.~2 et 12. Le dossier joint précise les empreintes des sources et les commandes de reproduction.}
+
+\pagefront{08 \quad ANNEXE INDÉPENDANTE À RELIRE}{Les puissances d'ordre supérieur}
+\inter{Variante proposée sous [S, th.~3.3]}
+Pour $k\ge2$ entier, remplacer dans (1) le maximum de $(e-1)_+$ par celui de $(e-k+1)_+$, où $e=\vp(F_n(m,q))$. Notons $A_{n,k}(R)$ la somme correspondante. On propose
+\[
+ \boxed{ A_{n,k}(R)\ll D R^{2/k}\big(k\log(2n)+\log(2R)\big). } \tag{4}
+\]
+On garde les mêmes marques et drapeaux et on choisit l'ordre $k$ sur $[1,L)$, où $L=\mathrm e^2(\sqrt2 R)^{2/k}$. Dans [S, (3.8)], la charge par unité de poids est $S_v=h_2(\alpha_v)\ge0$. On sépare les fréquences par [S, (2.7)] en reportant le demi-contact à droite. Celui-ci est au plus $(k^2/2)\log L$ par le calcul de la page 3. Les formes archimédiennes sur l'intervalle sont majorées par $O(k^2)$ par homothétie de l'ordre deux. La hauteur de la marque coûte $O(k)$.
+
+\inter{Les $k$ lectures au premier choisi}
+Si $e\ge k$, choisir $w=(e-k+1)\log p/L$. Pour une fréquence $s$ isolée, se ramener au noyau de $\Theta$ par Frobenius comme dans [S, lemme 2.4]. Poser $x=sw$. Dans la base décalée, la ligne est $(T^{x/2},\widetilde t\, T^{-x/2})$, où $T^y$ désigne ici le crochet de valuation $y$ de [S]. La notation est locale à cette page. On commence avec des décalages rationnels en unités de $\log p$, puis on passe à la limite par [S, lemme 2.2].
+
+Comme $t=p^e u$ avec $u\in\Z_p^\times$, le relèvement de $u$ est intégral. Modulo $\xi^k$, le développement $p^e=(\xi+\langle p\rangle)^e$ est divisible par $\langle p\rangle^{e-k+1}$ dans $A/(\xi^k)$. Or $x\le(e-k+1)\log p$. On peut donc écrire la ligne sous la forme $T^{x/2}(1,b)$ avec $b\in A$ à cet ordre. Une opération de colonne intégrale ramène au premier axe. Les $k$ pivots valent $x/2$ car le noyau successif sur cet axe est $\xi^j A$ après $j$ lectures. Le gain intégré, charge de la cible déduite, est au moins $w((k/2)\log L-S_v)\ge kw$.
+
+\inter{Perte aux places sans poids}
+Dans la carte locale de la page 4, prenons le système polynomial entier
+\[
+ \Phi(Z,X)=(Z^{2n}-1,\ Zg(X,Z+Z^{-1})),\qquad Y=(\langle\omega\rangle,\langle t\rangle).
+\]
+Écrire $\Phi(Y)=\xi C_*$, $J=\Phi'(Y)$, $d_*=\det J$. La valuation de $\Theta d_*$ vaut $\nu_v(2n)+\nu_v(g_X(t,z))=:b_*$. Résoudre formellement $\Phi(Y+\sum_{i\ge1}Y_i s^i)=\Phi(Y)-s C_*$ sur $A[1/d_*]$. Alors $d_*^{2i-1}Y_i$ est entier par récurrence. En effet, un produit non linéaire de degré total en $s$ égal à $i$ coûte au plus $2i-2$ puissances au dénominateur, puis $J^{-1}$ en coûte une. Comme $\Theta d_*\ne0$, $d_*$ est inversible dans $A[1/p]/(\xi^{j+1})$. En substituant $s=\xi$ dans cet anneau, on retrouve les relèvements algébriques par unicité.
+
+Pour $j\ge1$, multiplier la ligne par $d_*^{2j-1}$ la rend donc intégrale modulo $\xi^{j+1}$. Sur le noyau des $j$ lectures précédentes on peut diviser la lecture ainsi multipliée par $\xi^j$ dans $A$ car $A/\xi^j$ est sans $p$-torsion (ses quotients successifs sont $A/\xi$). Le pivot $j$ est au moins $-(2j-1)b_*$. Le pivot initial est nul. La somme des pertes est donc au plus $(k-1)^2(\log(2n)+\tfrac12\log112)$. Additionner avec les masses de la page 4 et multiplier par $L/k$ donne (4).
+
+
+\pagefront{09 \quad CONSÉQUENCE DE L'ANNEXE}{Les rangs accessibles à chaque ordre}
+\inter{Compter seulement les niveaux à partir de $k$}
+Pour $k\ge2$ et $n\ge7$, écrivons
+\[
+ W^{[n]}_{Y,k}=\frac1{n'}\sum_{\substack{\tau_p=n\\p\le Y}}(\vp(U_n)-k+1)_+\log p,\qquad
+ C_{n,k}=\frac1{n'}\sum_{p>7}\frac{\rho_n(p)\log p}{p^{k-2}(p^2-1)} .
+\]
+Le cas $k=2$ est le poids de la page 1. Pour $k=3$, un carré exact coûte zéro et un cube exact coûte $(\log p)/n'$. Les deux sommes sont positives ou nulles. Pour chaque $n$, $C_{n,k}\le C_n$.
+
+\inter{Portée de l'estimation (4)}
+Fixons $k$. Pour $M=M(H)\to\infty$ et $M\log H=o(H^{1-1/k})$, l'argument des pages 5 et 6 donne uniformément en $Y\ge H$
+\[
+ \boxed{\quad \moy\sum_{7\le n\le M} W^{[n]}_{Y,k}
+ \longrightarrow \sum_{n\ge7} C_{n,k}.\quad}
+\]
+En effet, garder seulement $j\ge k$ dans (2) donne le terme local de $C_{n,k}$ par série géométrique. Pour chaque rang fixé, la somme des erreurs sur $p^j\le 2T^2$ tend vers zéro par les mêmes majorations positives. La contribution moyenne de ces niveaux à chaque rang est majorée par une constante absolue fois $C_n$ par séparation. Comme $\sum_n C_n$ converge, la convergence dominée vaut pour cette partie, même après multiplication par $\ind_{n\le M(H)}$.
+
+Pour $p^j>2T^2$, une seule pente par direction suffit encore. Le nombre de niveaux réalisés à partir de $k$ y est majoré par $(e-k+1)_+$ pour la valuation $e$ de cette pente. D'après (4), la contribution cumulée de ces grands niveaux est donc
+\[
+ \ll\sum_{7\le n\le M}
+ \frac{D T^{2/k}}{n' N(H)}\big(k\log(2n)+\log(2T)\big)
+ \ll \frac{M\big(k\log(2M)+\log(2H)\big)}{H^{1-1/k}}.
+\]
+Le dernier majorant vaut aussi pour $k$ variable. À $k$ fixé il tend vers zéro dans la fenêtre annoncée.
+
+\begin{center}\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Premier niveau retenu & Condition suffisante sur $M\log H$ & Un choix de $M$ arrondi par défaut\\\midrule
+Carré & $o(H^{1/2})$ & $H^{1/2}/\log^2 H$\\
+Cube & $o(H^{2/3})$ & $H^{2/3}/\log^2 H$\\
+Puissance quatrième & $o(H^{3/4})$ & $H^{3/4}/\log^2 H$\\\bottomrule
+\end{tabular*}
+\end{center}
+\inter{Lorsque l'ordre varie}
+Pour $k=\lceil\log H\rceil$ et $H$ assez grand, $p^k>2T^2$ dès $p>7$. Il reste uniquement les grands niveaux. Pour $M=o(H/\log^2 H)$, leur moyenne cumulée tend donc vers zéro car $H^{1/k}\le\mathrm e$. Sur les valuations $e\ge2k$, on a $e-1\le2(e-k+1)$. Dans cette même fenêtre de rangs, la contribution au poids initial des valuations $e\ge2\lceil\log H\rceil$ tend ainsi vers zéro.
+
+\bloc{\textbf{Limite de cette extension.} Agrandir la fenêtre en augmentant $k$ retire les niveaux inférieurs du poids. Le passage de $k=2$ à $k=3$ laisse entière la question des carrés exacts dans les rangs supplémentaires.}
+\end{document}

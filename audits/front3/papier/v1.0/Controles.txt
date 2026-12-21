@@ -1,0 +1,9 @@
+Conique et pentes, H = 5000 départs 495
+Rangs 7 à 32 et p de 11 à 199 directions 1408 dont infini 23 tests p² 158696 relevés 1408
+Directions par rang [(7, 76), (8, 44), (9, 92), (10, 48), (11, 60), (12, 44), (13, 84), (14, 48), (15, 72), (16, 40), (17, 72), (18, 56), (19, 60), (20, 24), (21, 48), (22, 36), (23, 72), (24, 48), (25, 80), (26, 28), (27, 80), (28, 20), (29, 60), (30, 24), (31, 36), (32, 56)]
+Boîte 32 p<= 257 pentes 1296 incidences 42 directions distinctes 18 somme des maxima sans log 22 part p^e>2T² 14
+Octique (puissances croissantes de m) [17, -432, -2296, -3360, -3304, -6720, -9184, -3456, 272]
+Trace et PGCD de 11 à 1000000 comparaisons 78494 [(0, 63790), (4, 9837), (8, 4867)]
+Somme partielle [0.02899153240467107484, 0.02899153240467122237]
+Queue majorée [0.00000000000000000000, 0.00000277794967679191]
+C8 [0.02899153240467107484, 0.02899431035434801428]

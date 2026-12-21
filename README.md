@@ -11,6 +11,7 @@ Voir [INTRO.md](INTRO.md) pour le contexte et les conventions.
 - `plans/` : les plans scellés, tels quels. L'empreinte dans chaque fiche doit correspondre.
 - `tools/build_site.py` : construit `docs/` (le site) et vérifie les empreintes. Python 3, bibliothèque standard seule.
 - `docs/` : le site statique servi par GitHub Pages.
+- `audits/front3/` : audit par modèles du préprint spectral d'OpenAI [S] (certificat du 18 décembre 2026, limites écrites en clair) et note « Lucas et hauteurs spectrales », conditionnelle à [S]. Ce n'est pas une validation de [S].
 
 ## Reconstruire
     python3 tools/build_site.py
